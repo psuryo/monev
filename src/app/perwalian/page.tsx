@@ -28,7 +28,7 @@ import {
   Clock
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
-import { Mahasiswa, Prodi, Dosen } from '@/types/monev';
+import { Mahasiswa, Prodi, Dosen, MonevFormData, TahunAkademik } from '@/types/monev';
 import { StudentConsultationTracker } from '@/components/StudentConsultationTracker';
 
 
@@ -43,6 +43,8 @@ export default function PerwalianManagementPage() {
   const [allStudents, setAllStudents] = useState<Mahasiswa[]>([]);
   const [prodis, setProdis] = useState<Prodi[]>([]);
   const [dosens, setDosens] = useState<Dosen[]>([]);
+  const [monevForms, setMonevForms] = useState<MonevFormData[]>([]);
+  const [activeTa, setActiveTa] = useState<TahunAkademik | null>(null);
   const [loading, setLoading] = useState(true);
   const [isDbConnected, setIsDbConnected] = useState(false);
 
@@ -54,6 +56,7 @@ export default function PerwalianManagementPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProdi, setSelectedProdi] = useState<string>('ALL');
   const [selectedAngkatan, setSelectedAngkatan] = useState<string>('ALL');
+  const [myBimbinganFilter, setMyBimbinganFilter] = useState<'ALL' | 'BELUM' | 'PARSIAL' | 'SUDAH'>('ALL');
   const [poolStatusFilter, setPoolStatusFilter] = useState<'ALL' | 'AVAILABLE' | 'MY_ADVISEES' | 'OTHER_LECTURER'>('ALL');
 
   // Selection for bulk actions
@@ -78,10 +81,12 @@ export default function PerwalianManagementPage() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [mhsRes, prodiRes, dosenRes, statusRes] = await Promise.all([
+      const [mhsRes, prodiRes, dosenRes, monevRes, taRes, statusRes] = await Promise.all([
         fetch('/api/mahasiswa?all=true').then(r => r.json()),
         fetch('/api/prodi').then(r => r.json()),
         fetch('/api/dosen').then(r => r.json()),
+        fetch('/api/monev').then(r => r.json()).catch(() => ({ success: false, data: [] })),
+        fetch('/api/tahun-akademik').then(r => r.json()).catch(() => ({ success: false, data: [] })),
         fetch('/api/db-status').then(r => r.json()).catch(() => ({ isConnected: false })),
       ]);
 
@@ -97,6 +102,13 @@ export default function PerwalianManagementPage() {
       }
       if (dosenRes.success) {
         setDosens(dosenRes.data);
+      }
+      if (monevRes.success) {
+        setMonevForms(monevRes.data);
+      }
+      if (taRes.success) {
+        const active = taRes.data.find((t: TahunAkademik) => t.is_active) || null;
+        setActiveTa(active);
       }
       if (statusRes.isConnected !== undefined) {
         setIsDbConnected(Boolean(statusRes.isConnected));
@@ -132,9 +144,66 @@ export default function PerwalianManagementPage() {
     return Array.from(new Set(years)).sort((a, b) => b - a);
   }, [allStudents]);
 
+  // Compute bimbingan status per advisee for active academic year (or all if none active)
+  const myAdviseeStatusMap = useMemo(() => {
+    const relevantForms = monevForms.filter(f => {
+      if (f.dosen_id !== currentDosenId) return false;
+      if (activeTa && f.tahun_akademik_id !== activeTa.id) return false;
+      return true;
+    });
+
+    const map = new Map<string, {
+      status: 'BELUM' | 'PARSIAL' | 'SUDAH';
+      completedCount: number;
+      hasPraKrs: boolean;
+      hasSebelumUts: boolean;
+      hasSebelumUas: boolean;
+      hasKhs: boolean;
+    }>();
+
+    myAdvisees.forEach(student => {
+      const attendedForms = relevantForms.filter(form => {
+        const nrp = student.nrp?.trim();
+        const inAttendees = form.attendees?.some(a => a.mahasiswa_id === student.id || (nrp && a.nrp?.trim() === nrp));
+        const inPraKrs = form.pra_krs?.some(pk => pk.mahasiswa_id === student.id || (nrp && pk.nrp?.trim() === nrp));
+        const inTemuan = form.temuan?.some(t => t.mahasiswa_id === student.id || (nrp && t.mahasiswa_nrp?.trim() === nrp));
+        return inAttendees || inPraKrs || inTemuan;
+      });
+
+      const hasPraKrs = attendedForms.some(f => f.jenis_pertemuan === 'PRA_KRS');
+      const hasSebelumUts = attendedForms.some(f => f.jenis_pertemuan === 'SEBELUM_UTS' || f.jenis_pertemuan === 'SEBELUM_UTS_UAS');
+      const hasSebelumUas = attendedForms.some(f => f.jenis_pertemuan === 'SEBELUM_UAS' || f.jenis_pertemuan === 'SEBELUM_UTS_UAS');
+      const hasKhs = attendedForms.some(f => f.jenis_pertemuan === 'KHS');
+
+      const completedCount = [hasPraKrs, hasSebelumUts, hasSebelumUas, hasKhs].filter(Boolean).length;
+      const status: 'BELUM' | 'PARSIAL' | 'SUDAH' =
+        completedCount === 0 ? 'BELUM' : completedCount === 4 ? 'SUDAH' : 'PARSIAL';
+
+      map.set(student.id, { status, completedCount, hasPraKrs, hasSebelumUts, hasSebelumUas, hasKhs });
+    });
+
+    return map;
+  }, [myAdvisees, monevForms, currentDosenId, activeTa]);
+
+  const myBimbinganCounts = useMemo(() => {
+    let belum = 0;
+    let parsial = 0;
+    let sudah = 0;
+    myAdviseeStatusMap.forEach(val => {
+      if (val.status === 'BELUM') belum++;
+      else if (val.status === 'PARSIAL') parsial++;
+      else sudah++;
+    });
+    return { belum, parsial, sudah };
+  }, [myAdviseeStatusMap]);
+
   // Filtered dataset for "Mahasiswa Bimbingan Saya"
   const filteredMyAdvisees = useMemo(() => {
     return myAdvisees.filter(m => {
+      if (myBimbinganFilter !== 'ALL') {
+        const info = myAdviseeStatusMap.get(m.id);
+        if ((info?.status || 'BELUM') !== myBimbinganFilter) return false;
+      }
       if (selectedProdi !== 'ALL' && m.prodi_id !== selectedProdi && m.prodi_nama !== selectedProdi) return false;
       if (selectedAngkatan !== 'ALL' && String(m.angkatan) !== selectedAngkatan) return false;
       if (searchQuery.trim() !== '') {
@@ -143,7 +212,7 @@ export default function PerwalianManagementPage() {
       }
       return true;
     });
-  }, [myAdvisees, selectedProdi, selectedAngkatan, searchQuery]);
+  }, [myAdvisees, myBimbinganFilter, myAdviseeStatusMap, selectedProdi, selectedAngkatan, searchQuery]);
 
   // Filtered dataset for "Pool Mahasiswa"
   const filteredPoolStudents = useMemo(() => {
@@ -564,6 +633,56 @@ export default function PerwalianManagementPage() {
             </select>
           </div>
 
+          {/* Bimbingan status filter (Only in My Advisees Tab) */}
+          {activeTab === 'my-advisees' && (
+            <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-lg text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => setMyBimbinganFilter('ALL')}
+                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                  myBimbinganFilter === 'ALL'
+                    ? 'bg-blue-600 text-white font-semibold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                }`}
+              >
+                Semua ({myAdvisees.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setMyBimbinganFilter('BELUM')}
+                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                  myBimbinganFilter === 'BELUM'
+                    ? 'bg-rose-600 text-white font-semibold'
+                    : 'text-rose-700 dark:text-rose-400 hover:text-rose-800'
+                }`}
+              >
+                Belum Bimbingan ({myBimbinganCounts.belum})
+              </button>
+              <button
+                type="button"
+                onClick={() => setMyBimbinganFilter('PARSIAL')}
+                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                  myBimbinganFilter === 'PARSIAL'
+                    ? 'bg-amber-600 text-white font-semibold'
+                    : 'text-amber-700 dark:text-amber-400 hover:text-amber-800'
+                }`}
+              >
+                Parsial ({myBimbinganCounts.parsial})
+              </button>
+              <button
+                type="button"
+                onClick={() => setMyBimbinganFilter('SUDAH')}
+                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                  myBimbinganFilter === 'SUDAH'
+                    ? 'bg-emerald-600 text-white font-semibold'
+                    : 'text-emerald-700 dark:text-emerald-400 hover:text-emerald-800'
+                }`}
+              >
+                Lengkap ({myBimbinganCounts.sudah})
+              </button>
+            </div>
+          )}
+
           {/* Status filter (Only in Pool Tab) */}
           {activeTab === 'pool' && (
             <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-lg text-xs font-medium">
@@ -710,7 +829,23 @@ export default function PerwalianManagementPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                      {filteredMyAdvisees.map((mhs, idx) => (
+                      {filteredMyAdvisees.map((mhs, idx) => {
+                        const bimbingan = myAdviseeStatusMap.get(mhs.id) || {
+                          status: 'BELUM' as const,
+                          completedCount: 0,
+                          hasPraKrs: false,
+                          hasSebelumUts: false,
+                          hasSebelumUas: false,
+                          hasKhs: false,
+                        };
+                        const stages = [
+                          { label: 'Pra-KRS', done: bimbingan.hasPraKrs },
+                          { label: 'UTS', done: bimbingan.hasSebelumUts },
+                          { label: 'UAS', done: bimbingan.hasSebelumUas },
+                          { label: 'KHS', done: bimbingan.hasKhs },
+                        ];
+
+                        return (
                         <tr 
                           key={mhs.id} 
                           className="hover:bg-blue-50/40 dark:hover:bg-slate-900/60 transition-colors"
@@ -735,9 +870,37 @@ export default function PerwalianManagementPage() {
                             {mhs.angkatan}
                           </td>
                           <td className="py-3 px-4">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold">
-                              <CheckCircle2 className="w-3 h-3" /> Mahasiswa Bimbingan Aktif
-                            </span>
+                            <div className="flex flex-col gap-1.5">
+                              {bimbingan.status === 'BELUM' && (
+                                <span className="inline-flex w-fit items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 text-[11px] font-semibold">
+                                  <AlertCircle className="w-3 h-3" /> Belum Bimbingan
+                                </span>
+                              )}
+                              {bimbingan.status === 'PARSIAL' && (
+                                <span className="inline-flex w-fit items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[11px] font-semibold">
+                                  <Clock className="w-3 h-3" /> Parsial ({bimbingan.completedCount}/4 Tahap)
+                                </span>
+                              )}
+                              {bimbingan.status === 'SUDAH' && (
+                                <span className="inline-flex w-fit items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold">
+                                  <CheckCircle2 className="w-3 h-3" /> Lengkap (4/4 Tahap)
+                                </span>
+                              )}
+                              <div className="flex flex-wrap items-center gap-1">
+                                {stages.map(stage => (
+                                  <span
+                                    key={stage.label}
+                                    className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                                      stage.done
+                                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                                        : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
+                                    }`}
+                                  >
+                                    {stage.label}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
                           </td>
                           <td className="py-3 px-4 text-center">
                             <button
@@ -751,7 +914,8 @@ export default function PerwalianManagementPage() {
                             </button>
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

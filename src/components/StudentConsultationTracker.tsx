@@ -70,6 +70,7 @@ export function StudentConsultationTracker({
   const [loading, setLoading] = useState(true);
 
   // Filters
+  const [adviseeScope, setAdviseeScope] = useState<'MY_ADVISEES' | 'ALL'>('MY_ADVISEES');
   const [selectedTaId, setSelectedTaId] = useState<string>('ALL');
   const [selectedStage, setSelectedStage] = useState<string>(initialStageFilter);
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'ALL' | 'BELUM' | 'PARSIAL' | 'SUDAH'>('ALL');
@@ -126,13 +127,15 @@ export function StudentConsultationTracker({
     return tahunAkademiks.find(t => t.id === selectedTaId) || null;
   }, [tahunAkademiks, selectedTaId]);
 
-  // Lecturer Advisees (or all if admin)
+  const isAdminOrKaprodi = userRole === 'ADMIN' || userRole === 'KAPRODI';
+
+  // Lecturer Advisees (by default only active user's advisees; Admin/Kaprodi can toggle to ALL)
   const advisees = useMemo(() => {
-    if (userRole === 'ADMIN' || userRole === 'KAPRODI') {
+    if (isAdminOrKaprodi && adviseeScope === 'ALL') {
       return students;
     }
     return students.filter(s => s.dosen_wali_id === currentDosenId);
-  }, [students, currentDosenId, userRole]);
+  }, [students, currentDosenId, isAdminOrKaprodi, adviseeScope]);
 
   // Unique Angkatans for filter
   const uniqueAngkatans = useMemo(() => {
@@ -143,8 +146,8 @@ export function StudentConsultationTracker({
   // Filtered relevant Monev Forms based on TA & Lecturer
   const relevantMonevForms = useMemo(() => {
     return monevForms.filter(f => {
-      // Lecturer check (if not admin)
-      if (userRole !== 'ADMIN' && userRole !== 'KAPRODI' && f.dosen_id !== currentDosenId) {
+      // Lecturer check (unless Admin/Kaprodi explicitly viewing ALL)
+      if (!(isAdminOrKaprodi && adviseeScope === 'ALL') && f.dosen_id !== currentDosenId) {
         return false;
       }
       // Academic year check
@@ -153,7 +156,7 @@ export function StudentConsultationTracker({
       }
       return true;
     });
-  }, [monevForms, userRole, currentDosenId, selectedTaId]);
+  }, [monevForms, isAdminOrKaprodi, adviseeScope, currentDosenId, selectedTaId]);
 
   // Main Consultation Summary Matrix calculation per student
   const studentConsultationList: StudentConsultationSummary[] = useMemo(() => {
@@ -492,7 +495,11 @@ export function StudentConsultationTracker({
             </div>
           </div>
           <div className="text-2xl font-extrabold text-slate-900 dark:text-white">{stats.total}</div>
-          <div className="text-[11px] text-slate-500 mt-1">Mahasiswa di bawah perwalian Anda</div>
+          <div className="text-[11px] text-slate-500 mt-1">
+            {isAdminOrKaprodi && adviseeScope === 'ALL'
+              ? 'Seluruh mahasiswa terdaftar'
+              : 'Mahasiswa di bawah perwalian Anda'}
+          </div>
         </div>
 
         {/* Belum Konsultasi (Crucial Highlight) */}
@@ -827,6 +834,21 @@ export function StudentConsultationTracker({
               <option value="KHS">Tahap 4: Review KHS</option>
             </select>
           </div>
+
+          {/* Scope Dropdown for Admin/Kaprodi */}
+          {isAdminOrKaprodi && (
+            <select
+              value={adviseeScope}
+              onChange={(e) => {
+                setAdviseeScope(e.target.value as 'MY_ADVISEES' | 'ALL');
+                setSelectedStudentIds([]);
+              }}
+              className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium"
+            >
+              <option value="MY_ADVISEES">Bimbingan Saya</option>
+              <option value="ALL">Semua Mahasiswa (Admin/Kaprodi)</option>
+            </select>
+          )}
 
           {/* Angkatan Dropdown */}
           <select
