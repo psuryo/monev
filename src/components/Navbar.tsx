@@ -5,9 +5,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
-import { 
-  LayoutDashboard, 
-  LogOut, 
+import {
+  LayoutDashboard,
+  LogOut,
   LogIn,
   Users,
   Clock,
@@ -19,7 +19,8 @@ import {
   ChevronDown,
   Menu,
   X,
-  GraduationCap
+  GraduationCap,
+  Upload
 } from 'lucide-react';
 import { DbStatusBadge } from './DbStatusBadge';
 
@@ -77,22 +78,22 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
 
   // Active check helpers
   const isPerwalianActive = pathname.startsWith('/perwalian') || pathname.startsWith('/monev');
-  const isAkademikActive = pathname.startsWith('/review-soal') || pathname.startsWith('/mata-kuliah');
+  const isAkademikActive = pathname.startsWith('/review-soal') || pathname.startsWith('/mata-kuliah') || pathname.startsWith('/soal-ujian');
   const isAdminActive = pathname.startsWith('/admin') || (canViewDailyLog && pathname.startsWith('/monev/daily-log'));
 
   return (
     <header className="no-print sticky top-0 z-50 bg-white/95 dark:bg-slate-950/95 backdrop-blur border-b border-slate-200/90 dark:border-slate-800 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16" ref={navRef}>
-          
+
           {/* Logo & Brand */}
           <Link href="/" className="flex items-center gap-3 group shrink-0">
             <div className="relative w-9 h-9 transition-transform group-hover:scale-105">
-              <Image 
-                src="/ukwms-logo.svg" 
-                alt="Logo UKWMS" 
-                width={36} 
-                height={36} 
+              <Image
+                src="/ukwms-logo.svg"
+                alt="Logo UKWMS"
+                width={36}
+                height={36}
                 className="w-full h-full object-contain"
                 priority
               />
@@ -117,11 +118,10 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
             {/* 1. Dashboard Link */}
             <Link
               href="/"
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                pathname === '/'
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${pathname === '/'
                   ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
+                }`}
             >
               <LayoutDashboard className="w-3.5 h-3.5" />
               <span>Dashboard</span>
@@ -132,11 +132,10 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
               <button
                 type="button"
                 onClick={() => setOpenDropdown(prev => prev === 'perwalian' ? null : 'perwalian')}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  isPerwalianActive && !isAdminActive
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${isPerwalianActive && !isAdminActive
                     ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
+                  }`}
               >
                 <GraduationCap className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Perwalian</span>
@@ -151,11 +150,10 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
 
                   <Link
                     href="/perwalian"
-                    className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${
-                      pathname === '/perwalian'
+                    className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${pathname === '/perwalian'
                         ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300'
                         : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
-                    }`}
+                      }`}
                   >
                     <Users className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
                     <div>
@@ -166,11 +164,10 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
 
                   <Link
                     href="/monev/monitoring"
-                    className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${
-                      pathname.startsWith('/monev/monitoring')
+                    className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${pathname.startsWith('/monev/monitoring')
                         ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300'
                         : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
-                    }`}
+                      }`}
                   >
                     <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <div>
@@ -200,11 +197,10 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
               <button
                 type="button"
                 onClick={() => setOpenDropdown(prev => prev === 'akademik' ? null : 'akademik')}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  isAkademikActive
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${isAkademikActive
                     ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
+                  }`}
               >
                 <FileCheck2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                 <span>Akademik</span>
@@ -218,12 +214,25 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
                   </div>
 
                   <Link
-                    href="/review-soal"
-                    className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${
-                      pathname === '/review-soal'
+                    href="/soal-ujian"
+                    className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${pathname.startsWith('/soal-ujian')
                         ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300'
                         : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
-                    }`}
+                      }`}
+                  >
+                    <Upload className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-xs font-semibold">Distribusi Soal (PDF)</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">Unggah & tugaskan review soal ujian</div>
+                    </div>
+                  </Link>
+
+                  <Link
+                    href="/review-soal"
+                    className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${pathname === '/review-soal'
+                        ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                      }`}
                   >
                     <FileCheck2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
                     <div>
@@ -234,11 +243,10 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
 
                   <Link
                     href="/mata-kuliah"
-                    className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${
-                      pathname.startsWith('/mata-kuliah')
+                    className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${pathname.startsWith('/mata-kuliah')
                         ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300'
                         : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
-                    }`}
+                      }`}
                   >
                     <BookOpen className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                     <div>
@@ -266,11 +274,10 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
                 <button
                   type="button"
                   onClick={() => setOpenDropdown(prev => prev === 'admin' ? null : 'admin')}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    isAdminActive
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${isAdminActive
                       ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                   <span>Sistem</span>
@@ -286,11 +293,10 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
                     {canViewDailyLog && (
                       <Link
                         href="/monev/daily-log"
-                        className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${
-                          pathname.startsWith('/monev/daily-log')
+                        className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${pathname.startsWith('/monev/daily-log')
                             ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
                             : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
-                        }`}
+                          }`}
                       >
                         <ClipboardList className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                         <div>
@@ -303,11 +309,10 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
                     {canManageUsers && (
                       <Link
                         href="/admin/users"
-                        className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${
-                          pathname.startsWith('/admin/users')
+                        className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${pathname.startsWith('/admin/users')
                             ? 'bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300'
                             : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
-                        }`}
+                          }`}
                       >
                         <Users className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
                         <div>
@@ -393,11 +398,10 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
           <div className="space-y-1">
             <Link
               href="/"
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold ${
-                pathname === '/'
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold ${pathname === '/'
                   ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
                   : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
+                }`}
             >
               <LayoutDashboard className="w-4 h-4" />
               <span>Dashboard</span>
@@ -437,6 +441,13 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
             <div className="px-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
               Akademik
             </div>
+            <Link
+              href="/soal-ujian"
+              className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <Upload className="w-4 h-4 text-blue-600" />
+              <span>Distribusi Soal (PDF)</span>
+            </Link>
             <Link
               href="/review-soal"
               className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"

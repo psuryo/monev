@@ -20,7 +20,11 @@ import {
   X,
   FileCheck2,
   Lock,
-  ShieldCheck
+  ShieldCheck,
+  FileText,
+  ExternalLink,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { 
   Prodi, 
@@ -29,7 +33,8 @@ import {
   MataKuliah, 
   ReviewSoalFormData, 
   ReviewSoalItem, 
-  DEFAULT_REVIEW_SOAL_POINTS 
+  DEFAULT_REVIEW_SOAL_POINTS,
+  SoalUjianAssignment
 } from '@/types/monev';
 import { SignatureCanvas } from './SignatureCanvas';
 import { MataKuliahSearchSelect } from './MataKuliahSearchSelect';
@@ -37,9 +42,10 @@ import { MataKuliahSearchSelect } from './MataKuliahSearchSelect';
 interface ReviewSoalFormEditorProps {
   initialData?: ReviewSoalFormData;
   isEditMode?: boolean;
+  soalId?: string;
 }
 
-export function ReviewSoalFormEditor({ initialData, isEditMode = false }: ReviewSoalFormEditorProps) {
+export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }: ReviewSoalFormEditorProps) {
   const router = useRouter();
   const { data: session } = useSession();
 
@@ -87,6 +93,8 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false }: Review
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [linkedSoal, setLinkedSoal] = useState<SoalUjianAssignment | null>(null);
+  const [showPdfPreview, setShowPdfPreview] = useState(true);
 
   // Sync peninjau to active logged-in user
   useEffect(() => {
@@ -111,11 +119,14 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false }: Review
     async function loadReferences() {
       try {
         setLoadingRefs(true);
-        const [prodiRes, dosenRes, taRes, mkRes] = await Promise.all([
+        const [prodiRes, dosenRes, taRes, mkRes, soalRes] = await Promise.all([
           fetch('/api/prodi').then(r => r.json()),
           fetch('/api/dosen').then(r => r.json()),
           fetch('/api/tahun-akademik').then(r => r.json()),
           fetch('/api/mata-kuliah').then(r => r.json()),
+          soalId && !initialData
+            ? fetch(`/api/soal-ujian/${soalId}`).then(r => r.json()).catch(() => null)
+            : Promise.resolve(null),
         ]);
 
         if (prodiRes.success) setProdis(prodiRes.data);
@@ -123,16 +134,35 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false }: Review
         if (taRes.success) setTahunAkademiks(taRes.data);
         if (mkRes.success) setMataKuliahList(mkRes.data);
 
+        const soalData: SoalUjianAssignment | null = soalRes?.success ? soalRes.data : null;
+        if (soalData) {
+          setLinkedSoal(soalData);
+        }
+
         // Auto-select initial defaults if new form
         if (!initialData) {
           const defaultProdi = prodiRes.data?.find((p: Prodi) => p.kode === 'INF') || prodiRes.data?.[0];
           const activeTa = taRes.data?.find((t: TahunAkademik) => t.is_active) || taRes.data?.[0];
+          const matchedMk: MataKuliah | undefined = soalData && mkRes.data
+            ? mkRes.data.find(
+                (m: MataKuliah) =>
+                  (soalData.kode_mk && m.kode.toLowerCase() === soalData.kode_mk.toLowerCase()) ||
+                  (soalData.nama_mk && m.nama.toLowerCase() === soalData.nama_mk.toLowerCase())
+              )
+            : undefined;
 
           setFormData(prev => ({
             ...prev,
-            prodi_id: prev.prodi_id || defaultProdi?.id || '',
+            prodi_id: soalData?.prodi_id || matchedMk?.prodi_id || prev.prodi_id || defaultProdi?.id || '',
             tahun_akademik_id: prev.tahun_akademik_id || activeTa?.id || '',
             semester_tipe: activeTa?.semester || 'GASAL',
+            mata_kuliah_id: matchedMk?.id || prev.mata_kuliah_id || null,
+            nama_mk: matchedMk?.nama || soalData?.nama_mk || prev.nama_mk,
+            kode_mk: matchedMk?.kode || soalData?.kode_mk || prev.kode_mk,
+            sks_mk: matchedMk?.sks || prev.sks_mk,
+            semester_mk: matchedMk ? String(matchedMk.semester) : prev.semester_mk,
+            dosen_pengampu: soalData?.pembuat_soal || prev.dosen_pengampu,
+            waktu_peninjauan: soalData?.waktu_peninjauan || prev.waktu_peninjauan,
             peninjau_nama: (session?.user?.name || (session?.user as any)?.nama || prev.peninjau_nama || ''),
             peninjau_nik: ((session?.user as any)?.nik || prev.peninjau_nik || ''),
             peninjau_dosen_id: ((session?.user as any)?.dosen_id || prev.peninjau_dosen_id || null),
@@ -159,7 +189,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false }: Review
     }
 
     loadReferences();
-  }, [initialData, session]);
+  }, [initialData, session, soalId]);
 
   // Filter Mata Kuliah based on selected Prodi
   const filteredMataKuliah = mataKuliahList.filter(
@@ -270,6 +300,18 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false }: Review
         throw new Error(json.error || 'Gagal menyimpan formulir Review Soal.');
       }
 
+      if (!isEditMode && soalId && json.data?.id) {
+        await fetch(`/api/soal-ujian/${soalId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            status: 'REVIEWED',
+            review_soal_form_id: json.data.id,
+            review_catatan: formData.catatan_umum || undefined,
+          }),
+        }).catch(err => console.warn('Gagal menautkan form ke soal ujian:', err));
+      }
+
       setSuccessMessage('Formulir Review Soal berhasil disimpan!');
       setTimeout(() => {
         router.push(`/review-soal/${json.data.id}`);
@@ -327,6 +369,67 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false }: Review
       </div>
 
       {/* Alert Notices */}
+      {linkedSoal && (
+        <div className="mb-6 rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-950 shadow-xs overflow-hidden">
+          <div className="p-4 bg-indigo-50/80 dark:bg-indigo-950/40 flex flex-wrap items-center justify-between gap-3 border-b border-indigo-100 dark:border-indigo-900">
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-xl bg-indigo-600 text-white shrink-0">
+                <FileText className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="text-xs font-bold text-indigo-900 dark:text-indigo-200">
+                  Berkas Soal Terkait: {linkedSoal.file_name}
+                </div>
+                <div className="text-[11px] text-indigo-700 dark:text-indigo-300 mt-0.5">
+                  Pembuat Soal: <span className="font-semibold">{linkedSoal.pembuat_soal}</span>
+                  {linkedSoal.nama_mk ? ` • MK: ${linkedSoal.nama_mk}` : ''}
+                  {linkedSoal.kode_mk ? ` (${linkedSoal.kode_mk})` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPdfPreview(prev => !prev)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 cursor-pointer"
+              >
+                {showPdfPreview ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                {showPdfPreview ? 'Sembunyikan PDF' : 'Tampilkan PDF'}
+              </button>
+              <a
+                href={`/api/soal-ujian/${linkedSoal.id}/pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+              >
+                <Eye className="w-3.5 h-3.5" /> Buka Tab Baru
+              </a>
+              {linkedSoal.drive_web_view_link && (
+                <a
+                  href={linkedSoal.drive_web_view_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-xs font-semibold"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" /> Google Drive
+                </a>
+              )}
+            </div>
+          </div>
+
+          {showPdfPreview && (
+            <div className="h-[460px] bg-slate-100 dark:bg-slate-900">
+              <iframe
+                src={`/api/soal-ujian/${linkedSoal.id}/pdf`}
+                title={linkedSoal.file_name}
+                className="w-full h-full border-0"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
       {errorMessage && (
         <div className="mb-6 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-start gap-3 text-rose-800 dark:text-rose-200 text-xs sm:text-sm">
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />

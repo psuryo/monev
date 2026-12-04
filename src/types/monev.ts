@@ -200,6 +200,36 @@ export const DEFAULT_REVIEW_SOAL_POINTS: { nomor: number; poin_peninjauan: strin
   { nomor: 8, poin_peninjauan: 'Catatan lain-lain', is_sesuai: '', keterangan: '' },
 ];
 
+export type SoalUjianStatusType = 'UNASSIGNED' | 'PENDING' | 'REVIEWED';
+export type SoalStorageProviderType = 'google_drive' | 'database';
+
+export interface SoalUjianAssignment {
+  id: string;
+  nama_mk?: string | null;
+  kode_mk?: string | null;
+  prodi_id?: string | null;
+  prodi_nama?: string | null;
+  waktu_peninjauan?: string | null;
+  pembuat_soal: string;
+  file_name: string;
+  file_size: number;
+  file_mime: string;
+  storage_provider?: SoalStorageProviderType;
+  drive_file_id?: string | null;
+  drive_web_view_link?: string | null;
+  reviewer_dosen_id?: string | null;
+  reviewer_nama?: string;
+  reviewer_nik?: string;
+  uploaded_by_dosen_id?: string | null;
+  uploaded_by_nama?: string | null;
+  status: SoalUjianStatusType;
+  review_catatan?: string | null;
+  review_soal_form_id?: string | null;
+  reviewed_at?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface StudentConsultationSummary {
   mahasiswa: Mahasiswa;
   consultationCount: number;

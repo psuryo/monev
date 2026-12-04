@@ -13,7 +13,10 @@ import {
   ReviewSoalItem,
   DEFAULT_REVIEW_SOAL_POINTS,
   Role,
-  MonevDailyLogItem
+  MonevDailyLogItem,
+  SoalUjianAssignment,
+  SoalUjianStatusType,
+  SoalStorageProviderType
 } from '@/types/monev';
 
 // In-memory fallback mock dataset (in case Neon DATABASE_URL is not reachable or not set)
@@ -83,6 +86,12 @@ let mockMonevDailyLogs: MonevDailyLogItem[] = [
     created_at: new Date().toISOString(),
   }
 ];
+
+interface MockSoalUjianRecord extends SoalUjianAssignment {
+  file_data?: string | null;
+}
+
+let mockSoalUjianAssignments: MockSoalUjianRecord[] = [];
 
 // ==========================================
 // DB CLIENT & HELPERS
@@ -1970,6 +1979,407 @@ export async function deleteMonevDailyLog(id: string): Promise<boolean> {
     return true;
   } catch (error) {
     console.error('deleteMonevDailyLog error:', error);
+    return false;
+  }
+}
+
+// ==========================================
+// SOAL UJIAN ASSIGNMENTS (MONEV UPLOAD & REVIEW)
+// ==========================================
+
+let soalUjianTableEnsured = false;
+
+async function ensureSoalUjianTable(sql: any) {
+  if (soalUjianTableEnsured) return;
+  await sql`
+    CREATE TABLE IF NOT EXISTS soal_ujian_assignments (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      nama_mk VARCHAR(255),
+      kode_mk VARCHAR(50),
+      prodi_id UUID REFERENCES prodi(id) ON DELETE SET NULL,
+      waktu_peninjauan VARCHAR(100),
+      pembuat_soal VARCHAR(255) NOT NULL,
+      file_name VARCHAR(255) NOT NULL,
+      file_size INTEGER NOT NULL DEFAULT 0,
+      file_mime VARCHAR(100) NOT NULL DEFAULT 'application/pdf',
+      file_data TEXT,
+      storage_provider VARCHAR(30) NOT NULL DEFAULT 'database',
+      drive_file_id VARCHAR(255),
+      drive_web_view_link TEXT,
+      reviewer_dosen_id UUID REFERENCES dosen(id) ON DELETE SET NULL,
+      uploaded_by_dosen_id UUID REFERENCES dosen(id) ON DELETE SET NULL,
+      status VARCHAR(30) NOT NULL DEFAULT 'UNASSIGNED',
+      review_catatan TEXT,
+      review_soal_form_id UUID REFERENCES review_soal_forms(id) ON DELETE SET NULL,
+      reviewed_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
+  await sql`ALTER TABLE soal_ujian_assignments ADD COLUMN IF NOT EXISTS storage_provider VARCHAR(30) NOT NULL DEFAULT 'database'`;
+  await sql`ALTER TABLE soal_ujian_assignments ADD COLUMN IF NOT EXISTS drive_file_id VARCHAR(255)`;
+  await sql`ALTER TABLE soal_ujian_assignments ADD COLUMN IF NOT EXISTS drive_web_view_link TEXT`;
+  await sql`ALTER TABLE soal_ujian_assignments ALTER COLUMN file_data DROP NOT NULL`;
+  await sql`ALTER TABLE soal_ujian_assignments ALTER COLUMN reviewer_dosen_id DROP NOT NULL`;
+  soalUjianTableEnsured = true;
+}
+
+function mapSoalUjianRow(r: any): SoalUjianAssignment {
+  return {
+    id: r.id,
+    nama_mk: r.nama_mk || null,
+    kode_mk: r.kode_mk || null,
+    prodi_id: r.prodi_id || null,
+    prodi_nama: r.prodi_nama || null,
+    waktu_peninjauan: r.waktu_peninjauan || null,
+    pembuat_soal: r.pembuat_soal,
+    file_name: r.file_name,
+    file_size: Number(r.file_size || 0),
+    file_mime: r.file_mime || 'application/pdf',
+    storage_provider: (r.storage_provider === 'google_drive' ? 'google_drive' : 'database') as SoalStorageProviderType,
+    drive_file_id: r.drive_file_id || null,
+    drive_web_view_link: r.drive_web_view_link || null,
+    reviewer_dosen_id: r.reviewer_dosen_id || null,
+    reviewer_nama: r.reviewer_nama || undefined,
+    reviewer_nik: r.reviewer_nik || undefined,
+    uploaded_by_dosen_id: r.uploaded_by_dosen_id || null,
+    uploaded_by_nama: r.uploaded_by_nama || null,
+    status: (r.status === 'REVIEWED' ? 'REVIEWED' : r.status === 'PENDING' ? 'PENDING' : 'UNASSIGNED') as SoalUjianStatusType,
+    review_catatan: r.review_catatan || null,
+    review_soal_form_id: r.review_soal_form_id || null,
+    reviewed_at: r.reviewed_at ? new Date(r.reviewed_at).toISOString() : null,
+    created_at: r.created_at ? new Date(r.created_at).toISOString() : undefined,
+    updated_at: r.updated_at ? new Date(r.updated_at).toISOString() : undefined,
+  };
+}
+
+export async function getSoalUjianAssignments(filter?: {
+  reviewer_dosen_id?: string;
+  prodi_id?: string;
+  status?: string;
+}): Promise<SoalUjianAssignment[]> {
+  const sql = getDbClient();
+  if (!sql) {
+    let result = mockSoalUjianAssignments.map(({ file_data: _fd, ...rest }) => rest);
+    if (filter?.reviewer_dosen_id) {
+      result = result.filter(item => item.reviewer_dosen_id === filter.reviewer_dosen_id);
+    }
+    if (filter?.prodi_id) {
+      result = result.filter(item => item.prodi_id === filter.prodi_id);
+    }
+    if (filter?.status) {
+      result = result.filter(item => item.status === filter.status);
+    }
+    return result.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+  }
+
+  try {
+    await ensureSoalUjianTable(sql);
+    const rows = await sql`
+      SELECT
+        s.id, s.nama_mk, s.kode_mk, s.prodi_id, p.nama AS prodi_nama,
+        s.waktu_peninjauan, s.pembuat_soal, s.file_name, s.file_size, s.file_mime,
+        s.storage_provider, s.drive_file_id, s.drive_web_view_link,
+        s.reviewer_dosen_id, rd.nama AS reviewer_nama, rd.nik AS reviewer_nik,
+        s.uploaded_by_dosen_id, ud.nama AS uploaded_by_nama,
+        s.status, s.review_catatan, s.review_soal_form_id, s.reviewed_at,
+        s.created_at, s.updated_at
+      FROM soal_ujian_assignments s
+      LEFT JOIN prodi p ON s.prodi_id = p.id
+      LEFT JOIN dosen rd ON s.reviewer_dosen_id = rd.id
+      LEFT JOIN dosen ud ON s.uploaded_by_dosen_id = ud.id
+      ORDER BY s.created_at DESC
+    `;
+
+    let result = rows.map(mapSoalUjianRow);
+    if (filter?.reviewer_dosen_id) {
+      result = result.filter(item => item.reviewer_dosen_id === filter.reviewer_dosen_id);
+    }
+    if (filter?.prodi_id) {
+      result = result.filter(item => item.prodi_id === filter.prodi_id);
+    }
+    if (filter?.status) {
+      result = result.filter(item => item.status === filter.status);
+    }
+    return result;
+  } catch (error) {
+    console.error('getSoalUjianAssignments error:', error);
+    return mockSoalUjianAssignments.map(({ file_data: _fd, ...rest }) => rest);
+  }
+}
+
+export async function getSoalUjianAssignmentById(id: string): Promise<SoalUjianAssignment | null> {
+  const sql = getDbClient();
+  if (!sql || !isValidUuid(id)) {
+    const found = mockSoalUjianAssignments.find(item => item.id === id);
+    if (!found) return null;
+    const { file_data: _fd, ...rest } = found;
+    return rest;
+  }
+
+  try {
+    await ensureSoalUjianTable(sql);
+    const rows = await sql`
+      SELECT
+        s.id, s.nama_mk, s.kode_mk, s.prodi_id, p.nama AS prodi_nama,
+        s.waktu_peninjauan, s.pembuat_soal, s.file_name, s.file_size, s.file_mime,
+        s.storage_provider, s.drive_file_id, s.drive_web_view_link,
+        s.reviewer_dosen_id, rd.nama AS reviewer_nama, rd.nik AS reviewer_nik,
+        s.uploaded_by_dosen_id, ud.nama AS uploaded_by_nama,
+        s.status, s.review_catatan, s.review_soal_form_id, s.reviewed_at,
+        s.created_at, s.updated_at
+      FROM soal_ujian_assignments s
+      LEFT JOIN prodi p ON s.prodi_id = p.id
+      LEFT JOIN dosen rd ON s.reviewer_dosen_id = rd.id
+      LEFT JOIN dosen ud ON s.uploaded_by_dosen_id = ud.id
+      WHERE s.id = ${id}
+      LIMIT 1
+    `;
+    if (!rows[0]) return null;
+    return mapSoalUjianRow(rows[0]);
+  } catch (error) {
+    console.error('getSoalUjianAssignmentById error:', error);
+    return null;
+  }
+}
+
+export async function getSoalUjianPdfData(id: string): Promise<{
+  file_name: string;
+  file_mime: string;
+  file_data?: string | null;
+  storage_provider?: SoalStorageProviderType;
+  drive_file_id?: string | null;
+} | null> {
+  const sql = getDbClient();
+  if (!sql || !isValidUuid(id)) {
+    const found = mockSoalUjianAssignments.find(item => item.id === id);
+    if (!found) return null;
+    return {
+      file_name: found.file_name,
+      file_mime: found.file_mime,
+      file_data: found.file_data,
+      storage_provider: found.storage_provider || 'database',
+      drive_file_id: found.drive_file_id || null,
+    };
+  }
+
+  try {
+    await ensureSoalUjianTable(sql);
+    const rows = await sql`
+      SELECT file_name, file_mime, file_data, storage_provider, drive_file_id
+      FROM soal_ujian_assignments
+      WHERE id = ${id}
+      LIMIT 1
+    `;
+    if (!rows[0]) return null;
+    return {
+      file_name: rows[0].file_name,
+      file_mime: rows[0].file_mime || 'application/pdf',
+      file_data: rows[0].file_data || null,
+      storage_provider: (rows[0].storage_provider === 'google_drive' ? 'google_drive' : 'database') as SoalStorageProviderType,
+      drive_file_id: rows[0].drive_file_id || null,
+    };
+  } catch (error) {
+    console.error('getSoalUjianPdfData error:', error);
+    return null;
+  }
+}
+
+export async function createSoalUjianAssignment(data: {
+  nama_mk?: string | null;
+  kode_mk?: string | null;
+  prodi_id?: string | null;
+  waktu_peninjauan?: string | null;
+  pembuat_soal: string;
+  file_name: string;
+  file_size: number;
+  file_mime?: string;
+  file_data?: string | null;
+  storage_provider?: SoalStorageProviderType;
+  drive_file_id?: string | null;
+  drive_web_view_link?: string | null;
+  reviewer_dosen_id?: string | null;
+  uploaded_by_dosen_id?: string | null;
+}): Promise<SoalUjianAssignment> {
+  const sql = getDbClient();
+  const safeProdiId = data.prodi_id && isValidUuid(data.prodi_id) ? data.prodi_id : null;
+  const safeReviewerId = data.reviewer_dosen_id && isValidUuid(data.reviewer_dosen_id) ? data.reviewer_dosen_id : null;
+  const safeUploaderId = data.uploaded_by_dosen_id && isValidUuid(data.uploaded_by_dosen_id) ? data.uploaded_by_dosen_id : null;
+  const storageProvider: SoalStorageProviderType = data.storage_provider === 'google_drive' ? 'google_drive' : 'database';
+  const initialStatus: SoalUjianStatusType = data.reviewer_dosen_id ? 'PENDING' : 'UNASSIGNED';
+
+  if (!sql || (data.reviewer_dosen_id && !isValidUuid(data.reviewer_dosen_id))) {
+    const reviewer = data.reviewer_dosen_id ? mockDosens.find(d => d.id === data.reviewer_dosen_id) : undefined;
+    const uploader = mockDosens.find(d => d.id === data.uploaded_by_dosen_id);
+    const prodi = mockProdis.find(p => p.id === data.prodi_id);
+    const record: MockSoalUjianRecord = {
+      id: `soal-${Date.now()}`,
+      nama_mk: data.nama_mk || null,
+      kode_mk: data.kode_mk || null,
+      prodi_id: data.prodi_id || null,
+      prodi_nama: prodi?.nama || null,
+      waktu_peninjauan: data.waktu_peninjauan || null,
+      pembuat_soal: data.pembuat_soal,
+      file_name: data.file_name,
+      file_size: data.file_size,
+      file_mime: data.file_mime || 'application/pdf',
+      file_data: data.file_data || null,
+      storage_provider: storageProvider,
+      drive_file_id: data.drive_file_id || null,
+      drive_web_view_link: data.drive_web_view_link || null,
+      reviewer_dosen_id: data.reviewer_dosen_id || null,
+      reviewer_nama: reviewer?.nama || undefined,
+      reviewer_nik: reviewer?.nik || undefined,
+      uploaded_by_dosen_id: data.uploaded_by_dosen_id || null,
+      uploaded_by_nama: uploader?.nama || 'Dosen',
+      status: initialStatus,
+      review_catatan: null,
+      review_soal_form_id: null,
+      reviewed_at: null,
+      created_at: new Date().toISOString(),
+    };
+    mockSoalUjianAssignments.unshift(record);
+    const { file_data: _fd, ...rest } = record;
+    return rest;
+  }
+
+  try {
+    await ensureSoalUjianTable(sql);
+    const rows = await sql`
+      INSERT INTO soal_ujian_assignments (
+        nama_mk, kode_mk, prodi_id, waktu_peninjauan, pembuat_soal,
+        file_name, file_size, file_mime, file_data,
+        storage_provider, drive_file_id, drive_web_view_link,
+        reviewer_dosen_id, uploaded_by_dosen_id, status
+      ) VALUES (
+        ${data.nama_mk || null},
+        ${data.kode_mk || null},
+        ${safeProdiId},
+        ${data.waktu_peninjauan || null},
+        ${data.pembuat_soal},
+        ${data.file_name},
+        ${data.file_size},
+        ${data.file_mime || 'application/pdf'},
+        ${data.file_data || null},
+        ${storageProvider},
+        ${data.drive_file_id || null},
+        ${data.drive_web_view_link || null},
+        ${safeReviewerId},
+        ${safeUploaderId},
+        ${initialStatus}
+      )
+      RETURNING id
+    `;
+    const created = await getSoalUjianAssignmentById(rows[0].id);
+    if (!created) throw new Error('Gagal membaca data soal ujian yang baru disimpan.');
+    return created;
+  } catch (error) {
+    console.error('createSoalUjianAssignment error:', error);
+    throw error;
+  }
+}
+
+export async function updateSoalUjianAssignment(
+  id: string,
+  data: {
+    reviewer_dosen_id?: string | null;
+    pembuat_soal?: string;
+    nama_mk?: string | null;
+    kode_mk?: string | null;
+    prodi_id?: string | null;
+    waktu_peninjauan?: string | null;
+    status?: SoalUjianStatusType;
+    review_catatan?: string | null;
+    review_soal_form_id?: string | null;
+    reviewed_at?: string | null;
+  }
+): Promise<SoalUjianAssignment | null> {
+  const sql = getDbClient();
+
+  if (!sql || !isValidUuid(id)) {
+    const idx = mockSoalUjianAssignments.findIndex(item => item.id === id);
+    if (idx === -1) return null;
+    const current = mockSoalUjianAssignments[idx];
+    const nextReviewer = data.reviewer_dosen_id
+      ? mockDosens.find(d => d.id === data.reviewer_dosen_id)
+      : undefined;
+    const nextProdi = data.prodi_id
+      ? mockProdis.find(p => p.id === data.prodi_id)
+      : undefined;
+
+    mockSoalUjianAssignments[idx] = {
+      ...current,
+      ...data,
+      reviewer_nama: nextReviewer ? nextReviewer.nama : current.reviewer_nama,
+      reviewer_nik: nextReviewer ? nextReviewer.nik : current.reviewer_nik,
+      prodi_nama: data.prodi_id !== undefined ? (nextProdi?.nama || null) : current.prodi_nama,
+      updated_at: new Date().toISOString(),
+    };
+    const { file_data: _fd, ...rest } = mockSoalUjianAssignments[idx];
+    return rest;
+  }
+
+  try {
+    await ensureSoalUjianTable(sql);
+    const existing = await getSoalUjianAssignmentById(id);
+    if (!existing) return null;
+
+    const nextReviewerId =
+      data.reviewer_dosen_id !== undefined
+        ? data.reviewer_dosen_id && isValidUuid(data.reviewer_dosen_id)
+          ? data.reviewer_dosen_id
+          : null
+        : existing.reviewer_dosen_id || null;
+    const nextProdiId =
+      data.prodi_id !== undefined
+        ? data.prodi_id && isValidUuid(data.prodi_id)
+          ? data.prodi_id
+          : null
+        : existing.prodi_id || null;
+    const nextFormId =
+      data.review_soal_form_id !== undefined
+        ? data.review_soal_form_id && isValidUuid(data.review_soal_form_id)
+          ? data.review_soal_form_id
+          : null
+        : existing.review_soal_form_id || null;
+
+    await sql`
+      UPDATE soal_ujian_assignments
+      SET
+        reviewer_dosen_id = ${nextReviewerId},
+        pembuat_soal = ${data.pembuat_soal !== undefined ? data.pembuat_soal : existing.pembuat_soal},
+        nama_mk = ${data.nama_mk !== undefined ? data.nama_mk : existing.nama_mk || null},
+        kode_mk = ${data.kode_mk !== undefined ? data.kode_mk : existing.kode_mk || null},
+        prodi_id = ${nextProdiId},
+        waktu_peninjauan = ${data.waktu_peninjauan !== undefined ? data.waktu_peninjauan : existing.waktu_peninjauan || null},
+        status = ${data.status !== undefined ? data.status : existing.status},
+        review_catatan = ${data.review_catatan !== undefined ? data.review_catatan : existing.review_catatan || null},
+        review_soal_form_id = ${nextFormId},
+        reviewed_at = ${data.reviewed_at !== undefined ? data.reviewed_at : existing.reviewed_at || null},
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ${id}
+    `;
+
+    return getSoalUjianAssignmentById(id);
+  } catch (error) {
+    console.error('updateSoalUjianAssignment error:', error);
+    throw error;
+  }
+}
+
+export async function deleteSoalUjianAssignment(id: string): Promise<boolean> {
+  const sql = getDbClient();
+  if (!sql || !isValidUuid(id)) {
+    mockSoalUjianAssignments = mockSoalUjianAssignments.filter(item => item.id !== id);
+    return true;
+  }
+
+  try {
+    await ensureSoalUjianTable(sql);
+    await sql`DELETE FROM soal_ujian_assignments WHERE id = ${id}`;
+    return true;
+  } catch (error) {
+    console.error('deleteSoalUjianAssignment error:', error);
     return false;
   }
 }
