@@ -22,7 +22,6 @@ import {
   Lock,
   ShieldCheck,
   FileText,
-  ExternalLink,
   ChevronDown,
   ChevronUp
 } from 'lucide-react';
@@ -405,16 +404,6 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
               >
                 <Eye className="w-3.5 h-3.5" /> Buka Tab Baru
               </a>
-              {linkedSoal.drive_web_view_link && (
-                <a
-                  href={linkedSoal.drive_web_view_link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-xs font-semibold"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" /> Google Drive
-                </a>
-              )}
             </div>
           </div>
 

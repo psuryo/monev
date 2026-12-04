@@ -21,11 +21,11 @@ import {
   ClipboardCheck,
   ArrowRight,
   RefreshCw,
-  ExternalLink,
   HardDrive,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
-import { Dosen, Prodi, SoalUjianAssignment } from '@/types/monev';
+import { MataKuliahSearchSelect } from '@/components/MataKuliahSearchSelect';
+import { Dosen, MataKuliah, Prodi, SoalUjianAssignment } from '@/types/monev';
 import { isDosen, isMonev } from '@/lib/permissions';
 
 function formatFileSize(bytes: number): string {
@@ -57,6 +57,7 @@ export default function SoalUjianPage() {
   const [assignments, setAssignments] = useState<SoalUjianAssignment[]>([]);
   const [dosens, setDosens] = useState<Dosen[]>([]);
   const [prodis, setProdis] = useState<Prodi[]>([]);
+  const [mataKuliahList, setMataKuliahList] = useState<MataKuliah[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDbConnected, setIsDbConnected] = useState(false);
   const [driveConfigured, setDriveConfigured] = useState(false);
@@ -71,6 +72,7 @@ export default function SoalUjianPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [pembuatSoal, setPembuatSoal] = useState('');
   const [reviewerDosenId, setReviewerDosenId] = useState('');
+  const [selectedMataKuliahId, setSelectedMataKuliahId] = useState<string | null>(null);
   const [namaMk, setNamaMk] = useState('');
   const [kodeMk, setKodeMk] = useState('');
   const [prodiId, setProdiId] = useState('');
@@ -90,10 +92,11 @@ export default function SoalUjianPage() {
   const [reviewError, setReviewError] = useState<string | null>(null);
 
   const fetchAllData = async () => {
-    const [soalRes, dosenRes, prodiRes, statusRes] = await Promise.all([
+    const [soalRes, dosenRes, prodiRes, mkRes, statusRes] = await Promise.all([
       fetch('/api/soal-ujian').then(r => r.json()).catch(() => ({ success: false, data: [] })),
       fetch('/api/dosen').then(r => r.json()).catch(() => ({ success: false, data: [] })),
       fetch('/api/prodi').then(r => r.json()).catch(() => ({ success: false, data: [] })),
+      fetch('/api/mata-kuliah').then(r => r.json()).catch(() => ({ success: false, data: [] })),
       fetch('/api/db-status').then(r => r.json()).catch(() => ({ isConnected: false })),
     ]);
 
@@ -103,6 +106,7 @@ export default function SoalUjianPage() {
     }
     if (dosenRes.success) setDosens(dosenRes.data || []);
     if (prodiRes.success) setProdis(prodiRes.data || []);
+    if (mkRes.success) setMataKuliahList(mkRes.data || []);
     if (statusRes.isConnected !== undefined) setIsDbConnected(Boolean(statusRes.isConnected));
   };
 
@@ -121,10 +125,11 @@ export default function SoalUjianPage() {
     let active = true;
     async function init() {
       try {
-        const [soalRes, dosenRes, prodiRes, statusRes] = await Promise.all([
+        const [soalRes, dosenRes, prodiRes, mkRes, statusRes] = await Promise.all([
           fetch('/api/soal-ujian').then(r => r.json()).catch(() => ({ success: false, data: [] })),
           fetch('/api/dosen').then(r => r.json()).catch(() => ({ success: false, data: [] })),
           fetch('/api/prodi').then(r => r.json()).catch(() => ({ success: false, data: [] })),
+          fetch('/api/mata-kuliah').then(r => r.json()).catch(() => ({ success: false, data: [] })),
           fetch('/api/db-status').then(r => r.json()).catch(() => ({ isConnected: false })),
         ]);
         if (!active) return;
@@ -134,6 +139,7 @@ export default function SoalUjianPage() {
         }
         if (dosenRes.success) setDosens(dosenRes.data || []);
         if (prodiRes.success) setProdis(prodiRes.data || []);
+        if (mkRes.success) setMataKuliahList(mkRes.data || []);
         if (statusRes.isConnected !== undefined) setIsDbConnected(Boolean(statusRes.isConnected));
       } catch (err) {
         console.error('Failed to load soal ujian data:', err);
@@ -176,10 +182,16 @@ export default function SoalUjianPage() {
     });
   }, [assignments, activeTab, myDosenId, selectedProdi, searchQuery]);
 
+  const filteredMataKuliah = useMemo(() => {
+    if (!prodiId) return mataKuliahList;
+    return mataKuliahList.filter(mk => mk.prodi_id === prodiId);
+  }, [mataKuliahList, prodiId]);
+
   const openUploadModal = () => {
     setSelectedFile(null);
     setPembuatSoal(session?.user?.name || (session?.user as { nama?: string } | undefined)?.nama || '');
     setReviewerDosenId('');
+    setSelectedMataKuliahId(null);
     setNamaMk('');
     setKodeMk('');
     setProdiId('');
@@ -629,17 +641,6 @@ export default function SoalUjianPage() {
                         <Download className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" /> Unduh
                       </a>
 
-                      {item.drive_web_view_link && (
-                        <a
-                          href={item.drive_web_view_link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-xs font-semibold hover:bg-sky-100 dark:hover:bg-sky-950/70 transition-colors"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" /> Buka di Drive
-                        </a>
-                      )}
-
                       {canReviewThis && (
                         <>
                           {item.review_soal_form_id ? (
@@ -806,34 +807,8 @@ export default function SoalUjianPage() {
               {/* Optional Metadata */}
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                  Informasi Tambahan (Opsional)
+                  Informasi Mata Kuliah &amp; Ujian (Opsional)
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                      Nama Mata Kuliah
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Contoh: Basis Data"
-                      value={namaMk}
-                      onChange={(e) => setNamaMk(e.target.value)}
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                      Kode MK
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="INF301"
-                      value={kodeMk}
-                      onChange={(e) => setKodeMk(e.target.value)}
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -842,10 +817,16 @@ export default function SoalUjianPage() {
                     </label>
                     <select
                       value={prodiId}
-                      onChange={(e) => setProdiId(e.target.value)}
+                      onChange={(e) => {
+                        const nextProdi = e.target.value;
+                        setProdiId(nextProdi);
+                        setSelectedMataKuliahId(null);
+                        setNamaMk('');
+                        setKodeMk('');
+                      }}
                       className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
-                      <option value="">-- Pilih Prodi --</option>
+                      <option value="">-- Semua / Pilih Prodi --</option>
                       {prodis.map(p => (
                         <option key={p.id} value={p.id}>{p.nama}</option>
                       ))}
@@ -866,6 +847,32 @@ export default function SoalUjianPage() {
                       <option value="LAINNYA">LAINNYA</option>
                     </select>
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    Mata Kuliah (Cari atau pilih dari daftar)
+                  </label>
+                  <MataKuliahSearchSelect
+                    mataKuliahList={filteredMataKuliah}
+                    selectedId={selectedMataKuliahId}
+                    fallbackNama={namaMk}
+                    fallbackKode={kodeMk}
+                    onSelect={(mk) => {
+                      if (!mk) {
+                        setSelectedMataKuliahId(null);
+                        setNamaMk('');
+                        setKodeMk('');
+                        return;
+                      }
+                      setSelectedMataKuliahId(mk.id);
+                      setNamaMk(mk.nama);
+                      setKodeMk(mk.kode);
+                      if (mk.prodi_id && !prodiId) {
+                        setProdiId(mk.prodi_id);
+                      }
+                    }}
+                  />
                 </div>
               </div>
 
