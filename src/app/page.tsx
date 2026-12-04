@@ -20,7 +20,8 @@ import {
   X,
   RotateCcw,
   ExternalLink,
-  BookOpen
+  BookOpen,
+  Upload
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { MonevFormData, ReviewSoalFormData, Prodi } from '@/types/monev';
@@ -193,13 +194,21 @@ export default function DashboardPage() {
           </div>
 
           {/* Quick Primary Actions */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Link
               href="/monev/new"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition-all hover:shadow"
             >
               <PlusCircle className="w-4 h-4" />
               <span>+ Form Perwalian</span>
+            </Link>
+
+            <Link
+              href="/soal-ujian"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-950 border border-sky-200 dark:border-sky-900/60 text-sky-600 dark:text-sky-400 hover:bg-sky-50/50 dark:hover:bg-sky-950/40 shadow-xs transition-all"
+            >
+              <Upload className="w-4 h-4 text-sky-500" />
+              <span>Unggah Soal (PDF)</span>
             </Link>
 
             <Link

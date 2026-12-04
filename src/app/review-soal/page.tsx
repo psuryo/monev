@@ -18,7 +18,8 @@ import {
   ShieldCheck,
   Sparkles,
   Layers,
-  ArrowRight
+  ArrowRight,
+  Upload
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { ReviewSoalFormData, Prodi } from '@/types/monev';
@@ -138,6 +139,13 @@ export default function ReviewSoalListPage() {
               >
                 <PlusCircle className="w-4 h-4" />
                 Buat Formulir Review Baru
+              </Link>
+              <Link
+                href="/soal-ujian"
+                className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl backdrop-blur transition-all"
+              >
+                <Upload className="w-4 h-4" />
+                Unggah &amp; Distribusi Soal (PDF)
               </Link>
               <Link
                 href="/"

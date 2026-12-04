@@ -5,7 +5,7 @@
 export function getUserRoles(user: any): string[] {
   if (!user) return [];
   if (Array.isArray(user.roles) && user.roles.length > 0) {
-    return user.roles;
+    return user.roles.map((r: unknown) => String(r).toUpperCase());
   }
   if (user.role) {
     return [String(user.role).toUpperCase()];
@@ -31,5 +31,10 @@ export function isKaprodi(user: any): boolean {
 }
 
 export function isDosen(user: any): boolean {
-  return hasRole(user, 'DOSEN') || isAdmin(user);
+  return (
+    hasRole(user, 'DOSEN') ||
+    hasRole(user, 'KAPRODI') ||
+    hasRole(user, 'MONEV') ||
+    isAdmin(user)
+  );
 }
