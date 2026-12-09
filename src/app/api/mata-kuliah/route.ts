@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getMataKuliahList, createMataKuliah, findMataKuliahByKodeAndKurikulum } from '@/lib/db';
 import { auth } from '@/auth';
 import { getErrorMessage } from '@/lib/errors';
+import { canManageMataKuliah } from '@/lib/permissions';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,6 +29,9 @@ export async function POST(request: NextRequest) {
     const session = await auth();
     if (!session?.user) {
       return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
+    if (!canManageMataKuliah(session.user)) {
+      return NextResponse.json({ success: false, error: 'Hanya Kaprodi atau Admin yang dapat mengubah data mata kuliah.' }, { status: 403 });
     }
     const body = await request.json();
     const { kode, nama, sks, semester, kurikulum, prodi_id } = body;

@@ -18,11 +18,15 @@ import {
   GraduationCap,
   Calendar
 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { Navbar } from '@/components/Navbar';
 import { MataKuliah, Prodi } from '@/types/monev';
 import { getErrorMessage } from '@/lib/errors';
+import { canManageMataKuliah } from '@/lib/permissions';
 
 export default function MataKuliahPage() {
+  const { data: session } = useSession();
+  const canManage = canManageMataKuliah(session?.user);
   const [courses, setCourses] = useState<MataKuliah[]>([]);
   const [prodis, setProdis] = useState<Prodi[]>([]);
   const [loading, setLoading] = useState(true);
@@ -247,14 +251,16 @@ export default function MataKuliahPage() {
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={openAddModal}
-                className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xs transition-all hover:scale-[1.02] cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                Tambah Mata Kuliah Baru
-              </button>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={openAddModal}
+                  className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xs transition-all hover:scale-[1.02] cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Tambah Mata Kuliah Baru
+                </button>
+              )}
               <Link
                 href="/review-soal"
                 className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all"
@@ -361,13 +367,15 @@ export default function MataKuliahPage() {
             </select>
           </div>
 
-          <button
-            type="button"
-            onClick={openAddModal}
-            className="text-xs font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center gap-1.5 shadow-2xs cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" /> Tambah Mata Kuliah
-          </button>
+          {canManage && (
+            <button
+              type="button"
+              onClick={openAddModal}
+              className="text-xs font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center gap-1.5 shadow-2xs cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Tambah Mata Kuliah
+            </button>
+          )}
         </div>
 
         {/* Table of Courses */}
@@ -381,13 +389,15 @@ export default function MataKuliahPage() {
               <BookOpen className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-3" />
               <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">Belum ada data mata kuliah</h3>
               <p className="text-xs text-slate-500 mt-1">Tambahkan mata kuliah baru untuk program studi dan kurikulum terpilih.</p>
-              <button
-                type="button"
-                onClick={openAddModal}
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer"
-              >
-                <Plus className="w-4 h-4" /> Tambah MK Sekarang
-              </button>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={openAddModal}
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Tambah MK Sekarang
+                </button>
+              )}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -440,6 +450,7 @@ export default function MataKuliahPage() {
                         {course.prodi_nama || 'Informatika'}
                       </td>
                       <td className="py-3 px-4 text-center">
+                        {canManage ? (
                         <div className="flex items-center justify-center gap-1.5">
                           <button
                             type="button"
@@ -458,6 +469,9 @@ export default function MataKuliahPage() {
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
                       </td>
                     </tr>
                   ))}

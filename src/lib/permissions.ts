@@ -67,3 +67,8 @@ export function isDosen(user: RoleUser): boolean {
     isAdmin(user)
   );
 }
+
+/** Course (mata kuliah) create/edit/delete is limited to KAPRODI and ADMIN. */
+export function canManageMataKuliah(user: RoleUser): boolean {
+  return isKaprodi(user);
+}

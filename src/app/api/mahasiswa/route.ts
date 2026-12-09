@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { getMahasiswaList, createMahasiswa, deleteMahasiswa } from '@/lib/db';
+import { getMahasiswaList, createMahasiswa, deleteMahasiswa, getMahasiswaDosenWaliId } from '@/lib/db';
+import { getSessionDosenId, isAdmin, isKaprodi } from '@/lib/permissions';
 import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
@@ -68,6 +69,17 @@ export async function POST(request: NextRequest) {
       body.dosen_wali_id = undefined;
     }
 
+    // Regular lecturers may only add a student to the pool or to themselves.
+    if (body.dosen_wali_id && !isKaprodi(session.user)) {
+      const ownDosenId = getSessionDosenId(session.user);
+      if (!ownDosenId || body.dosen_wali_id !== ownDosenId) {
+        return NextResponse.json({
+          success: false,
+          error: 'Anda hanya dapat menetapkan diri sendiri sebagai dosen wali.'
+        }, { status: 403 });
+      }
+    }
+
     if (!body.nrp || !body.nama || !body.prodi_id) {
       return NextResponse.json({ 
         success: false, 
@@ -92,6 +104,21 @@ export async function DELETE(request: NextRequest) {
     const id = searchParams.get('id');
     if (!id) {
       return NextResponse.json({ success: false, error: 'Parameter id wajib disertakan' }, { status: 400 });
+    }
+
+    // Only the student's own dosen wali or an Admin may delete a student.
+    const dosenWaliId = await getMahasiswaDosenWaliId(id);
+    if (dosenWaliId === undefined) {
+      return NextResponse.json({ success: false, error: 'Mahasiswa tidak ditemukan' }, { status: 404 });
+    }
+    if (!isAdmin(session.user)) {
+      const ownDosenId = getSessionDosenId(session.user);
+      if (!ownDosenId || dosenWaliId !== ownDosenId) {
+        return NextResponse.json({
+          success: false,
+          error: 'Hanya dosen wali mahasiswa ini atau Admin yang dapat menghapusnya.'
+        }, { status: 403 });
+      }
     }
 
     const deleted = await deleteMahasiswa(id);

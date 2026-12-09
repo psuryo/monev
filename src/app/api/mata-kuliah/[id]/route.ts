@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getMataKuliahById, updateMataKuliah, deleteMataKuliah, findMataKuliahByKodeAndKurikulum } from '@/lib/db';
 import { auth } from '@/auth';
 import { getErrorMessage } from '@/lib/errors';
+import { canManageMataKuliah } from '@/lib/permissions';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +34,9 @@ export async function PUT(
     const session = await auth();
     if (!session?.user) {
       return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
+    if (!canManageMataKuliah(session.user)) {
+      return NextResponse.json({ success: false, error: 'Hanya Kaprodi atau Admin yang dapat mengubah data mata kuliah.' }, { status: 403 });
     }
     const { id } = await params;
     const body = await request.json();
@@ -69,6 +73,9 @@ export async function DELETE(
     const session = await auth();
     if (!session?.user) {
       return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
+    if (!canManageMataKuliah(session.user)) {
+      return NextResponse.json({ success: false, error: 'Hanya Kaprodi atau Admin yang dapat mengubah data mata kuliah.' }, { status: 403 });
     }
     const { id } = await params;
     const success = await deleteMataKuliah(id);

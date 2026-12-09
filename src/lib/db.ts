@@ -541,6 +541,15 @@ export async function unassignMahasiswaFromDosen(
   }
 }
 
+/** Returns the mahasiswa's dosen_wali_id (null if in pool), or undefined if not found. */
+export async function getMahasiswaDosenWaliId(id: string): Promise<string | null | undefined> {
+  const sql = requireDb();
+  if (!isValidUuid(id)) return undefined;
+  const rows = await sql`SELECT dosen_wali_id FROM mahasiswa WHERE id = ${id} LIMIT 1`;
+  if (rows.length === 0) return undefined;
+  return (rows[0].dosen_wali_id as string | null) ?? null;
+}
+
 export async function deleteMahasiswa(id: string): Promise<boolean> {
   const sql = requireDb();
   try {
