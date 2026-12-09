@@ -3,68 +3,60 @@ import Keycloak from 'next-auth/providers/keycloak';
 import Credentials from 'next-auth/providers/credentials';
 import { findOrCreateDosenForAuth, getDosenByEmail, getDosenByNik } from '@/lib/db';
 
+// Passwordless login for local testing ONLY. Requires BOTH `next dev`
+// (NODE_ENV=development) and AUTH_DEV_LOGIN=true in .env.local.
+// `next build` / `next start` always set NODE_ENV=production, so this can
+// never be enabled in a production build.
+const devLoginEnabled =
+  process.env.NODE_ENV === 'development' && process.env.AUTH_DEV_LOGIN === 'true';
+
+const devCredentialsProvider = Credentials({
+  id: 'credentials',
+  name: 'Dev Login (localhost)',
+  credentials: {
+    nik: { label: 'NIK atau Email Dosen', type: 'text' },
+  },
+  async authorize(credentials) {
+    if (!credentials?.nik) return null;
+    const identifier = String(credentials.nik).trim();
+
+    // Only existing dosen records — no auto-creation.
+    const dosen = (await getDosenByEmail(identifier)) || (await getDosenByNik(identifier));
+    if (!dosen) return null;
+
+    const roles = dosen.roles && dosen.roles.length > 0 ? dosen.roles : ['DOSEN'];
+    const primaryRole = roles.includes('ADMIN')
+      ? 'ADMIN'
+      : roles.includes('KAPRODI')
+      ? 'KAPRODI'
+      : roles.includes('MONEV')
+      ? 'MONEV'
+      : 'DOSEN';
+
+    return {
+      id: dosen.id,
+      name: dosen.nama,
+      email: dosen.email || `${dosen.nik}@ukwms.ac.id`,
+      dosen_id: dosen.id,
+      nik: dosen.nik,
+      prodi_id: dosen.prodi_id,
+      prodi_nama: dosen.prodi_nama,
+      role: primaryRole,
+      roles,
+    };
+  },
+});
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || 'monev-secret-key-fallback-for-dev-32chars',
   trustHost: true,
   providers: [
-    ...(process.env.AUTH_KEYCLOAK_ID && process.env.AUTH_KEYCLOAK_ISSUER
-      ? [
-          Keycloak({
-            clientId: process.env.AUTH_KEYCLOAK_ID,
-            clientSecret: process.env.AUTH_KEYCLOAK_SECRET || '',
-            issuer: process.env.AUTH_KEYCLOAK_ISSUER,
-          }),
-        ]
-      : []),
-    // Development & Fallback Credentials Provider
-    Credentials({
-      id: 'credentials',
-      name: 'Dosen Wali / Akun Dev',
-      credentials: {
-        nik: { label: 'NIK atau Email Dosen', type: 'text', placeholder: '581000020 atau philipus@ukwms.ac.id' },
-        password: { label: 'Password', type: 'password' },
-      },
-      async authorize(credentials) {
-        if (!credentials?.nik) return null;
-        const identifier = String(credentials.nik).trim();
-        
-        let dosen = await getDosenByEmail(identifier);
-        if (!dosen) {
-          dosen = await getDosenByNik(identifier);
-        }
-        if (!dosen) {
-          dosen = await findOrCreateDosenForAuth({
-            email: identifier.includes('@') ? identifier : undefined,
-            nik: !identifier.includes('@') ? identifier : undefined,
-            name: identifier.split('@')[0],
-          });
-        }
-
-        if (dosen) {
-          const roles = dosen.roles && dosen.roles.length > 0 ? dosen.roles : ['DOSEN'];
-          const primaryRole = roles.includes('ADMIN')
-            ? 'ADMIN'
-            : roles.includes('KAPRODI')
-            ? 'KAPRODI'
-            : roles.includes('MONEV')
-            ? 'MONEV'
-            : 'DOSEN';
-
-          return {
-            id: dosen.id,
-            name: dosen.nama,
-            email: dosen.email || `${dosen.nik}@ukwms.ac.id`,
-            dosen_id: dosen.id,
-            nik: dosen.nik,
-            prodi_id: dosen.prodi_id,
-            prodi_nama: dosen.prodi_nama,
-            role: primaryRole,
-            roles: roles,
-          };
-        }
-        return null;
-      },
+    Keycloak({
+      clientId: process.env.AUTH_KEYCLOAK_ID,
+      clientSecret: process.env.AUTH_KEYCLOAK_SECRET,
+      issuer: process.env.AUTH_KEYCLOAK_ISSUER,
     }),
+    ...(devLoginEnabled ? [devCredentialsProvider] : []),
   ],
   callbacks: {
     async jwt({ token, user, profile, account }) {

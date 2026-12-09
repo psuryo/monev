@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
-import { signIn } from 'next-auth/react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { signIn, getProviders } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { LogIn, ShieldCheck, UserCheck, AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
+import { ShieldCheck, AlertCircle, ArrowRight, Loader2, LogIn } from 'lucide-react';
 
 function SignInContent() {
   const router = useRouter();
@@ -12,8 +12,15 @@ function SignInContent() {
   const callbackUrl = searchParams.get('callbackUrl') || '/';
   const error = searchParams.get('error');
 
-  const [nik, setNik] = useState('581000020');
-  const [password, setPassword] = useState('');
+  const [devLoginAvailable, setDevLoginAvailable] = useState(false);
+  const [nik, setNik] = useState('');
+
+  useEffect(() => {
+    getProviders()
+      .then((providers) => setDevLoginAvailable(!!providers?.credentials))
+      .catch(() => setDevLoginAvailable(false));
+  }, []);
+
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(
     error ? 'Login gagal. Silakan periksa kembali akun Anda.' : null
@@ -30,25 +37,13 @@ function SignInContent() {
     }
   };
 
-  const handleCredentialsLogin = async (e: React.FormEvent) => {
+  const handleDevLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nik) {
-      setErrorMessage('Harap masukkan NIK atau Email.');
-      return;
-    }
-
     setIsLoading(true);
     setErrorMessage(null);
-
-    const res = await signIn('credentials', {
-      nik,
-      password,
-      redirect: false,
-      callbackUrl,
-    });
-
+    const res = await signIn('credentials', { nik, redirect: false, callbackUrl });
     if (res?.error) {
-      setErrorMessage('Gagal masuk. Akun dosen tidak ditemukan.');
+      setErrorMessage('Dev login gagal. NIK/email tidak ditemukan di database.');
       setIsLoading(false);
     } else {
       router.push(callbackUrl);
@@ -95,50 +90,40 @@ function SignInContent() {
           type="button"
           onClick={handleKeycloakLogin}
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-3 py-3.5 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium rounded-xl shadow-lg shadow-blue-500/25 transition-all duration-200 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+          className="w-full flex items-center justify-center gap-3 py-3.5 px-4 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium rounded-xl shadow-lg shadow-blue-500/25 transition-all duration-200 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
         >
           <ShieldCheck className="w-5 h-5" />
           <span>Masuk dengan Keycloak SSO</span>
           <ArrowRight className="w-4 h-4 ml-auto" />
         </button>
 
-        <div className="relative flex items-center justify-center my-6">
-          <div className="border-t border-slate-200 dark:border-slate-800 w-full"></div>
-          <span className="bg-white dark:bg-slate-900 px-3 text-xs font-medium text-slate-400 uppercase">
-            atau login dosen langsung
-          </span>
-        </div>
-
-        {/* Direct Dosen / Dev Credentials Login */}
-        <form onSubmit={handleCredentialsLogin} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-              NIK / Email Dosen
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                <UserCheck className="w-4 h-4" />
-              </div>
-              <input
-                type="text"
-                value={nik}
-                onChange={(e) => setNik(e.target.value)}
-                placeholder="Contoh: 581000020 atau philipus@ukwms.ac.id"
-                className="w-full pl-9.5 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
-                required
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-medium rounded-xl transition-all duration-200 active:scale-[0.98] disabled:opacity-60 text-sm cursor-pointer"
+        {/* Dev-only login: rendered only when the server exposes the credentials provider */}
+        {devLoginAvailable && (
+          <form
+            onSubmit={handleDevLogin}
+            className="mt-6 p-4 space-y-3 border-2 border-dashed border-amber-400 rounded-xl bg-amber-50 dark:bg-amber-950/30"
           >
-            <LogIn className="w-4 h-4" />
-            <span>{isLoading ? 'Memproses...' : 'Masuk sebagai Dosen'}</span>
-          </button>
-        </form>
+            <p className="text-xs font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
+              Dev login (localhost only)
+            </p>
+            <input
+              type="text"
+              value={nik}
+              onChange={(e) => setNik(e.target.value)}
+              placeholder="NIK atau email dosen"
+              className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-white"
+              required
+            />
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-xl text-sm disabled:opacity-60 cursor-pointer"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>{isLoading ? 'Memproses...' : 'Masuk (dev)'}</span>
+            </button>
+          </form>
+        )}
       </div>
 
       {/* Security / Privacy footer note */}
