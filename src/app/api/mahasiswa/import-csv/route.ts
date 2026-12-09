@@ -9,6 +9,9 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {
   try {
     const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
     const userRole = session?.user?.role;
 
     // Only Administrator is authorized to import bulk CSV

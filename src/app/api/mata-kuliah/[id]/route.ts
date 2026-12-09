@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getMataKuliahById, updateMataKuliah, deleteMataKuliah, findMataKuliahByKodeAndKurikulum } from '@/lib/db';
+import { auth } from '@/auth';
 import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
@@ -9,6 +10,10 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
     const { id } = await params;
     const data = await getMataKuliahById(id);
     if (!data) {
@@ -25,6 +30,10 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
     const { id } = await params;
     const body = await request.json();
 
@@ -57,6 +66,10 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
     const { id } = await params;
     const success = await deleteMataKuliah(id);
     return NextResponse.json({ success });

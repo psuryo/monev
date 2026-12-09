@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getMataKuliahList, createMataKuliah, findMataKuliahByKodeAndKurikulum } from '@/lib/db';
+import { auth } from '@/auth';
 import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
     const searchParams = request.nextUrl.searchParams;
     const prodiId = searchParams.get('prodiId') || undefined;
     const search = searchParams.get('search') || undefined;
@@ -20,6 +25,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
     const body = await request.json();
     const { kode, nama, sks, semester, kurikulum, prodi_id } = body;
 

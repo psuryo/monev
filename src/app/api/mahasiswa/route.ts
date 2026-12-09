@@ -8,6 +8,9 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
     const searchParams = request.nextUrl.searchParams;
     let dosenId = searchParams.get('dosenId') || undefined;
     const prodiId = searchParams.get('prodiId') || undefined;
@@ -53,6 +56,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
     const body = await request.json();
 
     // If assignToMe is true or body doesn't specify dosen_wali_id and addToPool is false, attach to session lecturer
@@ -78,6 +84,10 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ success: false, error: 'Tidak terautentikasi. Silakan login.' }, { status: 401 });
+    }
     const searchParams = request.nextUrl.searchParams;
     const id = searchParams.get('id');
     if (!id) {
