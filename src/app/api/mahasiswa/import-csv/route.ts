@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { getDbClient, getProdiList } from '@/lib/db';
+import { requireDb, getProdiList } from '@/lib/db';
 import { Mahasiswa } from '@/types/monev';
 import { getErrorMessage } from '@/lib/errors';
 
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
-    const sql = getDbClient();
+    const sql = requireDb();
     const prodis = await getProdiList();
     const prodiMap = new Map<string, string>();
     prodis.forEach(p => {
@@ -75,17 +75,15 @@ export async function POST(request: NextRequest) {
       }
 
       try {
-        if (sql) {
-          await sql`
-            INSERT INTO mahasiswa (nrp, nama, prodi_id, angkatan, dosen_wali_id)
-            VALUES (${cleanNrp}, ${cleanNama}, ${targetProdiId}, ${angkatan}, NULL)
-            ON CONFLICT (nrp)
-            DO UPDATE SET
-              nama = EXCLUDED.nama,
-              prodi_id = EXCLUDED.prodi_id,
-              angkatan = EXCLUDED.angkatan
-          `;
-        }
+        await sql`
+          INSERT INTO mahasiswa (nrp, nama, prodi_id, angkatan, dosen_wali_id)
+          VALUES (${cleanNrp}, ${cleanNama}, ${targetProdiId}, ${angkatan}, NULL)
+          ON CONFLICT (nrp)
+          DO UPDATE SET
+            nama = EXCLUDED.nama,
+            prodi_id = EXCLUDED.prodi_id,
+            angkatan = EXCLUDED.angkatan
+        `;
         successCount++;
       } catch (err) {
         errors.push(`NRP ${cleanNrp}: ${getErrorMessage(err)}`);

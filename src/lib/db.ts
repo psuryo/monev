@@ -25,79 +25,6 @@ import { getErrorMessage } from '@/lib/errors';
 type SqlClient = NonNullable<ReturnType<typeof getDbClient>>;
 /** A raw, not-yet-mapped row as returned by the Neon driver. */
 type DbRow = Awaited<ReturnType<SqlClient>>[number];
-// In-memory fallback mock dataset (in case Neon DATABASE_URL is not reachable or not set)
-let mockProdis: Prodi[] = [
-  { id: '7fa14fe3-b64c-4f04-9403-17a674d5e6ec', kode: 'INF', nama: 'Informatika', fakultas: 'Fakultas Teknik' },
-  { id: '05b4754f-1d8c-49c9-8b0b-4c7c8a2058f7', kode: 'TE', nama: 'Teknik Elektro', fakultas: 'Fakultas Teknik' },
-  { id: '21397864-f964-4227-a045-ecad6e837347', kode: 'TK', nama: 'Teknik Kimia', fakultas: 'Fakultas Teknik' },
-  { id: '2468a393-f047-4e99-af0e-abac0e530297', kode: 'TI', nama: 'Teknik Industri', fakultas: 'Fakultas Teknik' },
-  { id: '774fb002-6bcf-4844-9bc9-b8576f19ad26', kode: 'RI', nama: 'Rekayasa Industri', fakultas: 'Fakultas Teknik' },
-  { id: '86def56a-dc18-4a71-83ca-620a6480c648', kode: 'PPI', nama: 'Profesi Insinyur', fakultas: 'Fakultas Teknik' },
-  { id: '0f3c21eb-1df3-4f06-a49b-ce3f05961511', kode: 'MTK', nama: 'Magister Teknik Kimia', fakultas: 'Fakultas Teknik' },
-];
-
-let mockDosens: Dosen[] = [
-  { id: '80cca824-a86c-4bb2-8acc-0519a2224bdd', nik: '581000020', nama: 'Philipus Suryo Subandoro, S.Kom., M.Kom.', email: 'philipus@ukwms.ac.id', prodi_id: '7fa14fe3-b64c-4f04-9403-17a674d5e6ec', prodi_nama: 'Informatika' },
-  { id: 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d', nik: '581880136', nama: 'Ir. Drs. Peter R. Angka, M.Kom., IPM., ASEAN Eng.', email: 'peter.angka@ukwms.ac.id', prodi_id: '7fa14fe3-b64c-4f04-9403-17a674d5e6ec', prodi_nama: 'Informatika' },
-  { id: 'd2a1b3c4-e5f6-4a7b-8c9d-0e1f2a3b4c5d', nik: '581000021', nama: 'Dr. Ir. Yohanes Surya, M.T.', email: 'yohanes@ukwms.ac.id', prodi_id: '7fa14fe3-b64c-4f04-9403-17a674d5e6ec', prodi_nama: 'Informatika' },
-  { id: 'e3b2c1d0-f4e5-4b6a-9d8c-1f2e3d4c5b6a', nik: '581000022', nama: 'Ir. Maria Fransiska, M.Eng.', email: 'maria@ukwms.ac.id', prodi_id: '05b4754f-1d8c-49c9-8b0b-4c7c8a2058f7', prodi_nama: 'Teknik Elektro' },
-];
-
-let mockTahunAkademik: TahunAkademik[] = [
-  { id: 'c018b39c-d376-41d5-a0a4-85be02deab2d', tahun_ajaran: '2026/2027', semester: 'GASAL', is_active: true },
-  { id: 'd1adfab4-0b24-4ee7-83fd-9c275cebce97', tahun_ajaran: '2026/2027', semester: 'GENAP', is_active: false },
-  { id: '5ce7f3ac-15c3-42b2-b036-6bc4cda30a2a', tahun_ajaran: '2025/2026', semester: 'GASAL', is_active: false },
-  { id: '13d38ad8-7478-4569-9d37-c03f629264c7', tahun_ajaran: '2025/2026', semester: 'GENAP', is_active: false },
-];
-
-let mockMataKuliah: MataKuliah[] = [
-  { id: 'mk-1', kode: 'INF101', nama: 'Algoritma & Pemrograman', sks: 3, semester: 1, kurikulum: '2024', prodi_id: '7fa14fe3-b64c-4f04-9403-17a674d5e6ec', prodi_nama: 'Informatika', is_active: true },
-  { id: 'mk-2', kode: 'INF201', nama: 'Struktur Data & Algoritma', sks: 3, semester: 2, kurikulum: '2024', prodi_id: '7fa14fe3-b64c-4f04-9403-17a674d5e6ec', prodi_nama: 'Informatika', is_active: true },
-  { id: 'mk-3', kode: 'INF301', nama: 'Basis Data', sks: 3, semester: 3, kurikulum: '2024', prodi_id: '7fa14fe3-b64c-4f04-9403-17a674d5e6ec', prodi_nama: 'Informatika', is_active: true },
-  { id: 'mk-4', kode: 'INF401', nama: 'Pemrograman Web', sks: 3, semester: 4, kurikulum: '2024', prodi_id: '7fa14fe3-b64c-4f04-9403-17a674d5e6ec', prodi_nama: 'Informatika', is_active: true },
-  { id: 'mk-5', kode: 'INF402', nama: 'Rekayasa Perangkat Lunak', sks: 3, semester: 4, kurikulum: '2024', prodi_id: '7fa14fe3-b64c-4f04-9403-17a674d5e6ec', prodi_nama: 'Informatika', is_active: true },
-];
-
-let mockMonevForms: MonevFormData[] = [];
-let mockReviewSoalForms: ReviewSoalFormData[] = [];
-
-let mockRoles: Role[] = [
-  { id: 'role-1', code: 'ADMIN', nama: 'Administrator', deskripsi: 'Pengelola pengguna dan konfigurasi sistem' },
-  { id: 'role-2', code: 'MONEV', nama: 'Tim Monev', deskripsi: 'Pencatat log harian dan pemantau aktivitas monev' },
-  { id: 'role-3', code: 'KAPRODI', nama: 'Ketua Program Studi', deskripsi: 'Verifikator dan penandatangan dokumen prodi' },
-  { id: 'role-4', code: 'DOSEN', nama: 'Dosen', deskripsi: 'Dosen pengampu dan dosen wali' },
-];
-
-let mockDosenRoles: { dosen_id: string; role_code: string }[] = [
-  { dosen_id: '80cca824-a86c-4bb2-8acc-0519a2224bdd', role_code: 'DOSEN' },
-  { dosen_id: '80cca824-a86c-4bb2-8acc-0519a2224bdd', role_code: 'ADMIN' },
-  { dosen_id: '80cca824-a86c-4bb2-8acc-0519a2224bdd', role_code: 'MONEV' },
-  { dosen_id: 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d', role_code: 'DOSEN' },
-  { dosen_id: 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d', role_code: 'KAPRODI' },
-  { dosen_id: 'd2a1b3c4-e5f6-4a7b-8c9d-0e1f2a3b4c5d', role_code: 'DOSEN' },
-  { dosen_id: 'e3b2c1d0-f4e5-4b6a-9d8c-1f2e3d4c5b6a', role_code: 'DOSEN' },
-];
-
-let mockMonevDailyLogs: MonevDailyLogItem[] = [
-  {
-    id: 'log-1',
-    dosen_id: '80cca824-a86c-4bb2-8acc-0519a2224bdd',
-    dosen_nama: 'Philipus Suryo Subandoro, S.Kom., M.Kom.',
-    dosen_nik: '581000020',
-    tanggal: '2026-11-19',
-    kegiatan: 'Monitoring Pelaksanaan Perwalian Semester Gasal',
-    deskripsi: 'Memeriksa rekapitulasi kehadiran dan konsultasi mahasiswa angkatan 2024 dan 2025 di prodi Informatika.',
-    kendala: 'Sebagian mahasiswa terlambat menyerahkan lembar pra-KRS.',
-    tindak_lanjut: 'Menginstruksikan dosen wali untuk menyusulkan lembar catatan temuan.',
-    created_at: new Date().toISOString(),
-  }
-];
-
-interface MockSoalUjianRecord extends SoalUjianAssignment {
-  file_data?: string | null;
-}
-
-let mockSoalUjianAssignments: MockSoalUjianRecord[] = [];
 
 // ==========================================
 // DB CLIENT & HELPERS
@@ -116,9 +43,22 @@ export function getDbClient() {
   try {
     return neon(dbUrl);
   } catch (error) {
-    console.warn('Neon connection failed, falling back to mock memory data:', error);
+    console.error('Failed to create Neon client:', error);
     return null;
   }
+}
+
+/**
+ * Returns the Neon client, or throws if no database is configured.
+ * There is deliberately no in-memory fallback: serving fake data (including
+ * hardcoded role assignments) when the database is unavailable is unsafe.
+ */
+export function requireDb(): SqlClient {
+  const sql = getDbClient();
+  if (!sql) {
+    throw new Error('Database is not configured: set DATABASE_URL.');
+  }
+  return sql;
 }
 
 export const isUsingDatabase = () => Boolean(
@@ -174,7 +114,7 @@ export async function checkDbStatus() {
   if (!sql) {
     return {
       isConnected: false,
-      mode: 'mock',
+      mode: 'unconfigured',
       message: 'DATABASE_URL tidak terkonfigurasi'
     };
   }
@@ -219,28 +159,20 @@ export async function checkDbStatus() {
 // ==========================================
 
 export async function getProdiList(): Promise<Prodi[]> {
-  const sql = getDbClient();
-  if (!sql) return mockProdis;
+  const sql = requireDb();
 
   try {
     const rows = await sql`SELECT id, kode, nama, fakultas FROM prodi ORDER BY kode ASC`;
     return rows as Prodi[];
   } catch (error) {
     console.error('getProdiList error:', error);
-    return mockProdis;
+    throw error;
   }
-}
-
-function getMockDosenRoles(dosenId: string): string[] {
-  const matches = mockDosenRoles.filter(dr => dr.dosen_id === dosenId).map(dr => dr.role_code);
-  return matches.length > 0 ? matches : ['DOSEN'];
 }
 
 export async function getRolesForDosenId(dosenId: string): Promise<string[]> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(dosenId)) {
-    return getMockDosenRoles(dosenId);
-  }
+  const sql = requireDb();
+  if (!isValidUuid(dosenId)) return [];
   try {
     const rows = await sql`
       SELECT r.code 
@@ -256,10 +188,7 @@ export async function getRolesForDosenId(dosenId: string): Promise<string[]> {
 }
 
 export async function getDosenList(): Promise<Dosen[]> {
-  const sql = getDbClient();
-  if (!sql) {
-    return mockDosens.map(d => ({ ...d, roles: getMockDosenRoles(d.id) }));
-  }
+  const sql = requireDb();
 
   try {
     let rows: DbRow[];
@@ -290,16 +219,13 @@ export async function getDosenList(): Promise<Dosen[]> {
     return rows as Dosen[];
   } catch (error) {
     console.error('getDosenList error:', error);
-    return mockDosens.map(d => ({ ...d, roles: getMockDosenRoles(d.id) }));
+    throw error;
   }
 }
 
 export async function getDosenById(id: string): Promise<Dosen | null> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(id)) {
-    const d = mockDosens.find(d => d.id === id);
-    return d ? { ...d, roles: getMockDosenRoles(d.id) } : null;
-  }
+  const sql = requireDb();
+  if (!isValidUuid(id)) return null;
   try {
     const rows = await sql`
       SELECT d.id, d.nik, d.nama, d.email, d.prodi_id, p.nama as prodi_nama
@@ -320,11 +246,7 @@ export async function getDosenById(id: string): Promise<Dosen | null> {
 
 export async function getDosenByEmail(email: string): Promise<Dosen | null> {
   const cleanEmail = email.trim().toLowerCase();
-  const sql = getDbClient();
-  if (!sql) {
-    const d = mockDosens.find(d => d.email?.toLowerCase() === cleanEmail);
-    return d ? { ...d, roles: getMockDosenRoles(d.id) } : null;
-  }
+  const sql = requireDb();
   try {
     const rows = await sql`
       SELECT d.id, d.nik, d.nama, d.email, d.prodi_id, p.nama as prodi_nama
@@ -345,11 +267,7 @@ export async function getDosenByEmail(email: string): Promise<Dosen | null> {
 
 export async function getDosenByNik(nik: string): Promise<Dosen | null> {
   const cleanNik = nik.trim();
-  const sql = getDbClient();
-  if (!sql) {
-    const d = mockDosens.find(d => d.nik === cleanNik);
-    return d ? { ...d, roles: getMockDosenRoles(d.id) } : null;
-  }
+  const sql = requireDb();
   try {
     const rows = await sql`
       SELECT d.id, d.nik, d.nama, d.email, d.prodi_id, p.nama as prodi_nama
@@ -386,20 +304,7 @@ export async function findOrCreateDosenForAuth(profile: {
   }
 
   // If not found in database, check if we can auto-provision a lecturer record
-  const sql = getDbClient();
-  if (!sql) {
-    const prodi = mockProdis[0];
-    const newDosen: Dosen = {
-      id: `d-${Date.now()}`,
-      nik: potentialNik || `D-${Math.floor(100000 + Math.random() * 900000)}`,
-      nama: profile.name || profile.email?.split('@')[0] || 'Dosen Wali',
-      email: profile.email || undefined,
-      prodi_id: prodi.id,
-      prodi_nama: prodi.nama
-    };
-    mockDosens.push(newDosen);
-    return newDosen;
-  }
+  const sql = requireDb();
 
   try {
     // Get default prodi (Informatika or first available)
@@ -429,20 +334,7 @@ export async function findOrCreateDosenForAuth(profile: {
 }
 
 export async function createDosen(data: { nik: string; nama: string; email?: string; prodi_id: string }): Promise<Dosen> {
-  const sql = getDbClient();
-  if (!sql) {
-    const prodi = mockProdis.find(p => p.id === data.prodi_id);
-    const newDosen: Dosen = {
-      id: `d-${Date.now()}`,
-      nik: data.nik,
-      nama: data.nama,
-      email: data.email,
-      prodi_id: data.prodi_id,
-      prodi_nama: prodi?.nama || 'Informatika'
-    };
-    mockDosens.push(newDosen);
-    return newDosen;
-  }
+  const sql = requireDb();
 
   const rows = await sql`
     INSERT INTO dosen (nik, nama, email, prodi_id)
@@ -479,7 +371,7 @@ export async function getMahasiswaList(
     };
   }
 
-  const sql = getDbClient();
+  const sql = requireDb();
   const isPool = Boolean(options.poolOnly) || options.dosenId === 'POOL' || options.dosenId === 'UNASSIGNED';
   const isAll = options.dosenId === 'ALL';
   const validDosenId = !isPool && !isAll && options.dosenId && isValidUuid(options.dosenId) ? options.dosenId : undefined;
@@ -487,9 +379,6 @@ export async function getMahasiswaList(
   const search = options.search?.trim().toLowerCase();
   const angkatan = options.angkatan ? Number(options.angkatan) : undefined;
 
-  if (!sql) {
-    return [];
-  }
 
   try {
     let rows: DbRow[] = [];
@@ -569,14 +458,11 @@ export async function assignMahasiswaToDosen(
   mahasiswaIds: string[], 
   dosenId: string
 ): Promise<{ success: boolean; assignedCount: number; errors?: string[] }> {
-  const sql = getDbClient();
+  const sql = requireDb();
   if (!mahasiswaIds || mahasiswaIds.length === 0) {
     return { success: true, assignedCount: 0 };
   }
 
-  if (!sql) {
-    throw new Error('Koneksi ke database tidak tersedia.');
-  }
 
   try {
     const dosen = await sql`SELECT nama FROM dosen WHERE id = ${dosenId} LIMIT 1`;
@@ -628,14 +514,11 @@ export async function unassignMahasiswaFromDosen(
   mahasiswaIds: string[], 
   currentDosenId?: string
 ): Promise<{ success: boolean; unassignedCount: number }> {
-  const sql = getDbClient();
+  const sql = requireDb();
   if (!mahasiswaIds || mahasiswaIds.length === 0) {
     return { success: true, unassignedCount: 0 };
   }
 
-  if (!sql) {
-    throw new Error('Koneksi ke database tidak tersedia.');
-  }
 
   try {
     if (currentDosenId && isValidUuid(currentDosenId)) {
@@ -659,10 +542,7 @@ export async function unassignMahasiswaFromDosen(
 }
 
 export async function deleteMahasiswa(id: string): Promise<boolean> {
-  const sql = getDbClient();
-  if (!sql) {
-    throw new Error('Koneksi ke database tidak tersedia.');
-  }
+  const sql = requireDb();
   try {
     await sql`DELETE FROM mahasiswa WHERE id = ${id}`;
     return true;
@@ -673,12 +553,9 @@ export async function deleteMahasiswa(id: string): Promise<boolean> {
 }
 
 export async function createMahasiswa(data: { nrp: string; nama: string; prodi_id: string; dosen_wali_id?: string; angkatan?: number }): Promise<Mahasiswa> {
-  const sql = getDbClient();
+  const sql = requireDb();
   const angkatan = data.angkatan || new Date().getFullYear();
 
-  if (!sql) {
-    throw new Error('Koneksi ke database tidak tersedia.');
-  }
 
   const rows = await sql`
     INSERT INTO mahasiswa (nrp, nama, prodi_id, dosen_wali_id, angkatan)
@@ -701,29 +578,22 @@ export async function createMahasiswa(data: { nrp: string; nama: string; prodi_i
 }
 
 export async function getTahunAkademikList(): Promise<TahunAkademik[]> {
-  const sql = getDbClient();
-  if (!sql) return mockTahunAkademik;
+  const sql = requireDb();
 
   try {
     const rows = await sql`SELECT id, tahun_ajaran, semester, is_active FROM tahun_akademik ORDER BY tahun_ajaran DESC, semester ASC`;
     return rows as TahunAkademik[];
   } catch (error) {
     console.error('getTahunAkademikList error:', error);
-    return mockTahunAkademik;
+    throw error;
   }
 }
 
 export async function getAllMonevForms(dosenId?: string, prodiId?: string): Promise<MonevFormData[]> {
-  const sql = getDbClient();
+  const sql = requireDb();
   const validDosenId = dosenId && dosenId !== 'ALL' && isValidUuid(dosenId) ? dosenId : undefined;
   const validProdiId = prodiId && prodiId !== 'ALL' && isValidUuid(prodiId) ? prodiId : undefined;
 
-  if (!sql) {
-    let res = mockMonevForms;
-    if (validDosenId) res = res.filter(f => f.dosen_id === validDosenId);
-    if (validProdiId) res = res.filter(f => f.prodi_id === validProdiId);
-    return res;
-  }
 
   try {
     let rows;
@@ -832,21 +702,14 @@ export async function getAllMonevForms(dosenId?: string, prodiId?: string): Prom
     return formsWithDetails;
   } catch (error) {
     console.error('getAllMonevForms error:', error);
-    return mockMonevForms;
+    throw error;
   }
 }
 
 export async function getMonevFormById(id: string): Promise<MonevFormData | null> {
-  const sql = getDbClient();
-  if (!sql) {
-    const found = mockMonevForms.find(f => f.id === id);
-    return found || null;
-  }
+  const sql = requireDb();
 
-  if (!isValidUuid(id)) {
-    const found = mockMonevForms.find(f => f.id === id);
-    return found || null;
-  }
+  if (!isValidUuid(id)) return null;
 
   try {
     const rows = await sql`
@@ -902,8 +765,7 @@ export async function getMonevFormById(id: string): Promise<MonevFormData | null
     } as MonevFormData;
   } catch (error) {
     console.error('getMonevFormById error:', error);
-    const found = mockMonevForms.find(f => f.id === id);
-    return found || null;
+    throw error;
   }
 }
 
@@ -939,35 +801,8 @@ async function resolveMahasiswaRecord(
 }
 
 export async function saveMonevForm(data: MonevFormData): Promise<MonevFormData> {
-  const sql = getDbClient();
-  const formId = data.id || `form-${Date.now()}`;
+  const sql = requireDb();
 
-  if (!sql) {
-    // In-memory update
-    const prodi = mockProdis.find(p => p.id === data.prodi_id);
-    const dosen = mockDosens.find(d => d.id === data.dosen_id);
-    const ta = mockTahunAkademik.find(t => t.id === data.tahun_akademik_id);
-
-    const completeForm: MonevFormData = {
-      ...data,
-      id: formId,
-      prodi_nama: prodi?.nama || 'Informatika',
-      dosen_nama: dosen?.nama || 'Dosen Wali',
-      dosen_nik: dosen?.nik || '-',
-      tahun_ajaran: ta?.tahun_ajaran || '2026/2027',
-      semester: ta?.semester || 'GASAL',
-      created_at: data.created_at || new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-
-    const existingIndex = mockMonevForms.findIndex(f => f.id === formId);
-    if (existingIndex >= 0) {
-      mockMonevForms[existingIndex] = completeForm;
-    } else {
-      mockMonevForms.unshift(completeForm);
-    }
-    return completeForm;
-  }
 
   try {
     const isNew = !data.id || !isValidUuid(data.id);
@@ -1107,18 +942,11 @@ export async function saveMonevForm(data: MonevFormData): Promise<MonevFormData>
 }
 
 export async function deleteMonevForm(id: string, dosenId?: string): Promise<boolean> {
-  const sql = getDbClient();
+  const sql = requireDb();
   const validDosenId = dosenId && dosenId !== 'ALL' && isValidUuid(dosenId) ? dosenId : undefined;
 
-  if (!sql) {
-    mockMonevForms = mockMonevForms.filter(f => f.id !== id || (validDosenId && f.dosen_id !== validDosenId));
-    return true;
-  }
 
-  if (!isValidUuid(id)) {
-    mockMonevForms = mockMonevForms.filter(f => f.id !== id);
-    return true;
-  }
+  if (!isValidUuid(id)) return false;
 
   try {
     if (validDosenId) {
@@ -1138,28 +966,11 @@ export async function deleteMonevForm(id: string, dosenId?: string): Promise<boo
 // ==========================================
 
 export async function getMataKuliahList(prodiId?: string, search?: string, kurikulum?: string): Promise<MataKuliah[]> {
-  const sql = getDbClient();
+  const sql = requireDb();
   const validProdiId = prodiId && prodiId !== 'ALL' && isValidUuid(prodiId) ? prodiId : undefined;
   const cleanSearch = search?.trim().toLowerCase();
   const cleanKurikulum = kurikulum && kurikulum !== 'ALL' ? kurikulum.trim() : undefined;
 
-  if (!sql) {
-    let list = mockMataKuliah;
-    if (validProdiId) {
-      list = list.filter(m => m.prodi_id === validProdiId);
-    }
-    if (cleanKurikulum) {
-      list = list.filter(m => m.kurikulum === cleanKurikulum);
-    }
-    if (cleanSearch) {
-      list = list.filter(m => 
-        m.nama.toLowerCase().includes(cleanSearch) || 
-        m.kode.toLowerCase().includes(cleanSearch) ||
-        (m.kurikulum && m.kurikulum.toLowerCase().includes(cleanSearch))
-      );
-    }
-    return list;
-  }
 
   try {
     let rows: DbRow[];
@@ -1207,15 +1018,13 @@ export async function getMataKuliahList(prodiId?: string, search?: string, kurik
     return result;
   } catch (error) {
     console.error('getMataKuliahList error:', error);
-    return mockMataKuliah;
+    throw error;
   }
 }
 
 export async function getMataKuliahById(id: string): Promise<MataKuliah | null> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(id)) {
-    return mockMataKuliah.find(m => m.id === id) || null;
-  }
+  const sql = requireDb();
+  if (!isValidUuid(id)) return null;
 
   try {
     const rows = await sql`
@@ -1239,19 +1048,8 @@ export async function findMataKuliahByKodeAndKurikulum(
 ): Promise<MataKuliah | null> {
   const cleanKode = kode.trim().toUpperCase();
   const cleanKurikulum = kurikulum ? kurikulum.trim() : undefined;
-  const sql = getDbClient();
+  const sql = requireDb();
 
-  if (!sql) {
-    const found = mockMataKuliah.find(m => {
-      if (excludeId && m.id === excludeId) return false;
-      if (m.kode.trim().toUpperCase() !== cleanKode) return false;
-      if (cleanKurikulum) {
-        return (m.kurikulum || '2024').trim() === cleanKurikulum;
-      }
-      return true;
-    });
-    return found || null;
-  }
 
   try {
     let rows: DbRow[];
@@ -1307,7 +1105,7 @@ export async function createMataKuliah(data: {
   kurikulum?: string;
   prodi_id: string;
 }): Promise<MataKuliah> {
-  const sql = getDbClient();
+  const sql = requireDb();
   const cleanKode = data.kode.trim().toUpperCase();
   const kurikulumVal = (data.kurikulum && data.kurikulum.trim()) || '2024';
 
@@ -1317,24 +1115,6 @@ export async function createMataKuliah(data: {
     throw new Error(`Mata kuliah dengan nomor/kode "${cleanKode}" sudah terdaftar pada Kurikulum ${kurikulumVal}. Sistem menolak kode mata kuliah yang sama pada kurikulum yang sama.`);
   }
 
-  if (!sql) {
-    const prodi = mockProdis.find(p => p.id === data.prodi_id);
-    const newMk: MataKuliah = {
-      id: `mk-${Date.now()}`,
-      kode: cleanKode,
-      nama: data.nama.trim(),
-      sks: Number(data.sks) || 3,
-      semester: Number(data.semester) || 1,
-      kurikulum: kurikulumVal,
-      prodi_id: data.prodi_id,
-      prodi_nama: prodi?.nama || 'Informatika',
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
-    mockMataKuliah.push(newMk);
-    return newMk;
-  }
 
   try {
     const rows = await sql`
@@ -1357,7 +1137,7 @@ export async function createMataKuliah(data: {
 }
 
 export async function updateMataKuliah(id: string, data: Partial<MataKuliah>): Promise<MataKuliah | null> {
-  const sql = getDbClient();
+  const sql = requireDb();
   const currentMk = await getMataKuliahById(id);
   const targetKode = (data.kode?.trim().toUpperCase()) || currentMk?.kode;
   const targetKurikulum = (data.kurikulum?.trim()) || currentMk?.kurikulum || '2024';
@@ -1369,14 +1149,7 @@ export async function updateMataKuliah(id: string, data: Partial<MataKuliah>): P
     }
   }
 
-  if (!sql || !isValidUuid(id)) {
-    const index = mockMataKuliah.findIndex(m => m.id === id);
-    if (index >= 0) {
-      mockMataKuliah[index] = { ...mockMataKuliah[index], ...data, updated_at: new Date().toISOString() };
-      return mockMataKuliah[index];
-    }
-    return null;
-  }
+  if (!isValidUuid(id)) return null;
 
   try {
     const rows = await sql`
@@ -1408,11 +1181,8 @@ export async function updateMataKuliah(id: string, data: Partial<MataKuliah>): P
 }
 
 export async function deleteMataKuliah(id: string): Promise<boolean> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(id)) {
-    mockMataKuliah = mockMataKuliah.filter(m => m.id !== id);
-    return true;
-  }
+  const sql = requireDb();
+  if (!isValidUuid(id)) return false;
 
   try {
     await sql`DELETE FROM mata_kuliah WHERE id = ${id}`;
@@ -1432,23 +1202,10 @@ export async function getAllReviewSoalForms(filters?: {
   search?: string;
   dosenId?: string;
 }): Promise<ReviewSoalFormData[]> {
-  const sql = getDbClient();
+  const sql = requireDb();
   const validProdiId = filters?.prodiId && filters.prodiId !== 'ALL' && isValidUuid(filters.prodiId) ? filters.prodiId : undefined;
   const search = filters?.search?.trim().toLowerCase();
 
-  if (!sql) {
-    let list = mockReviewSoalForms;
-    if (validProdiId) list = list.filter(f => f.prodi_id === validProdiId);
-    if (search) {
-      list = list.filter(f => 
-        f.nama_mk?.toLowerCase().includes(search) ||
-        f.kode_mk?.toLowerCase().includes(search) ||
-        f.dosen_pengampu?.toLowerCase().includes(search) ||
-        f.peninjau_nama?.toLowerCase().includes(search)
-      );
-    }
-    return list;
-  }
 
   try {
     let rows: DbRow[];
@@ -1516,16 +1273,13 @@ export async function getAllReviewSoalForms(filters?: {
     return result;
   } catch (error) {
     console.error('getAllReviewSoalForms error:', error);
-    return mockReviewSoalForms;
+    throw error;
   }
 }
 
 export async function getReviewSoalFormById(id: string): Promise<ReviewSoalFormData | null> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(id)) {
-    const found = mockReviewSoalForms.find(f => f.id === id);
-    return found || null;
-  }
+  const sql = requireDb();
+  if (!isValidUuid(id)) return null;
 
   try {
     const rows = await sql`
@@ -1567,31 +1321,8 @@ export async function getReviewSoalFormById(id: string): Promise<ReviewSoalFormD
 }
 
 export async function saveReviewSoalForm(data: ReviewSoalFormData): Promise<ReviewSoalFormData> {
-  const sql = getDbClient();
-  const formId = data.id || `rs-${Date.now()}`;
+  const sql = requireDb();
 
-  if (!sql) {
-    const prodi = mockProdis.find(p => p.id === data.prodi_id);
-    const ta = mockTahunAkademik.find(t => t.id === data.tahun_akademik_id);
-
-    const completeForm: ReviewSoalFormData = {
-      ...data,
-      id: formId,
-      prodi_nama: prodi?.nama || 'Informatika',
-      tahun_ajaran: ta?.tahun_ajaran || '2026/2027',
-      items: data.items && data.items.length > 0 ? data.items : DEFAULT_REVIEW_SOAL_POINTS,
-      created_at: data.created_at || new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-
-    const existingIndex = mockReviewSoalForms.findIndex(f => f.id === formId);
-    if (existingIndex >= 0) {
-      mockReviewSoalForms[existingIndex] = completeForm;
-    } else {
-      mockReviewSoalForms.unshift(completeForm);
-    }
-    return completeForm;
-  }
 
   try {
     const isNew = !data.id || !isValidUuid(data.id);
@@ -1710,11 +1441,8 @@ export async function saveReviewSoalForm(data: ReviewSoalFormData): Promise<Revi
 }
 
 export async function deleteReviewSoalForm(id: string): Promise<boolean> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(id)) {
-    mockReviewSoalForms = mockReviewSoalForms.filter(f => f.id !== id);
-    return true;
-  }
+  const sql = requireDb();
+  if (!isValidUuid(id)) return false;
 
   try {
     await sql`DELETE FROM review_soal_forms WHERE id = ${id}`;
@@ -1730,28 +1458,20 @@ export async function deleteReviewSoalForm(id: string): Promise<boolean> {
 // ==========================================
 
 export async function getRoles(): Promise<Role[]> {
-  const sql = getDbClient();
-  if (!sql) return mockRoles;
+  const sql = requireDb();
 
   try {
     const rows = await sql`SELECT id, code, nama, deskripsi, created_at FROM roles ORDER BY code ASC`;
     return rows as Role[];
   } catch (error) {
     console.error('getRoles error:', error);
-    return mockRoles;
+    throw error;
   }
 }
 
 export async function setDosenRoles(dosenId: string, roleCodes: string[]): Promise<boolean> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(dosenId)) {
-    // In mock mode: replace in mockDosenRoles
-    mockDosenRoles = mockDosenRoles.filter(dr => dr.dosen_id !== dosenId);
-    roleCodes.forEach(code => {
-      mockDosenRoles.push({ dosen_id: dosenId, role_code: code });
-    });
-    return true;
-  }
+  const sql = requireDb();
+  if (!isValidUuid(dosenId)) return false;
 
   try {
     // Delete existing roles for this dosen
@@ -1780,17 +1500,7 @@ export async function setDosenRoles(dosenId: string, roleCodes: string[]): Promi
 // ==========================================
 
 export async function getMonevDailyLogs(filter?: { dosen_id?: string; tanggal?: string }): Promise<MonevDailyLogItem[]> {
-  const sql = getDbClient();
-  if (!sql) {
-    let result = [...mockMonevDailyLogs];
-    if (filter?.dosen_id) {
-      result = result.filter(item => item.dosen_id === filter.dosen_id);
-    }
-    if (filter?.tanggal) {
-      result = result.filter(item => item.tanggal === filter.tanggal);
-    }
-    return result.sort((a, b) => new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime());
-  }
+  const sql = requireDb();
 
   try {
     let rows: DbRow[];
@@ -1835,15 +1545,13 @@ export async function getMonevDailyLogs(filter?: { dosen_id?: string; tanggal?: 
     })) as MonevDailyLogItem[];
   } catch (error) {
     console.error('getMonevDailyLogs error:', error);
-    return mockMonevDailyLogs;
+    throw error;
   }
 }
 
 export async function getMonevDailyLogById(id: string): Promise<MonevDailyLogItem | null> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(id)) {
-    return mockMonevDailyLogs.find(l => l.id === id) || null;
-  }
+  const sql = requireDb();
+  if (!isValidUuid(id)) return null;
 
   try {
     const rows = await sql`
@@ -1875,26 +1583,10 @@ export async function createMonevDailyLog(data: {
   kendala?: string;
   tindak_lanjut?: string;
 }): Promise<MonevDailyLogItem> {
-  const sql = getDbClient();
+  const sql = requireDb();
   const safeTanggal = formatDateForDb(data.tanggal, new Date().toISOString().split('T')[0]);
 
-  if (!sql || !isValidUuid(data.dosen_id)) {
-    const dosen = mockDosens.find(d => d.id === data.dosen_id);
-    const newLog: MonevDailyLogItem = {
-      id: `log-${Date.now()}`,
-      dosen_id: data.dosen_id,
-      dosen_nama: dosen?.nama || 'Dosen',
-      dosen_nik: dosen?.nik || '-',
-      tanggal: safeTanggal,
-      kegiatan: data.kegiatan,
-      deskripsi: data.deskripsi,
-      kendala: data.kendala,
-      tindak_lanjut: data.tindak_lanjut,
-      created_at: new Date().toISOString(),
-    };
-    mockMonevDailyLogs.unshift(newLog);
-    return newLog;
-  }
+  if (!isValidUuid(data.dosen_id)) throw new Error('dosen_id tidak valid');
 
   try {
     const rows = await sql`
@@ -1931,22 +1623,12 @@ export async function updateMonevDailyLog(
   id: string,
   data: Partial<MonevDailyLogItem>
 ): Promise<MonevDailyLogItem | null> {
-  const sql = getDbClient();
+  const sql = requireDb();
   const safeTanggal = data.tanggal
     ? formatDateForDb(data.tanggal, new Date().toISOString().split('T')[0])
     : undefined;
 
-  if (!sql || !isValidUuid(id)) {
-    const index = mockMonevDailyLogs.findIndex(l => l.id === id);
-    if (index === -1) return null;
-    mockMonevDailyLogs[index] = {
-      ...mockMonevDailyLogs[index],
-      ...data,
-      tanggal: safeTanggal || mockMonevDailyLogs[index].tanggal,
-      updated_at: new Date().toISOString(),
-    };
-    return mockMonevDailyLogs[index];
-  }
+  if (!isValidUuid(id)) return null;
 
   try {
     const existing = await getMonevDailyLogById(id);
@@ -1974,11 +1656,8 @@ export async function updateMonevDailyLog(
 }
 
 export async function deleteMonevDailyLog(id: string): Promise<boolean> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(id)) {
-    mockMonevDailyLogs = mockMonevDailyLogs.filter(l => l.id !== id);
-    return true;
-  }
+  const sql = requireDb();
+  if (!isValidUuid(id)) return false;
 
   try {
     await sql`DELETE FROM monev_daily_logs WHERE id = ${id}`;
@@ -2064,20 +1743,7 @@ export async function getSoalUjianAssignments(filter?: {
   prodi_id?: string;
   status?: string;
 }): Promise<SoalUjianAssignment[]> {
-  const sql = getDbClient();
-  if (!sql) {
-    let result = mockSoalUjianAssignments.map(({ file_data: _fd, ...rest }) => rest);
-    if (filter?.reviewer_dosen_id) {
-      result = result.filter(item => item.reviewer_dosen_id === filter.reviewer_dosen_id);
-    }
-    if (filter?.prodi_id) {
-      result = result.filter(item => item.prodi_id === filter.prodi_id);
-    }
-    if (filter?.status) {
-      result = result.filter(item => item.status === filter.status);
-    }
-    return result.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
-  }
+  const sql = requireDb();
 
   try {
     await ensureSoalUjianTable(sql);
@@ -2110,18 +1776,13 @@ export async function getSoalUjianAssignments(filter?: {
     return result;
   } catch (error) {
     console.error('getSoalUjianAssignments error:', error);
-    return mockSoalUjianAssignments.map(({ file_data: _fd, ...rest }) => rest);
+    throw error;
   }
 }
 
 export async function getSoalUjianAssignmentById(id: string): Promise<SoalUjianAssignment | null> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(id)) {
-    const found = mockSoalUjianAssignments.find(item => item.id === id);
-    if (!found) return null;
-    const { file_data: _fd, ...rest } = found;
-    return rest;
-  }
+  const sql = requireDb();
+  if (!isValidUuid(id)) return null;
 
   try {
     await ensureSoalUjianTable(sql);
@@ -2156,18 +1817,8 @@ export async function getSoalUjianPdfData(id: string): Promise<{
   storage_provider?: SoalStorageProviderType;
   drive_file_id?: string | null;
 } | null> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(id)) {
-    const found = mockSoalUjianAssignments.find(item => item.id === id);
-    if (!found) return null;
-    return {
-      file_name: found.file_name,
-      file_mime: found.file_mime,
-      file_data: found.file_data,
-      storage_provider: found.storage_provider || 'database',
-      drive_file_id: found.drive_file_id || null,
-    };
-  }
+  const sql = requireDb();
+  if (!isValidUuid(id)) return null;
 
   try {
     await ensureSoalUjianTable(sql);
@@ -2207,47 +1858,14 @@ export async function createSoalUjianAssignment(data: {
   reviewer_dosen_id?: string | null;
   uploaded_by_dosen_id?: string | null;
 }): Promise<SoalUjianAssignment> {
-  const sql = getDbClient();
+  const sql = requireDb();
   const safeProdiId = data.prodi_id && isValidUuid(data.prodi_id) ? data.prodi_id : null;
   const safeReviewerId = data.reviewer_dosen_id && isValidUuid(data.reviewer_dosen_id) ? data.reviewer_dosen_id : null;
   const safeUploaderId = data.uploaded_by_dosen_id && isValidUuid(data.uploaded_by_dosen_id) ? data.uploaded_by_dosen_id : null;
   const storageProvider: SoalStorageProviderType = data.storage_provider === 'google_drive' ? 'google_drive' : 'database';
   const initialStatus: SoalUjianStatusType = data.reviewer_dosen_id ? 'PENDING' : 'UNASSIGNED';
 
-  if (!sql || (data.reviewer_dosen_id && !isValidUuid(data.reviewer_dosen_id))) {
-    const reviewer = data.reviewer_dosen_id ? mockDosens.find(d => d.id === data.reviewer_dosen_id) : undefined;
-    const uploader = mockDosens.find(d => d.id === data.uploaded_by_dosen_id);
-    const prodi = mockProdis.find(p => p.id === data.prodi_id);
-    const record: MockSoalUjianRecord = {
-      id: `soal-${Date.now()}`,
-      nama_mk: data.nama_mk || null,
-      kode_mk: data.kode_mk || null,
-      prodi_id: data.prodi_id || null,
-      prodi_nama: prodi?.nama || null,
-      waktu_peninjauan: data.waktu_peninjauan || null,
-      pembuat_soal: data.pembuat_soal,
-      file_name: data.file_name,
-      file_size: data.file_size,
-      file_mime: data.file_mime || 'application/pdf',
-      file_data: data.file_data || null,
-      storage_provider: storageProvider,
-      drive_file_id: data.drive_file_id || null,
-      drive_web_view_link: data.drive_web_view_link || null,
-      reviewer_dosen_id: data.reviewer_dosen_id || null,
-      reviewer_nama: reviewer?.nama || undefined,
-      reviewer_nik: reviewer?.nik || undefined,
-      uploaded_by_dosen_id: data.uploaded_by_dosen_id || null,
-      uploaded_by_nama: uploader?.nama || 'Dosen',
-      status: initialStatus,
-      review_catatan: null,
-      review_soal_form_id: null,
-      reviewed_at: null,
-      created_at: new Date().toISOString(),
-    };
-    mockSoalUjianAssignments.unshift(record);
-    const { file_data: _fd, ...rest } = record;
-    return rest;
-  }
+  if ((data.reviewer_dosen_id && !isValidUuid(data.reviewer_dosen_id))) throw new Error('reviewer_dosen_id tidak valid');
 
   try {
     await ensureSoalUjianTable(sql);
@@ -2300,30 +1918,9 @@ export async function updateSoalUjianAssignment(
     reviewed_at?: string | null;
   }
 ): Promise<SoalUjianAssignment | null> {
-  const sql = getDbClient();
+  const sql = requireDb();
 
-  if (!sql || !isValidUuid(id)) {
-    const idx = mockSoalUjianAssignments.findIndex(item => item.id === id);
-    if (idx === -1) return null;
-    const current = mockSoalUjianAssignments[idx];
-    const nextReviewer = data.reviewer_dosen_id
-      ? mockDosens.find(d => d.id === data.reviewer_dosen_id)
-      : undefined;
-    const nextProdi = data.prodi_id
-      ? mockProdis.find(p => p.id === data.prodi_id)
-      : undefined;
-
-    mockSoalUjianAssignments[idx] = {
-      ...current,
-      ...data,
-      reviewer_nama: nextReviewer ? nextReviewer.nama : current.reviewer_nama,
-      reviewer_nik: nextReviewer ? nextReviewer.nik : current.reviewer_nik,
-      prodi_nama: data.prodi_id !== undefined ? (nextProdi?.nama || null) : current.prodi_nama,
-      updated_at: new Date().toISOString(),
-    };
-    const { file_data: _fd, ...rest } = mockSoalUjianAssignments[idx];
-    return rest;
-  }
+  if (!isValidUuid(id)) return null;
 
   try {
     await ensureSoalUjianTable(sql);
@@ -2374,11 +1971,8 @@ export async function updateSoalUjianAssignment(
 }
 
 export async function deleteSoalUjianAssignment(id: string): Promise<boolean> {
-  const sql = getDbClient();
-  if (!sql || !isValidUuid(id)) {
-    mockSoalUjianAssignments = mockSoalUjianAssignments.filter(item => item.id !== id);
-    return true;
-  }
+  const sql = requireDb();
+  if (!isValidUuid(id)) return false;
 
   try {
     await ensureSoalUjianTable(sql);
