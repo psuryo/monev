@@ -15,6 +15,20 @@ const PRIVATE_SIGNATURE_PATHS = [
  * @returns Buffer gambar atau null jika file belum diletakkan
  */
 export function getKaprodiSignatureBuffer(): Buffer | null {
+  // 1. Production (Vercel): baca dari environment variable KAPRODI_SIGNATURE_BASE64
+  //    (isi base64 PNG, boleh dengan atau tanpa prefix "data:image/png;base64,")
+  const fromEnv = process.env.KAPRODI_SIGNATURE_BASE64?.trim();
+  if (fromEnv) {
+    try {
+      const raw = fromEnv.replace(/^data:image\/\w+;base64,/, '').replace(/\s+/g, '');
+      const buffer = Buffer.from(raw, 'base64');
+      if (buffer.length > 0) return buffer;
+    } catch (err) {
+      console.error('Gagal decode KAPRODI_SIGNATURE_BASE64:', err);
+    }
+  }
+
+  // 2. Lokal: baca dari file di direktori privat (tidak di-commit ke git)
   for (const filePath of PRIVATE_SIGNATURE_PATHS) {
     if (fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
       try {
