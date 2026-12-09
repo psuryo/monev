@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { createSoalUjianAssignment, getSoalUjianAssignments } from '@/lib/db';
-import { isDosen, isMonev } from '@/lib/permissions';
+import { canAccessSoalUjian, isDosen, isMonev } from '@/lib/permissions';
 import { isGoogleDriveConfigured, uploadPdfToGoogleDrive } from '@/lib/google-drive';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +20,9 @@ export async function GET(request: NextRequest) {
     const prodi_id = searchParams.get('prodi_id') || undefined;
     const status = searchParams.get('status') || undefined;
 
-    const data = await getSoalUjianAssignments({ reviewer_dosen_id, prodi_id, status });
+    const all = await getSoalUjianAssignments({ reviewer_dosen_id, prodi_id, status });
+    // Non-MONEV users only see exams they uploaded or are assigned to review.
+    const data = all.filter(item => canAccessSoalUjian(session.user, item));
     return NextResponse.json({
       success: true,
       data,

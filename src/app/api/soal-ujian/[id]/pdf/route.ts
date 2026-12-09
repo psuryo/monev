@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { getSoalUjianPdfData } from '@/lib/db';
+import { getSoalUjianAssignmentById, getSoalUjianPdfData } from '@/lib/db';
+import { canAccessSoalUjian } from '@/lib/permissions';
 import { downloadPdfFromGoogleDrive } from '@/lib/google-drive';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,17 @@ export async function GET(
     }
 
     const { id } = await params;
+    const soal = await getSoalUjianAssignmentById(id);
+    if (!soal) {
+      return NextResponse.json({ success: false, error: 'File PDF soal tidak ditemukan.' }, { status: 404 });
+    }
+    if (!canAccessSoalUjian(session.user, soal)) {
+      return NextResponse.json(
+        { success: false, error: 'Akses ditolak: Hanya pengunggah, dosen peninjau yang ditugaskan, atau Tim Monev yang dapat mengakses soal ini.' },
+        { status: 403 }
+      );
+    }
+
     const pdf = await getSoalUjianPdfData(id);
     if (!pdf) {
       return NextResponse.json({ success: false, error: 'File PDF soal tidak ditemukan.' }, { status: 404 });

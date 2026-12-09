@@ -5,7 +5,7 @@ import {
   getSoalUjianAssignmentById,
   updateSoalUjianAssignment,
 } from '@/lib/db';
-import { isMonev } from '@/lib/permissions';
+import { canAccessSoalUjian, isMonev } from '@/lib/permissions';
 import { deletePdfFromGoogleDrive, isGoogleDriveConfigured } from '@/lib/google-drive';
 
 export const dynamic = 'force-dynamic';
@@ -24,6 +24,13 @@ export async function GET(
     const item = await getSoalUjianAssignmentById(id);
     if (!item) {
       return NextResponse.json({ success: false, error: 'Data soal ujian tidak ditemukan.' }, { status: 404 });
+    }
+
+    if (!canAccessSoalUjian(session.user, item)) {
+      return NextResponse.json(
+        { success: false, error: 'Akses ditolak: Hanya pengunggah, dosen peninjau yang ditugaskan, atau Tim Monev yang dapat melihat soal ini.' },
+        { status: 403 }
+      );
     }
 
     return NextResponse.json({ success: true, data: item });
