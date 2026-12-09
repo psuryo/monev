@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import {
   deleteSoalUjianAssignment,
+  getReviewSoalFormById,
   getSoalUjianAssignmentById,
   updateSoalUjianAssignment,
 } from '@/lib/db';
@@ -122,6 +123,11 @@ export async function PATCH(
     }
     if (body.review_soal_form_id !== undefined) {
       updatePayload.review_soal_form_id = body.review_soal_form_id || null;
+      // When a 047 form is linked, its jenis ujian is the source of truth for the soal
+      if (body.review_soal_form_id) {
+        const form = await getReviewSoalFormById(String(body.review_soal_form_id));
+        if (form?.waktu_peninjauan) updatePayload.waktu_peninjauan = form.waktu_peninjauan;
+      }
     }
 
     const updated = await updateSoalUjianAssignment(id, updatePayload);

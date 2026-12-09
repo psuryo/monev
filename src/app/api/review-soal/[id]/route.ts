@@ -59,11 +59,12 @@ export async function PUT(
 
     const saved = await saveReviewSoalForm(body);
 
-    // Keep the linked soal's review note in sync with the form's catatan umum
-    if (existing.linked_soal_id && body.catatan_umum !== undefined) {
+    // Keep the linked soal in sync with the form (review note and jenis ujian)
+    if (existing.linked_soal_id) {
       await updateSoalUjianAssignment(existing.linked_soal_id, {
-        review_catatan: body.catatan_umum?.trim() || null,
-      }).catch(err => console.warn('Gagal menyinkronkan catatan ke soal ujian:', err));
+        ...(body.catatan_umum !== undefined ? { review_catatan: body.catatan_umum?.trim() || null } : {}),
+        ...(body.waktu_peninjauan ? { waktu_peninjauan: body.waktu_peninjauan } : {}),
+      }).catch(err => console.warn('Gagal menyinkronkan form ke soal ujian:', err));
     }
 
     return NextResponse.json({ success: true, data: saved });
