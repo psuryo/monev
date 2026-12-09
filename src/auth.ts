@@ -2,6 +2,7 @@ import NextAuth from 'next-auth';
 import Keycloak from 'next-auth/providers/keycloak';
 import Credentials from 'next-auth/providers/credentials';
 import { findOrCreateDosenForAuth, getDosenByEmail, getDosenByNik } from '@/lib/db';
+import { getAuthSecret } from '@/lib/auth-secret';
 
 // Passwordless login for local testing ONLY. Requires BOTH `next dev`
 // (NODE_ENV=development) and AUTH_DEV_LOGIN=true in .env.local.
@@ -58,7 +59,7 @@ const devCredentialsProvider = Credentials({
 });
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || 'monev-secret-key-fallback-for-dev-32chars',
+  secret: getAuthSecret(),
   trustHost: true,
   providers: [
     Keycloak({
