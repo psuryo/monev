@@ -67,6 +67,13 @@ export async function PATCH(
       );
     }
 
+    if (existing.status === 'REVIEWED' && !hasMonevAccess) {
+      return NextResponse.json(
+        { success: false, error: 'Soal ini sudah selesai direview. Hanya Tim Monev yang dapat mengubahnya.' },
+        { status: 403 }
+      );
+    }
+
     const body = await request.json();
     const updatePayload: {
       reviewer_dosen_id?: string | null;

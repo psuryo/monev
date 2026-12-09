@@ -537,6 +537,8 @@ export default function SoalUjianPage() {
                 myDosenId && item.uploaded_by_dosen_id === myDosenId && item.status === 'UNASSIGNED'
               );
               const canReviewThis = isAssignedToMe || canAssignReviewer;
+              // Reviewed soal are locked; only Monev can still change them
+              const canEditThis = canReviewThis && (item.status !== 'REVIEWED' || canAssignReviewer);
 
               return (
                 <div
@@ -657,27 +659,29 @@ export default function SoalUjianPage() {
                             >
                               <FileCheck2 className="w-3.5 h-3.5" /> Lihat Form 047
                             </Link>
-                          ) : (
+                          ) : canEditThis ? (
                             <Link
                               href={`/review-soal/new?soalId=${item.id}`}
                               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors"
                             >
                               <FileCheck2 className="w-3.5 h-3.5" /> Isi Form 047
                             </Link>
-                          )}
+                          ) : null}
 
-                          <button
-                            type="button"
-                            onClick={() => openReviewModal(item)}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors cursor-pointer"
-                          >
-                            <ClipboardCheck className="w-3.5 h-3.5" />
-                            {item.status === 'UNASSIGNED' && canAssignReviewer
-                              ? 'Tugaskan Peninjau'
-                              : item.status === 'REVIEWED'
-                              ? 'Perbarui Catatan'
-                              : 'Catatan Cepat'}
-                          </button>
+                          {canEditThis && (
+                            <button
+                              type="button"
+                              onClick={() => openReviewModal(item)}
+                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                            >
+                              <ClipboardCheck className="w-3.5 h-3.5" />
+                              {item.status === 'UNASSIGNED' && canAssignReviewer
+                                ? 'Tugaskan Peninjau'
+                                : item.status === 'REVIEWED'
+                                ? 'Perbarui Catatan'
+                                : 'Catatan Cepat'}
+                            </button>
+                          )}
                         </>
                       )}
 
@@ -1052,10 +1056,15 @@ export default function SoalUjianPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
                 <Link
-                  href={`/review-soal/new?soalId=${reviewItem.id}`}
+                  href={
+                    reviewItem.review_soal_form_id
+                      ? `/review-soal/${reviewItem.review_soal_form_id}/edit`
+                      : `/review-soal/new?soalId=${reviewItem.id}`
+                  }
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
                 >
-                  <FileCheck2 className="w-3.5 h-3.5" /> Isi Form ISO 047
+                  <FileCheck2 className="w-3.5 h-3.5" />
+                  {reviewItem.review_soal_form_id ? 'Edit Form ISO 047' : 'Isi Form ISO 047'}
                 </Link>
                 <div className="flex items-center gap-2">
                   <button

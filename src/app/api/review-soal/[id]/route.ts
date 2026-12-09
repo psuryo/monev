@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { getReviewSoalFormById, saveReviewSoalForm, deleteReviewSoalForm } from '@/lib/db';
+import { getReviewSoalFormById, saveReviewSoalForm, deleteReviewSoalForm, updateSoalUjianAssignment } from '@/lib/db';
 import { canModifyReviewSoal } from '@/lib/review-soal-permissions';
 import { ReviewSoalFormData } from '@/types/monev';
 import { getErrorMessage } from '@/lib/errors';
@@ -37,9 +37,11 @@ export async function PUT(
     }
 
     if (!canModifyReviewSoal(existing, session?.user)) {
-      return NextResponse.json({ 
-        success: false, 
-        error: 'Anda tidak memiliki hak akses untuk mengedit formulir ini. Hanya pembuat formulir atau peninjau yang dapat mengeditnya.' 
+      return NextResponse.json({
+        success: false,
+        error: existing.linked_soal_status === 'REVIEWED'
+          ? 'Soal ini sudah selesai direview. Hanya Tim Monev yang dapat mengubah formulirnya.'
+          : 'Anda tidak memiliki hak akses untuk mengedit formulir ini. Hanya pembuat formulir atau peninjau yang dapat mengeditnya.'
       }, { status: 403 });
     }
 
@@ -56,6 +58,14 @@ export async function PUT(
     body.peninjau_nik = existing.peninjau_nik || body.peninjau_nik;
 
     const saved = await saveReviewSoalForm(body);
+
+    // Keep the linked soal's review note in sync with the form's catatan umum
+    if (existing.linked_soal_id && body.catatan_umum !== undefined) {
+      await updateSoalUjianAssignment(existing.linked_soal_id, {
+        review_catatan: body.catatan_umum?.trim() || null,
+      }).catch(err => console.warn('Gagal menyinkronkan catatan ke soal ujian:', err));
+    }
+
     return NextResponse.json({ success: true, data: saved });
   } catch (error) {
     return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
@@ -78,7 +88,9 @@ export async function DELETE(
     if (!canModifyReviewSoal(existing, session?.user)) {
       return NextResponse.json({ 
         success: false, 
-        error: 'Anda tidak memiliki hak akses untuk menghapus formulir ini. Hanya pembuat formulir atau peninjau yang dapat menghapusnya.' 
+        error: existing.linked_soal_status === 'REVIEWED'
+          ? 'Soal ini sudah selesai direview. Hanya Tim Monev yang dapat menghapus formulirnya.'
+          : 'Anda tidak memiliki hak akses untuk menghapus formulir ini. Hanya pembuat formulir atau peninjau yang dapat menghapusnya.'
       }, { status: 403 });
     }
 

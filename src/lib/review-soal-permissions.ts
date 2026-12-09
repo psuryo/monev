@@ -1,4 +1,5 @@
 import { ReviewSoalFormData } from '@/types/monev';
+import { isMonev } from '@/lib/permissions';
 
 /** Subset of `session.user` fields used to match a user against a form. */
 export type ReviewSoalUser =
@@ -9,6 +10,7 @@ export type ReviewSoalUser =
       name?: string | null;
       nama?: string | null;
       role?: string | null;
+      roles?: readonly unknown[] | null;
     }
   | null
   | undefined;
@@ -21,12 +23,17 @@ export type ReviewSoalUser =
  * 3. The user assigned as the peninjau (reviewer)
  * 
  * Users who are neither creator nor peninjau only have read/print access.
+ *
+ * Exception: once the linked soal ujian is REVIEWED, the form is locked and
+ * only MONEV (or ADMIN) may edit or delete it.
  */
 export function canModifyReviewSoal(
   form: ReviewSoalFormData | null | undefined,
   user: ReviewSoalUser
 ): boolean {
   if (!form || !user) return false;
+
+  if (form.linked_soal_status === 'REVIEWED') return isMonev(user);
 
   const role = user.role ? String(user.role).toUpperCase() : '';
   if (role === 'ADMIN') return true;

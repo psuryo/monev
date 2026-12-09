@@ -183,6 +183,10 @@ export interface ReviewSoalFormData {
   created_by_nik?: string | null;
   created_by_nama?: string | null;
 
+  /** Soal ujian this form is linked to (read-only, derived from soal_ujian_assignments). */
+  linked_soal_id?: string | null;
+  linked_soal_status?: string | null;
+
   items: ReviewSoalItem[];
   
   created_at?: string;

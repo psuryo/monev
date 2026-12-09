@@ -81,7 +81,15 @@ export default function EditReviewSoalPage() {
           </div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white mb-1.5">Akses Edit Terbatas</h2>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
-            Formulir review soal untuk mata kuliah <strong className="text-slate-900 dark:text-white">{form.nama_mk}</strong> dibuat oleh / ditugaskan kepada peninjau lain ({form.peninjau_nama}). Anda hanya memiliki hak akses untuk mencetak formulir ini.
+            {form.linked_soal_status === 'REVIEWED' ? (
+              <>
+                Soal ujian untuk mata kuliah <strong className="text-slate-900 dark:text-white">{form.nama_mk}</strong> sudah selesai direview. Formulir ini dikunci dan hanya dapat diubah oleh Tim Monev. Anda tetap dapat melihat dan mencetaknya.
+              </>
+            ) : (
+              <>
+                Formulir review soal untuk mata kuliah <strong className="text-slate-900 dark:text-white">{form.nama_mk}</strong> dibuat oleh / ditugaskan kepada peninjau lain ({form.peninjau_nama}). Anda hanya memiliki hak akses untuk mencetak formulir ini.
+              </>
+            )}
           </p>
           <div className="flex items-center justify-center gap-3">
             <button

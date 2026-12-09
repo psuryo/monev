@@ -1269,7 +1269,7 @@ export async function getAllReviewSoalForms(filters?: {
       })
     );
 
-    let result = formsWithItems;
+    let result = await attachLinkedSoal(sql, formsWithItems);
     if (search) {
       result = result.filter(f => 
         f.nama_mk?.toLowerCase().includes(search) ||
@@ -1284,6 +1284,31 @@ export async function getAllReviewSoalForms(filters?: {
     console.error('getAllReviewSoalForms error:', error);
     throw error;
   }
+}
+
+/** Adds linked_soal_id / linked_soal_status from soal_ujian_assignments to each form. */
+async function attachLinkedSoal(
+  sql: SqlClient,
+  forms: ReviewSoalFormData[]
+): Promise<ReviewSoalFormData[]> {
+  const ids = forms.map(f => f.id).filter((id): id is string => Boolean(id));
+  if (ids.length === 0) return forms;
+
+  await ensureSoalUjianTable(sql);
+  const rows = await sql`
+    SELECT id, status, review_soal_form_id
+    FROM soal_ujian_assignments
+    WHERE review_soal_form_id = ANY(${ids})
+  `;
+  const byFormId = new Map<string, DbRow>(rows.map(r => [String(r.review_soal_form_id), r]));
+  return forms.map(f => {
+    const soal = f.id ? byFormId.get(f.id) : undefined;
+    return {
+      ...f,
+      linked_soal_id: soal ? String(soal.id) : null,
+      linked_soal_status: soal ? String(soal.status) : null,
+    };
+  });
 }
 
 export async function getReviewSoalFormById(id: string): Promise<ReviewSoalFormData | null> {
@@ -1318,11 +1343,12 @@ export async function getReviewSoalFormById(id: string): Promise<ReviewSoalFormD
       ORDER BY nomor ASC
     `;
 
-    return {
+    const [withSoal] = await attachLinkedSoal(sql, [{
       ...form,
       tanggal_peninjauan: formatDateForClient(form.tanggal_peninjauan),
       items: (items.length > 0 ? items : DEFAULT_REVIEW_SOAL_POINTS) as ReviewSoalItem[],
-    } as ReviewSoalFormData;
+    } as ReviewSoalFormData]);
+    return withSoal;
   } catch (error) {
     console.error('getReviewSoalFormById error:', error);
     return null;

@@ -34,6 +34,7 @@ import {
 import { SignatureCanvas } from './SignatureCanvas';
 import { MataKuliahSearchSelect } from './MataKuliahSearchSelect';
 import { getErrorMessage } from '@/lib/errors';
+import { isMonev } from '@/lib/permissions';
 
 interface ReviewSoalFormEditorProps {
   initialData?: ReviewSoalFormData;
@@ -223,10 +224,33 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
     });
   };
 
+  // Soal ujian this form belongs to: from ?soalId= for new forms, or the stored link when editing
+  const targetSoalId = soalId || initialData?.linked_soal_id || null;
+  const alreadyReviewed = initialData?.linked_soal_status === 'REVIEWED';
+  const userIsMonev = isMonev(session?.user);
+
+  // Creating a new form for a soal is blocked when the soal already has a form
+  // (would create a duplicate) or is REVIEWED and the user is not Monev.
+  const newFormBlockedReason = (() => {
+    if (isEditMode || !linkedSoal) return null;
+    if (linkedSoal.status === 'REVIEWED' && !userIsMonev) {
+      return 'Soal ini sudah selesai direview. Hanya Tim Monev yang dapat mengubahnya.';
+    }
+    if (linkedSoal.review_soal_form_id) {
+      return 'Soal ini sudah memiliki Form 047. Buka formulir yang ada untuk mengubahnya.';
+    }
+    return null;
+  })();
+
   // Form Submit
   const handleSubmit = async (targetStatus?: string) => {
     setErrorMessage(null);
     setSuccessMessage(null);
+
+    if (newFormBlockedReason) {
+      setErrorMessage(newFormBlockedReason);
+      return;
+    }
 
     // Basic Validation
     if (!formData.prodi_id) {
@@ -278,22 +302,26 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
         throw new Error(json.error || 'Gagal menyimpan formulir Review Soal.');
       }
 
-      if (!isEditMode && soalId && json.data?.id) {
-        await fetch(`/api/soal-ujian/${soalId}`, {
+      // Link the form to its soal ujian. A draft keeps the soal PENDING (still editable by
+      // the reviewer); a submitted form marks it REVIEWED, which locks it to Monev only.
+      const isFinal = payload.status !== 'DRAFT';
+      const shouldPatchSoal =
+        targetSoalId && json.data?.id && (!isEditMode || (isFinal && !alreadyReviewed));
+      if (shouldPatchSoal) {
+        await fetch(`/api/soal-ujian/${targetSoalId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            status: 'REVIEWED',
             review_soal_form_id: json.data.id,
-            review_catatan: formData.catatan_umum || undefined,
+            ...(isFinal ? { status: 'REVIEWED', review_catatan: formData.catatan_umum || undefined } : {}),
           }),
         }).catch(err => console.warn('Gagal menautkan form ke soal ujian:', err));
       }
 
       setSuccessMessage('Formulir Review Soal berhasil disimpan!');
       setTimeout(() => {
-        // Opened from a soal ujian: return to the soal list (pending items shown on top)
-        router.push(soalId ? '/soal-ujian' : `/review-soal/${json.data.id}`);
+        // Linked to a soal ujian: return to the soal list (pending items shown on top)
+        router.push(targetSoalId ? '/soal-ujian' : `/review-soal/${json.data.id}`);
       }, 700);
     } catch (err) {
       setErrorMessage(getErrorMessage(err) || 'Terjadi kesalahan saat menyimpan.');
@@ -308,7 +336,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
-            href={soalId ? '/soal-ujian' : '/review-soal'}
+            href={targetSoalId ? '/soal-ujian' : '/review-soal'}
             className="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -329,7 +357,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            disabled={submitting}
+            disabled={submitting || Boolean(newFormBlockedReason)}
             onClick={() => handleSubmit('DRAFT')}
             className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
           >
@@ -337,7 +365,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
           </button>
           <button
             type="button"
-            disabled={submitting}
+            disabled={submitting || Boolean(newFormBlockedReason)}
             onClick={() => handleSubmit('SUBMITTED')}
             className="px-5 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
           >
@@ -348,6 +376,23 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
       </div>
 
       {/* Alert Notices */}
+      {newFormBlockedReason && (
+        <div className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-800 dark:text-amber-300 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Lock className="w-4 h-4 shrink-0" />
+            <span>{newFormBlockedReason}</span>
+          </div>
+          {linkedSoal?.review_soal_form_id && (
+            <Link
+              href={`/review-soal/${linkedSoal.review_soal_form_id}`}
+              className="font-semibold underline hover:no-underline"
+            >
+              Lihat Form 047
+            </Link>
+          )}
+        </div>
+      )}
+
       {linkedSoal && (
         <div className="mb-6 rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-950 shadow-xs overflow-hidden">
           <div className="p-4 bg-indigo-50/80 dark:bg-indigo-950/40 flex flex-wrap items-center justify-between gap-3 border-b border-indigo-100 dark:border-indigo-900">
