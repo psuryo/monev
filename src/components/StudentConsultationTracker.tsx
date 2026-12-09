@@ -18,55 +18,71 @@ import {
   ExternalLink, 
   Send, 
   Copy, 
-  Download, 
-  Printer, 
-  ChevronRight, 
-  Layers, 
-  Sparkles, 
-  Check, 
-  Calendar, 
-  Building2, 
-  MessageSquare, 
-  RefreshCw, 
-  X, 
-  FileCheck2,
-  ShieldCheck,
-  ChevronDown,
-  Info
+  Download,
+  Layers,
+  Sparkles,
+  Check,
+  Calendar,
+  MessageSquare,
+  RefreshCw,
+  X,
+  FileCheck2
 } from 'lucide-react';
-import { 
-  Mahasiswa, 
-  MonevFormData, 
-  Prodi, 
-  TahunAkademik, 
-  Dosen, 
-  JenisPertemuanType, 
-  StudentConsultationSummary 
+import {
+  Mahasiswa,
+  MonevFormData,
+  TahunAkademik,
+  StudentConsultationSummary
 } from '@/types/monev';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ApiResult = { success: boolean; data: any[] };
+
+interface TrackerData {
+  mhsRes: ApiResult;
+  monevRes: ApiResult;
+  taRes: ApiResult;
+}
+
+const getJson = (url: string): Promise<ApiResult> =>
+  fetch(url)
+    .then(r => r.json())
+    .catch(() => ({ success: false, data: [] }));
+
+// Fetch all data the tracker needs. Pure: touches no React state.
+async function loadTrackerData(): Promise<TrackerData | null> {
+  try {
+    const [mhsRes, monevRes, taRes] = await Promise.all([
+      getJson('/api/mahasiswa?all=true'),
+      getJson('/api/monev'),
+      getJson('/api/tahun-akademik'),
+    ]);
+    return { mhsRes, monevRes, taRes };
+  } catch (err) {
+    console.error('Failed to load consultation tracker data:', err);
+    return null;
+  }
+}
 
 interface StudentConsultationTrackerProps {
   initialStageFilter?: string;
-  isCompact?: boolean;
 }
 
 export function StudentConsultationTracker({ 
-  initialStageFilter = 'ALL',
-  isCompact = false 
+  initialStageFilter = 'ALL'
 }: StudentConsultationTrackerProps) {
   const router = useRouter();
   const { data: session } = useSession();
 
-  const currentDosenId = (session?.user as any)?.dosen_id || '80cca824-a86c-4bb2-8acc-0519a2224bdd';
-  const currentDosenNama = (session?.user as any)?.nama || session?.user?.name || 'Philipus Suryo Subandoro, S.Kom., M.Kom.';
-  const currentProdiNama = (session?.user as any)?.prodi_nama || 'Informatika';
-  const userRole = (session?.user as any)?.role || 'DOSEN';
+  const currentDosenId = session?.user?.dosen_id || '80cca824-a86c-4bb2-8acc-0519a2224bdd';
+  const currentDosenNama = session?.user?.nama || session?.user?.name || 'Philipus Suryo Subandoro, S.Kom., M.Kom.';
+  const currentProdiNama = session?.user?.prodi_nama || 'Informatika';
+  const userRole = session?.user?.role || 'DOSEN';
 
   // Data States
   const [students, setStudents] = useState<Mahasiswa[]>([]);
   const [monevForms, setMonevForms] = useState<MonevFormData[]>([]);
   const [tahunAkademiks, setTahunAkademiks] = useState<TahunAkademik[]>([]);
-  const [prodis, setProdis] = useState<Prodi[]>([]);
-  const [dosens, setDosens] = useState<Dosen[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Filters
@@ -75,9 +91,7 @@ export function StudentConsultationTracker({
   const [selectedStage, setSelectedStage] = useState<string>(initialStageFilter);
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'ALL' | 'BELUM' | 'PARSIAL' | 'SUDAH'>('ALL');
   const [selectedAngkatan, setSelectedAngkatan] = useState<string>('ALL');
-  const [selectedProdi, setSelectedProdi] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'table' | 'cards' | 'unconsulted_focus'>('table');
 
   // Selected Students for batch actions
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
@@ -88,38 +102,38 @@ export function StudentConsultationTracker({
   const [reminderTemplate, setReminderTemplate] = useState<'pra_krs' | 'sebelum_uts' | 'sebelum_uas' | 'khs' | 'general'>('pra_krs');
   const [copiedMessage, setCopiedMessage] = useState(false);
 
-  // Fetch all required data
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      const [mhsRes, monevRes, taRes, prodiRes, dosenRes] = await Promise.all([
-        fetch('/api/mahasiswa?all=true').then(r => r.json()).catch(() => ({ success: false, data: [] })),
-        fetch('/api/monev').then(r => r.json()).catch(() => ({ success: false, data: [] })),
-        fetch('/api/tahun-akademik').then(r => r.json()).catch(() => ({ success: false, data: [] })),
-        fetch('/api/prodi').then(r => r.json()).catch(() => ({ success: false, data: [] })),
-        fetch('/api/dosen').then(r => r.json()).catch(() => ({ success: false, data: [] })),
-      ]);
-
+  // Apply fetched data to state (only ever called from async callbacks)
+  const applyTrackerData = (data: TrackerData | null) => {
+    if (data) {
+      const { mhsRes, monevRes, taRes } = data;
       if (mhsRes.success) setStudents(mhsRes.data);
       if (monevRes.success) setMonevForms(monevRes.data);
       if (taRes.success) {
         setTahunAkademiks(taRes.data);
         const active = taRes.data.find((t: TahunAkademik) => t.is_active);
-        if (active && selectedTaId === 'ALL') {
-          setSelectedTaId(active.id);
+        if (active) {
+          setSelectedTaId(prev => (prev === 'ALL' ? active.id : prev));
         }
       }
-      if (prodiRes.success) setProdis(prodiRes.data);
-      if (dosenRes.success) setDosens(dosenRes.data);
-    } catch (err) {
-      console.error('Failed to load consultation tracker data:', err);
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   };
 
+  const refreshData = () => {
+    setLoading(true);
+    loadTrackerData().then(applyTrackerData);
+  };
+
+  // Initial load: `loading` starts as true, and state is only set in the
+  // promise callback, so there is no synchronous setState in the effect.
   useEffect(() => {
-    fetchData();
+    let cancelled = false;
+    loadTrackerData().then(data => {
+      if (!cancelled) applyTrackerData(data);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Filter Active Academic Period Object
@@ -272,10 +286,6 @@ export function StudentConsultationTracker({
         return false;
       }
 
-      // Prodi Filter
-      if (selectedProdi !== 'ALL' && item.mahasiswa.prodi_id !== selectedProdi && item.mahasiswa.prodi_nama !== selectedProdi) {
-        return false;
-      }
 
       // Stage filter check (when status filter is not active, stage check is already reflected in status)
       if (selectedStage !== 'ALL') {
@@ -300,7 +310,7 @@ export function StudentConsultationTracker({
 
       return true;
     });
-  }, [studentConsultationList, selectedStatusFilter, selectedAngkatan, selectedProdi, selectedStage, searchQuery]);
+  }, [studentConsultationList, selectedStatusFilter, selectedAngkatan, selectedStage, searchQuery]);
 
   // High-level statistics
   const stats = useMemo(() => {
@@ -455,7 +465,7 @@ export function StudentConsultationTracker({
           </div>
 
           {/* Quick Context Card */}
-          <div className="bg-white/10 dark:bg-slate-950/40 backdrop-blur-md p-4 rounded-xl border border-white/15 min-w-[260px] text-xs">
+          <div className="bg-white/10 dark:bg-slate-950/40 backdrop-blur-md p-4 rounded-xl border border-white/15 min-w-65 text-xs">
             <div className="text-slate-300 text-[11px] font-medium mb-1">Dosen Wali / Wali Studi:</div>
             <div className="font-bold text-white text-sm line-clamp-1">{currentDosenNama}</div>
             <div className="text-blue-200 text-[11px] mt-0.5">{currentProdiNama}</div>
@@ -777,7 +787,7 @@ export function StudentConsultationTracker({
             {/* Refresh */}
             <button
               type="button"
-              onClick={fetchData}
+              onClick={refreshData}
               title="Segarkan Data"
               className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 hover:text-slate-900 dark:text-slate-400 cursor-pointer"
             >
@@ -1139,7 +1149,7 @@ export function StudentConsultationTracker({
                             className="cursor-pointer group"
                           >
                             <div className="text-[11px] text-slate-800 dark:text-slate-200 line-clamp-2 group-hover:text-blue-600">
-                              "{item.temuanList[0].catatan}"
+                              &ldquo;{item.temuanList[0].catatan}&rdquo;
                             </div>
                             {item.temuanList.length > 1 && (
                               <div className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold mt-0.5">
@@ -1330,7 +1340,7 @@ export function StudentConsultationTracker({
                           </span>
                         </div>
                         <p className="text-slate-800 dark:text-slate-200 leading-relaxed">
-                          "{t.catatan}"
+                          &ldquo;{t.catatan}&rdquo;
                         </p>
                       </div>
                     ))}
@@ -1446,7 +1456,7 @@ export function StudentConsultationTracker({
                     <button
                       key={t.id}
                       type="button"
-                      onClick={() => setReminderTemplate(t.id as any)}
+                      onClick={() => setReminderTemplate(t.id as typeof reminderTemplate)}
                       className={`p-2 rounded-lg border text-left font-medium transition-all ${
                         reminderTemplate === t.id
                           ? 'border-blue-500 bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-300 font-bold'

@@ -7,6 +7,16 @@ import { findOrCreateDosenForAuth, getDosenByEmail, getDosenByNik } from '@/lib/
 // (NODE_ENV=development) and AUTH_DEV_LOGIN=true in .env.local.
 // `next build` / `next start` always set NODE_ENV=production, so this can
 // never be enabled in a production build.
+/** Claims we read from the Keycloak ID token / userinfo profile. */
+interface KeycloakProfile {
+  email?: string | null;
+  name?: string | null;
+  preferred_username?: string;
+  nik?: string;
+  attributes?: { nik?: string[] };
+  realm_access?: { roles?: string[] };
+}
+
 const devLoginEnabled =
   process.env.NODE_ENV === 'development' && process.env.AUTH_DEV_LOGIN === 'true';
 
@@ -61,20 +71,21 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     async jwt({ token, user, profile, account }) {
       if (user) {
-        token.dosen_id = (user as any).dosen_id;
-        token.nik = (user as any).nik;
-        token.prodi_id = (user as any).prodi_id;
-        token.prodi_nama = (user as any).prodi_nama;
-        token.role = (user as any).role || 'DOSEN';
-        token.roles = (user as any).roles || [(user as any).role || 'DOSEN'];
+        token.dosen_id = user.dosen_id;
+        token.nik = user.nik;
+        token.prodi_id = user.prodi_id;
+        token.prodi_nama = user.prodi_nama;
+        token.role = user.role || 'DOSEN';
+        token.roles = user.roles || [user.role || 'DOSEN'];
       }
 
       // If logging in via Keycloak provider, link to database Dosen record
       if (account?.provider === 'keycloak' && (profile || token.email)) {
-        const email = token.email || (profile as any)?.email;
-        const preferredUsername = (profile as any)?.preferred_username;
-        const nikAttr = (profile as any)?.nik || (profile as any)?.attributes?.nik?.[0];
-        const fullName = (profile as any)?.name || token.name;
+        const kcProfile = profile as KeycloakProfile | undefined;
+        const email = token.email || kcProfile?.email || undefined;
+        const preferredUsername = kcProfile?.preferred_username;
+        const nikAttr = kcProfile?.nik || kcProfile?.attributes?.nik?.[0];
+        const fullName = kcProfile?.name || token.name || undefined;
 
         const dosen = await findOrCreateDosenForAuth({
           email,
@@ -91,7 +102,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           token.name = dosen.nama;
           token.email = dosen.email || email;
           
-          const realmRoles = (profile as any)?.realm_access?.roles || [];
+          const realmRoles = kcProfile?.realm_access?.roles || [];
           const dbRoles = dosen.roles || ['DOSEN'];
           const mergedRoles = new Set<string>(dbRoles);
           if (realmRoles.includes('admin')) mergedRoles.add('ADMIN');
@@ -119,7 +130,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.nik = token.nik as string;
         session.user.prodi_id = token.prodi_id as string;
         session.user.prodi_nama = token.prodi_nama as string;
-        session.user.role = (token.role as any) || 'DOSEN';
+        session.user.role = (token.role as string) || 'DOSEN';
         session.user.roles = (token.roles as string[]) || [(token.role as string) || 'DOSEN'];
         if (token.name) session.user.name = token.name;
         if (token.email) session.user.email = token.email;

@@ -34,6 +34,7 @@ import {
 import { MonevFormData, Prodi, Dosen, Mahasiswa, TahunAkademik, MonevAttendeeItem } from '@/types/monev';
 import { MonevPrintLayout } from './MonevPrintLayout';
 import { SignatureCanvas } from './SignatureCanvas';
+import { getErrorMessage } from '@/lib/errors';
 
 interface MonevFormEditorProps {
   initialData?: Partial<MonevFormData>;
@@ -141,11 +142,11 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
         }
 
         // Set default prodi and dosen if not set
-        const sessionDosenId = (session?.user as any)?.dosen_id;
-        const sessionDosenNama = (session?.user as any)?.nama || session?.user?.name;
-        const sessionDosenNik = (session?.user as any)?.nik;
-        const sessionProdiId = (session?.user as any)?.prodi_id;
-        const sessionProdiNama = (session?.user as any)?.prodi_nama;
+        const sessionDosenId = session?.user?.dosen_id;
+        const sessionDosenNama = session?.user?.nama || session?.user?.name;
+        const sessionDosenNik = session?.user?.nik;
+        const sessionProdiId = session?.user?.prodi_id;
+        const sessionProdiNama = session?.user?.prodi_nama;
 
         if (!formData.prodi_id) {
           if (sessionProdiId) {
@@ -221,7 +222,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
     if (prefilledStage && ['PRA_KRS', 'SEBELUM_UTS', 'SEBELUM_UAS', 'KHS', 'SEBELUM_UTS_UAS'].includes(prefilledStage)) {
       setFormData(prev => ({
         ...prev,
-        jenis_pertemuan: prefilledStage as any
+        jenis_pertemuan: prefilledStage as MonevFormData['jenis_pertemuan']
       }));
     }
 
@@ -649,7 +650,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
   };
 
   // Pra-KRS Handler
-  const updatePraKrsField = (index: number, field: string, value: any) => {
+  const updatePraKrsField = (index: number, field: string, value: string) => {
     setFormData(prev => {
       const updated = [...prev.pra_krs];
       if (!updated[index]) {
@@ -754,8 +755,8 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
       setTimeout(() => {
         router.push(`/monev/${json.data.id}`);
       }, 800);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Terjadi kesalahan sistem.');
+    } catch (err) {
+      setErrorMessage(getErrorMessage(err) || 'Terjadi kesalahan sistem.');
     } finally {
       setIsSaving(false);
     }
@@ -894,14 +895,14 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Nama Wali Studi / NIK <span className="text-red-500">*</span>
                     </label>
-                    {(session?.user as any)?.role !== 'ADMIN' && (session?.user as any)?.dosen_id && (
+                    {session?.user?.role !== 'ADMIN' && session?.user?.dosen_id && (
                       <span className="inline-flex items-center gap-1 text-[10px] text-blue-600 dark:text-blue-400 font-medium">
                         <Lock className="w-2.5 h-2.5" /> Akun Terverifikasi
                       </span>
                     )}
                   </div>
 
-                  {(session?.user as any)?.role === 'ADMIN' ? (
+                  {session?.user?.role === 'ADMIN' ? (
                     <select
                       value={formData.dosen_id}
                       onChange={(e) => handleDosenChange(e.target.value)}
@@ -918,7 +919,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                     <div className="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-800 p-2.5 bg-slate-50 dark:bg-slate-900/60 text-slate-800 dark:text-slate-200 font-medium flex items-center justify-between">
                       <div className="truncate">
                         <span className="font-semibold">{formData.dosen_nama || session?.user?.name || 'Dosen Wali'}</span>
-                        <span className="text-slate-500 text-[11px] ml-1.5">(NIK: {formData.dosen_nik || (session?.user as any)?.nik || '-'})</span>
+                        <span className="text-slate-500 text-[11px] ml-1.5">(NIK: {formData.dosen_nik || session?.user?.nik || '-'})</span>
                       </div>
                       <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 ml-2" />
                     </div>
@@ -991,7 +992,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                         name="jenis_pertemuan"
                         value={option.id}
                         checked={formData.jenis_pertemuan === option.id}
-                        onChange={(e) => setFormData(prev => ({ ...prev, jenis_pertemuan: e.target.value as any }))}
+                        onChange={(e) => setFormData(prev => ({ ...prev, jenis_pertemuan: e.target.value as MonevFormData['jenis_pertemuan'] }))}
                         className="text-blue-600 focus:ring-blue-500"
                       />
                       <span className="text-xs font-medium leading-tight">{option.label}</span>

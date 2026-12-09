@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { getDosenList, setDosenRoles, createDosen, getDosenById } from '@/lib/db';
 import { isAdmin } from '@/lib/permissions';
+import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,8 +15,8 @@ export async function GET(request: NextRequest) {
 
     const dosens = await getDosenList();
     return NextResponse.json({ success: true, data: dosens });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -40,8 +41,8 @@ export async function PUT(request: NextRequest) {
 
     const updated = await getDosenById(dosen_id);
     return NextResponse.json({ success: true, data: updated });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -74,7 +75,7 @@ export async function POST(request: NextRequest) {
 
     const complete = await getDosenById(newDosen.id);
     return NextResponse.json({ success: true, data: complete });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }

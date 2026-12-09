@@ -1,5 +1,18 @@
 import { ReviewSoalFormData } from '@/types/monev';
 
+/** Subset of `session.user` fields used to match a user against a form. */
+export type ReviewSoalUser =
+  | {
+      id?: string | null;
+      dosen_id?: string | null;
+      nik?: string | null;
+      name?: string | null;
+      nama?: string | null;
+      role?: string | null;
+    }
+  | null
+  | undefined;
+
 /**
  * Checks whether the current user is allowed to edit or delete a Review Soal form.
  * Permitted users:
@@ -11,7 +24,7 @@ import { ReviewSoalFormData } from '@/types/monev';
  */
 export function canModifyReviewSoal(
   form: ReviewSoalFormData | null | undefined,
-  user: any
+  user: ReviewSoalUser
 ): boolean {
   if (!form || !user) return false;
 

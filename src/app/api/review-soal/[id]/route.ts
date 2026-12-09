@@ -3,6 +3,7 @@ import { auth } from '@/auth';
 import { getReviewSoalFormById, saveReviewSoalForm, deleteReviewSoalForm } from '@/lib/db';
 import { canModifyReviewSoal } from '@/lib/review-soal-permissions';
 import { ReviewSoalFormData } from '@/types/monev';
+import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,8 +18,8 @@ export async function GET(
       return NextResponse.json({ success: false, error: 'Formulir review soal tidak ditemukan' }, { status: 404 });
     }
     return NextResponse.json({ success: true, data });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -56,8 +57,8 @@ export async function PUT(
 
     const saved = await saveReviewSoalForm(body);
     return NextResponse.json({ success: true, data: saved });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -83,8 +84,8 @@ export async function DELETE(
 
     const success = await deleteReviewSoalForm(id);
     return NextResponse.json({ success, message: 'Formulir review soal berhasil dihapus.' });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 

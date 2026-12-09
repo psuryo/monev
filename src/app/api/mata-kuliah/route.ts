@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getMataKuliahList, createMataKuliah, findMataKuliahByKodeAndKurikulum } from '@/lib/db';
+import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,8 +13,8 @@ export async function GET(request: NextRequest) {
 
     const data = await getMataKuliahList(prodiId, search, kurikulum);
     return NextResponse.json({ success: true, data });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -51,8 +52,8 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({ success: true, data: created });
-  } catch (error: any) {
-    const isValidationError = error.message?.includes('sudah terdaftar') || error.message?.includes('wajib diisi');
-    return NextResponse.json({ success: false, error: error.message }, { status: isValidationError ? 400 : 500 });
+  } catch (error) {
+    const isValidationError = getErrorMessage(error).includes('sudah terdaftar') || getErrorMessage(error).includes('wajib diisi');
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: isValidationError ? 400 : 500 });
   }
 }

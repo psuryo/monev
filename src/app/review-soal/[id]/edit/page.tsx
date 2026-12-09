@@ -8,6 +8,7 @@ import { Navbar } from '@/components/Navbar';
 import { ReviewSoalFormEditor } from '@/components/ReviewSoalFormEditor';
 import { ReviewSoalFormData } from '@/types/monev';
 import { canModifyReviewSoal } from '@/lib/review-soal-permissions';
+import { getErrorMessage } from '@/lib/errors';
 
 export default function EditReviewSoalPage() {
   const params = useParams();
@@ -31,8 +32,8 @@ export default function EditReviewSoalPage() {
         } else {
           setError(json.error || 'Formulir tidak ditemukan');
         }
-      } catch (err: any) {
-        setError(err.message || 'Gagal memuat formulir');
+      } catch (err) {
+        setError(getErrorMessage(err) || 'Gagal memuat formulir');
       } finally {
         setLoading(false);
       }

@@ -2,7 +2,13 @@
  * RBAC Helper utilities for checking user roles and permissions
  */
 
-export function getUserRoles(user: any): string[] {
+/** Anything carrying role info, e.g. `session.user` or a Dosen record. */
+export type RoleUser =
+  | { role?: string | null; roles?: readonly unknown[] | null }
+  | null
+  | undefined;
+
+export function getUserRoles(user: RoleUser): string[] {
   if (!user) return [];
   if (Array.isArray(user.roles) && user.roles.length > 0) {
     return user.roles.map((r: unknown) => String(r).toUpperCase());
@@ -13,24 +19,24 @@ export function getUserRoles(user: any): string[] {
   return ['DOSEN'];
 }
 
-export function hasRole(user: any, role: string): boolean {
+export function hasRole(user: RoleUser, role: string): boolean {
   const roles = getUserRoles(user);
   return roles.includes(role.toUpperCase());
 }
 
-export function isAdmin(user: any): boolean {
+export function isAdmin(user: RoleUser): boolean {
   return hasRole(user, 'ADMIN');
 }
 
-export function isMonev(user: any): boolean {
+export function isMonev(user: RoleUser): boolean {
   return hasRole(user, 'MONEV') || isAdmin(user);
 }
 
-export function isKaprodi(user: any): boolean {
+export function isKaprodi(user: RoleUser): boolean {
   return hasRole(user, 'KAPRODI') || isAdmin(user);
 }
 
-export function isDosen(user: any): boolean {
+export function isDosen(user: RoleUser): boolean {
   return (
     hasRole(user, 'DOSEN') ||
     hasRole(user, 'KAPRODI') ||

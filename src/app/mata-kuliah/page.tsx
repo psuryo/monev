@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { MataKuliah, Prodi } from '@/types/monev';
+import { getErrorMessage } from '@/lib/errors';
 
 export default function MataKuliahPage() {
   const [courses, setCourses] = useState<MataKuliah[]>([]);
@@ -163,8 +164,8 @@ export default function MataKuliahPage() {
       }
 
       setIsModalOpen(false);
-    } catch (err: any) {
-      setModalError(err.message || 'Terjadi kesalahan saat menyimpan.');
+    } catch (err) {
+      setModalError(getErrorMessage(err) || 'Terjadi kesalahan saat menyimpan.');
     } finally {
       setSaving(false);
     }

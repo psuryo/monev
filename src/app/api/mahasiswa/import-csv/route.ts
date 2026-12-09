@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { getDbClient, getProdiList } from '@/lib/db';
 import { Mahasiswa } from '@/types/monev';
+import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {
     const session = await auth();
-    const userRole = (session?.user as any)?.role;
+    const userRole = session?.user?.role;
 
     // Only Administrator is authorized to import bulk CSV
     if (userRole !== 'ADMIN') {
@@ -83,8 +84,8 @@ export async function POST(request: NextRequest) {
           `;
         }
         successCount++;
-      } catch (err: any) {
-        errors.push(`NRP ${cleanNrp}: ${err.message}`);
+      } catch (err) {
+        errors.push(`NRP ${cleanNrp}: ${getErrorMessage(err)}`);
       }
     }
 
@@ -94,10 +95,10 @@ export async function POST(request: NextRequest) {
       importedCount: successCount,
       errors: errors.length > 0 ? errors : undefined
     });
-  } catch (error: any) {
+  } catch (error) {
     return NextResponse.json({
       success: false,
-      error: error.message || 'Gagal memproses import CSV.'
+      error: getErrorMessage(error) || 'Gagal memproses import CSV.'
     }, { status: 500 });
   }
 }

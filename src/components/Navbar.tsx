@@ -91,7 +91,7 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
           <Link href="/" className="flex items-center gap-3 group shrink-0">
             <div className="relative w-9 h-9 transition-transform group-hover:scale-105">
               <Image
-                src="/ukwms-logo.svg"
+                src="/LogoWM.png"
                 alt="Logo UKWMS"
                 width={36}
                 height={36}

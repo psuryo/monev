@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getMataKuliahById, updateMataKuliah, deleteMataKuliah, findMataKuliahByKodeAndKurikulum } from '@/lib/db';
+import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,8 +15,8 @@ export async function GET(
       return NextResponse.json({ success: false, error: 'Mata kuliah tidak ditemukan' }, { status: 404 });
     }
     return NextResponse.json({ success: true, data });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -45,9 +46,9 @@ export async function PUT(
       return NextResponse.json({ success: false, error: 'Mata kuliah tidak ditemukan atau gagal diperbarui' }, { status: 404 });
     }
     return NextResponse.json({ success: true, data: updated });
-  } catch (error: any) {
-    const isValidationError = error.message?.includes('sudah terdaftar');
-    return NextResponse.json({ success: false, error: error.message }, { status: isValidationError ? 400 : 500 });
+  } catch (error) {
+    const isValidationError = getErrorMessage(error).includes('sudah terdaftar');
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: isValidationError ? 400 : 500 });
   }
 }
 
@@ -59,7 +60,7 @@ export async function DELETE(
     const { id } = await params;
     const success = await deleteMataKuliah(id);
     return NextResponse.json({ success });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }

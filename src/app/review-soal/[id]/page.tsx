@@ -9,6 +9,7 @@ import { Navbar } from '@/components/Navbar';
 import { ReviewSoalPrintLayout } from '@/components/ReviewSoalPrintLayout';
 import { ReviewSoalFormData } from '@/types/monev';
 import { canModifyReviewSoal } from '@/lib/review-soal-permissions';
+import { getErrorMessage } from '@/lib/errors';
 
 export default function ViewReviewSoalPage() {
   const params = useParams();
@@ -34,8 +35,8 @@ export default function ViewReviewSoalPage() {
         } else {
           setError(json.error || 'Formulir review soal tidak ditemukan');
         }
-      } catch (err: any) {
-        setError(err.message || 'Gagal mengambil data formulir');
+      } catch (err) {
+        setError(getErrorMessage(err) || 'Gagal mengambil data formulir');
       } finally {
         setLoading(false);
       }

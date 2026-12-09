@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { getMahasiswaList, createMahasiswa, deleteMahasiswa } from '@/lib/db';
+import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,13 +22,13 @@ export async function GET(request: NextRequest) {
       dosenId = 'POOL';
     } else if (isAll) {
       dosenId = 'ALL';
-    } else if (scope === 'my' && session?.user && (session.user as any).dosen_id) {
-      dosenId = (session.user as any).dosen_id;
-    } else if (!dosenId && session?.user && (session.user as any).dosen_id) {
+    } else if (scope === 'my' && session?.user && session.user.dosen_id) {
+      dosenId = session.user.dosen_id;
+    } else if (!dosenId && session?.user && session.user.dosen_id) {
       // Default: if no param is given and lecturer is logged in, show their own advisees
-      const userRole = (session.user as any).role;
+      const userRole = session.user.role;
       if (userRole !== 'ADMIN' && userRole !== 'KAPRODI') {
-        dosenId = (session.user as any).dosen_id;
+        dosenId = session.user.dosen_id;
       }
     }
 
@@ -44,8 +45,8 @@ export async function GET(request: NextRequest) {
       count: data.length, 
       data 
     });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -55,8 +56,8 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     // If assignToMe is true or body doesn't specify dosen_wali_id and addToPool is false, attach to session lecturer
-    if (body.assignToMe && session?.user && (session.user as any).dosen_id) {
-      body.dosen_wali_id = (session.user as any).dosen_id;
+    if (body.assignToMe && session?.user && session.user.dosen_id) {
+      body.dosen_wali_id = session.user.dosen_id;
     } else if (body.addToPool) {
       body.dosen_wali_id = undefined;
     }
@@ -70,8 +71,8 @@ export async function POST(request: NextRequest) {
 
     const created = await createMahasiswa(body);
     return NextResponse.json({ success: true, data: created });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -85,7 +86,7 @@ export async function DELETE(request: NextRequest) {
 
     const deleted = await deleteMahasiswa(id);
     return NextResponse.json({ success: deleted });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }

@@ -97,7 +97,7 @@ export function ReviewSoalPrintLayout({ data }: ReviewSoalPrintLayoutProps) {
       <div className="flex items-center justify-between pb-3 border-b-[2px] border-black">
         <div className="w-[80px] h-[80px] shrink-0 relative flex items-center justify-center">
           <Image 
-            src="/ukwms-logo.svg" 
+            src="/LogoWM.png" 
             alt="Logo UKWMS" 
             width={75} 
             height={75} 

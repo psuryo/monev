@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { getMonevDailyLogById, updateMonevDailyLog, deleteMonevDailyLog } from '@/lib/db';
 import { isAdmin, isMonev } from '@/lib/permissions';
+import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,8 +17,8 @@ export async function GET(
       return NextResponse.json({ success: false, error: 'Log harian tidak ditemukan.' }, { status: 404 });
     }
     return NextResponse.json({ success: true, data: log });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -46,8 +47,8 @@ export async function PUT(
     const body = await request.json();
     const updated = await updateMonevDailyLog(id, body);
     return NextResponse.json({ success: true, data: updated });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -74,7 +75,7 @@ export async function DELETE(
 
     const ok = await deleteMonevDailyLog(id);
     return NextResponse.json({ success: ok });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }

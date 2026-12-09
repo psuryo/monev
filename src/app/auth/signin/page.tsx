@@ -30,7 +30,7 @@ function SignInContent() {
     setIsLoading(true);
     try {
       await signIn('keycloak', { callbackUrl });
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
       setErrorMessage('Gagal menghubungkan ke server Keycloak SSO.');
       setIsLoading(false);
@@ -57,7 +57,7 @@ function SignInContent() {
       <div className="flex flex-col items-center text-center mb-8">
         <div className="relative w-16 h-16 mb-3 p-2 bg-white rounded-2xl shadow-md border border-slate-100 flex items-center justify-center">
           <Image
-            src="/ukwms-logo.svg"
+            src="/LogoWM.png"
             alt="Logo UKWMS"
             width={52}
             height={52}

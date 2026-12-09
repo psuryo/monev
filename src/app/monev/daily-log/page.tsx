@@ -22,6 +22,7 @@ import {
 import { Navbar } from '@/components/Navbar';
 import { MonevDailyLogItem } from '@/types/monev';
 import { isMonev, isAdmin } from '@/lib/permissions';
+import { getErrorMessage } from '@/lib/errors';
 
 const getTodayDateString = () => {
   const now = new Date();
@@ -67,8 +68,8 @@ export default function MonevDailyLogPage() {
       } else {
         setError(json.error || 'Gagal memuat log harian.');
       }
-    } catch (err: any) {
-      setError(err.message || 'Terjadi kesalahan saat memuat data.');
+    } catch (err) {
+      setError(getErrorMessage(err) || 'Terjadi kesalahan saat memuat data.');
     } finally {
       setLoading(false);
     }
@@ -133,8 +134,8 @@ export default function MonevDailyLogPage() {
       } else {
         setFormError(json.error || 'Gagal menyimpan log harian.');
       }
-    } catch (err: any) {
-      setFormError(err.message || 'Terjadi kesalahan sistem.');
+    } catch (err) {
+      setFormError(getErrorMessage(err) || 'Terjadi kesalahan sistem.');
     } finally {
       setSaving(false);
     }
@@ -151,8 +152,8 @@ export default function MonevDailyLogPage() {
       } else {
         alert(json.error || 'Gagal menghapus log harian.');
       }
-    } catch (err: any) {
-      alert(err.message || 'Terjadi kesalahan saat menghapus log.');
+    } catch (err) {
+      alert(getErrorMessage(err) || 'Terjadi kesalahan saat menghapus log.');
     }
   };
 

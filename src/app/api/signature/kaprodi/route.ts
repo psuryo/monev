@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
         'Cache-Control': 'private, no-cache, no-store, must-revalidate',
       },
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error serving kaprodi signature:', error);
     return new NextResponse('Internal Server Error', { status: 500 });
   }

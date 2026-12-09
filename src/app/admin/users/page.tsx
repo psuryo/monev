@@ -23,6 +23,7 @@ import {
 import { Navbar } from '@/components/Navbar';
 import { Dosen, Prodi, Role } from '@/types/monev';
 import { isAdmin } from '@/lib/permissions';
+import { getErrorMessage } from '@/lib/errors';
 
 export default function AdminUsersPage() {
   const { data: session } = useSession();
@@ -77,8 +78,8 @@ export default function AdminUsersPage() {
       if (rolesRes.success) {
         setRolesList(rolesRes.data);
       }
-    } catch (err: any) {
-      setError(err.message || 'Terjadi kesalahan sistem.');
+    } catch (err) {
+      setError(getErrorMessage(err) || 'Terjadi kesalahan sistem.');
     } finally {
       setLoading(false);
     }
@@ -134,8 +135,8 @@ export default function AdminUsersPage() {
       } else {
         setRoleModalError(json.error || 'Gagal memperbarui hak akses.');
       }
-    } catch (err: any) {
-      setRoleModalError(err.message || 'Terjadi kesalahan sistem.');
+    } catch (err) {
+      setRoleModalError(getErrorMessage(err) || 'Terjadi kesalahan sistem.');
     } finally {
       setSavingRoles(false);
     }
@@ -177,8 +178,8 @@ export default function AdminUsersPage() {
       } else {
         setCreateError(json.error || 'Gagal menambahkan dosen.');
       }
-    } catch (err: any) {
-      setCreateError(err.message || 'Terjadi kesalahan sistem.');
+    } catch (err) {
+      setCreateError(getErrorMessage(err) || 'Terjadi kesalahan sistem.');
     } finally {
       setSavingCreate(false);
     }

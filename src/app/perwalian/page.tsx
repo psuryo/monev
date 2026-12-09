@@ -31,13 +31,14 @@ import { Navbar } from '@/components/Navbar';
 import { Mahasiswa, Prodi, Dosen, MonevFormData, TahunAkademik } from '@/types/monev';
 import { StudentConsultationTracker } from '@/components/StudentConsultationTracker';
 
+import { getErrorMessage } from '@/lib/errors';
 
 export default function PerwalianManagementPage() {
   const { data: session } = useSession();
-  const currentDosenId = (session?.user as any)?.dosen_id || '80cca824-a86c-4bb2-8acc-0519a2224bdd';
-  const currentDosenNama = (session?.user as any)?.nama || session?.user?.name || 'Philipus Suryo Subandoro, S.Kom., M.Kom.';
-  const currentProdiNama = (session?.user as any)?.prodi_nama || 'Informatika';
-  const userRole = (session?.user as any)?.role || 'DOSEN';
+  const currentDosenId = session?.user?.dosen_id || '80cca824-a86c-4bb2-8acc-0519a2224bdd';
+  const currentDosenNama = session?.user?.nama || session?.user?.name || 'Philipus Suryo Subandoro, S.Kom., M.Kom.';
+  const currentProdiNama = session?.user?.prodi_nama || 'Informatika';
+  const userRole = session?.user?.role || 'DOSEN';
 
   // Data States
   const [allStudents, setAllStudents] = useState<Mahasiswa[]>([]);
@@ -113,7 +114,7 @@ export default function PerwalianManagementPage() {
       if (statusRes.isConnected !== undefined) {
         setIsDbConnected(Boolean(statusRes.isConnected));
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to load perwalian data:', err);
       setErrorMessage('Gagal memuat data mahasiswa dari server.');
     } finally {
@@ -287,8 +288,8 @@ export default function PerwalianManagementPage() {
         setSelectedStudentIds([]);
         await fetchData();
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Terjadi kesalahan sistem saat menambahkan perwalian.');
+    } catch (err) {
+      setErrorMessage(getErrorMessage(err) || 'Terjadi kesalahan sistem saat menambahkan perwalian.');
     } finally {
       setIsProcessing(false);
     }
@@ -320,8 +321,8 @@ export default function PerwalianManagementPage() {
         setSuccessMessage(`Mahasiswa ${studentName} berhasil dilepas dan kembali ke pool mahasiswa.`);
         await fetchData();
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Terjadi kesalahan sistem saat melepas perwalian.');
+    } catch (err) {
+      setErrorMessage(getErrorMessage(err) || 'Terjadi kesalahan sistem saat melepas perwalian.');
     } finally {
       setIsProcessing(false);
     }
@@ -365,8 +366,8 @@ export default function PerwalianManagementPage() {
         setNewStudentForm(prev => ({ ...prev, nrp: '', nama: '', angkatan: new Date().getFullYear() }));
         await fetchData();
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Terjadi kesalahan saat menyimpan data.');
+    } catch (err) {
+      setErrorMessage(getErrorMessage(err) || 'Terjadi kesalahan saat menyimpan data.');
     } finally {
       setIsProcessing(false);
     }
@@ -399,7 +400,7 @@ export default function PerwalianManagementPage() {
               </p>
             </div>
 
-            <div className="bg-white/10 dark:bg-slate-950/40 backdrop-blur-md p-4 rounded-xl border border-white/15 min-w-[260px] text-xs">
+            <div className="bg-white/10 dark:bg-slate-950/40 backdrop-blur-md p-4 rounded-xl border border-white/15 min-w-65 text-xs">
               <div className="text-slate-300 text-[11px] font-medium mb-1">Dosen Wali Aktif:</div>
               <div className="font-bold text-white text-sm line-clamp-1">{currentDosenNama}</div>
               <div className="text-blue-200 text-[11px] mt-0.5">{currentProdiNama}</div>

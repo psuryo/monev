@@ -118,7 +118,7 @@ export function MonevPrintLayout({ data }: MonevPrintLayoutProps) {
               <div className="flex items-center gap-3">
                 <div className="w-[65px] h-[65px] shrink-0 relative flex items-center justify-center">
                   <Image 
-                    src="/ukwms-logo.svg" 
+                    src="/LogoWM.png" 
                     alt="Logo UKWMS" 
                     width={65} 
                     height={65} 

@@ -37,6 +37,7 @@ import {
 } from '@/types/monev';
 import { SignatureCanvas } from './SignatureCanvas';
 import { MataKuliahSearchSelect } from './MataKuliahSearchSelect';
+import { getErrorMessage } from '@/lib/errors';
 
 interface ReviewSoalFormEditorProps {
   initialData?: ReviewSoalFormData;
@@ -98,9 +99,9 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
   // Sync peninjau to active logged-in user
   useEffect(() => {
     if (session?.user && !initialData) {
-      const userDosenId = (session.user as any).dosen_id || session.user.id || null;
-      const userNik = (session.user as any).nik || '';
-      const userName = session.user.name || (session.user as any)?.nama || '';
+      const userDosenId = session.user.dosen_id || session.user.id || null;
+      const userNik = session.user.nik || '';
+      const userName = session.user.name || session.user?.nama || '';
       setFormData(prev => ({
         ...prev,
         peninjau_nama: userName,
@@ -162,9 +163,9 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
             semester_mk: matchedMk ? String(matchedMk.semester) : prev.semester_mk,
             dosen_pengampu: soalData?.pembuat_soal || prev.dosen_pengampu,
             waktu_peninjauan: soalData?.waktu_peninjauan || prev.waktu_peninjauan,
-            peninjau_nama: (session?.user?.name || (session?.user as any)?.nama || prev.peninjau_nama || ''),
-            peninjau_nik: ((session?.user as any)?.nik || prev.peninjau_nik || ''),
-            peninjau_dosen_id: ((session?.user as any)?.dosen_id || prev.peninjau_dosen_id || null),
+            peninjau_nama: (session?.user?.name || session?.user?.nama || prev.peninjau_nama || ''),
+            peninjau_nik: (session?.user?.nik || prev.peninjau_nik || ''),
+            peninjau_dosen_id: (session?.user?.dosen_id || prev.peninjau_dosen_id || null),
           }));
         } else if (initialData && !initialData.mata_kuliah_id && mkRes.data) {
           // If editing an existing form without mata_kuliah_id, match from master data
@@ -180,7 +181,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
             }));
           }
         }
-      } catch (err: any) {
+      } catch (err) {
         console.error('Failed to load references:', err);
       } finally {
         setLoadingRefs(false);
@@ -267,9 +268,9 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
       return;
     }
 
-    const currentUserName = session?.user?.name || (session?.user as any)?.nama || formData.peninjau_nama;
-    const currentUserNik = (session?.user as any)?.nik || formData.peninjau_nik;
-    const currentUserDosenId = (session?.user as any)?.dosen_id || session?.user?.id || formData.peninjau_dosen_id;
+    const currentUserName = session?.user?.name || session?.user?.nama || formData.peninjau_nama;
+    const currentUserNik = session?.user?.nik || formData.peninjau_nik;
+    const currentUserDosenId = session?.user?.dosen_id || session?.user?.id || formData.peninjau_dosen_id;
 
     try {
       setSubmitting(true);
@@ -315,8 +316,8 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
       setTimeout(() => {
         router.push(`/review-soal/${json.data.id}`);
       }, 700);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Terjadi kesalahan saat menyimpan.');
+    } catch (err) {
+      setErrorMessage(getErrorMessage(err) || 'Terjadi kesalahan saat menyimpan.');
     } finally {
       setSubmitting(false);
     }
@@ -798,7 +799,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                     type="text"
                     readOnly
                     disabled
-                    value={formData.peninjau_nama || session?.user?.name || (session?.user as any)?.nama || 'Memuat...'}
+                    value={formData.peninjau_nama || session?.user?.name || session?.user?.nama || 'Memuat...'}
                     className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-medium cursor-not-allowed"
                   />
                 </div>
@@ -811,7 +812,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                     type="text"
                     readOnly
                     disabled
-                    value={formData.peninjau_nik || (session?.user as any)?.nik || '-'}
+                    value={formData.peninjau_nik || session?.user?.nik || '-'}
                     className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-medium cursor-not-allowed"
                   />
                 </div>
@@ -830,7 +831,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                 </label>
                 <SignatureCanvas
                   initialSignature={formData.peninjau_signature_url}
-                  signerName={formData.peninjau_nama || session?.user?.name || (session?.user as any)?.nama || 'Peninjau'}
+                  signerName={formData.peninjau_nama || session?.user?.name || session?.user?.nama || 'Peninjau'}
                   onSave={(signatureData) => setFormData(prev => ({
                     ...prev,
                     peninjau_signature_url: signatureData,
@@ -864,7 +865,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
               </label>
               <select
                 value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
+                onChange={(e) => setFormData({ ...formData, status: e.target.value as ReviewSoalFormData['status'] })}
                 className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
               >
                 <option value="DRAFT">DRAFT (Dalam Pengerjaan)</option>

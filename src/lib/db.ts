@@ -19,6 +19,12 @@ import {
   SoalStorageProviderType
 } from '@/types/monev';
 
+import { getErrorMessage } from '@/lib/errors';
+
+/** Neon SQL client returned by getDbClient() when a database is configured. */
+type SqlClient = NonNullable<ReturnType<typeof getDbClient>>;
+/** A raw, not-yet-mapped row as returned by the Neon driver. */
+type DbRow = Awaited<ReturnType<SqlClient>>[number];
 // In-memory fallback mock dataset (in case Neon DATABASE_URL is not reachable or not set)
 let mockProdis: Prodi[] = [
   { id: '7fa14fe3-b64c-4f04-9403-17a674d5e6ec', kode: 'INF', nama: 'Informatika', fakultas: 'Fakultas Teknik' },
@@ -147,7 +153,7 @@ export function formatDateForDb(dateStr?: string | null, defaultDate: string = '
   return defaultDate;
 }
 
-export function formatDateForClient(val: any): string {
+export function formatDateForClient(val: unknown): string {
   if (!val) return '';
   if (typeof val === 'string') {
     if (val.includes('T')) return val.split('T')[0];
@@ -198,12 +204,12 @@ export async function checkDbStatus() {
         reviewSoalForms: rsRes[0].cnt,
       }
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error('checkDbStatus error:', error);
     return {
       isConnected: false,
       mode: 'error',
-      error: error.message
+      error: getErrorMessage(error)
     };
   }
 }
@@ -242,7 +248,7 @@ export async function getRolesForDosenId(dosenId: string): Promise<string[]> {
       JOIN roles r ON dr.role_id = r.id
       WHERE dr.dosen_id = ${dosenId}
     `;
-    const codes = rows.map((r: any) => r.code);
+    const codes = rows.map((r) => r.code);
     return codes.length > 0 ? codes : ['DOSEN'];
   } catch {
     return ['DOSEN'];
@@ -256,7 +262,7 @@ export async function getDosenList(): Promise<Dosen[]> {
   }
 
   try {
-    let rows: any[];
+    let rows: DbRow[];
     try {
       rows = await sql`
         SELECT 
@@ -486,7 +492,7 @@ export async function getMahasiswaList(
   }
 
   try {
-    let rows: any[] = [];
+    let rows: DbRow[] = [];
     if (isPool && validProdiId) {
       rows = await sql`
         SELECT m.id, m.nrp, m.nama, m.prodi_id, m.dosen_wali_id, m.angkatan, p.nama as prodi_nama, d.nama as dosen_wali_nama
@@ -612,7 +618,7 @@ export async function assignMahasiswaToDosen(
       assignedCount: validIds.length,
       errors: errors.length > 0 ? errors : undefined
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error('assignMahasiswaToDosen error:', error);
     throw error;
   }
@@ -646,7 +652,7 @@ export async function unassignMahasiswaFromDosen(
       `;
     }
     return { success: true, unassignedCount: mahasiswaIds.length };
-  } catch (error: any) {
+  } catch (error) {
     console.error('unassignMahasiswaFromDosen error:', error);
     throw error;
   }
@@ -788,7 +794,7 @@ export async function getAllMonevForms(dosenId?: string, prodiId?: string): Prom
 
     // Fetch details for each form
     const formsWithDetails: MonevFormData[] = await Promise.all(
-      rows.map(async (form: any) => {
+      rows.map(async (form) => {
         const attendees = await sql`
           SELECT a.id, a.mahasiswa_id, a.urutan, m.nrp, m.nama
           FROM monev_attendees a
@@ -815,11 +821,11 @@ export async function getAllMonevForms(dosenId?: string, prodiId?: string): Prom
           tanggal_pertemuan: formatDateForClient(form.tanggal_pertemuan),
           attendees: attendees as MonevAttendeeItem[],
           temuan: temuan as MonevTemuanItem[],
-          pra_krs: praKrs.map((pk: any) => ({
+          pra_krs: praKrs.map((pk) => ({
             ...pk,
             ips_sebelumnya: pk.ips_sebelumnya !== null ? Number(pk.ips_sebelumnya) : ''
           })) as MonevPraKrsItem[],
-        };
+        } as MonevFormData;
       })
     );
 
@@ -889,7 +895,7 @@ export async function getMonevFormById(id: string): Promise<MonevFormData | null
       tanggal_pertemuan: formatDateForClient(form.tanggal_pertemuan),
       attendees: attendees as MonevAttendeeItem[],
       temuan: temuan as MonevTemuanItem[],
-      pra_krs: praKrs.map((pk: any) => ({
+      pra_krs: praKrs.map((pk) => ({
         ...pk,
         ips_sebelumnya: pk.ips_sebelumnya !== null ? Number(pk.ips_sebelumnya) : ''
       })) as MonevPraKrsItem[],
@@ -903,7 +909,7 @@ export async function getMonevFormById(id: string): Promise<MonevFormData | null
 
 // Helper to resolve or create mahasiswa record dynamically
 async function resolveMahasiswaRecord(
-  sql: any,
+  sql: SqlClient,
   item: { mahasiswa_id?: string; nrp?: string; nama?: string },
   prodiId: string,
   dosenId: string
@@ -1156,7 +1162,7 @@ export async function getMataKuliahList(prodiId?: string, search?: string, kurik
   }
 
   try {
-    let rows: any[];
+    let rows: DbRow[];
     if (validProdiId && cleanKurikulum) {
       rows = await sql`
         SELECT mk.id, mk.kode, mk.nama, mk.sks, mk.semester, mk.kurikulum, mk.prodi_id, mk.is_active, mk.created_at, mk.updated_at, p.nama as prodi_nama
@@ -1248,7 +1254,7 @@ export async function findMataKuliahByKodeAndKurikulum(
   }
 
   try {
-    let rows: any[];
+    let rows: DbRow[];
     if (cleanKurikulum && excludeId && isValidUuid(excludeId)) {
       rows = await sql`
         SELECT mk.id, mk.kode, mk.nama, mk.sks, mk.semester, mk.kurikulum, mk.prodi_id, mk.is_active, p.nama as prodi_nama
@@ -1341,8 +1347,8 @@ export async function createMataKuliah(data: {
       ...rows[0],
       prodi_nama: prodi[0]?.nama || ''
     } as MataKuliah;
-  } catch (error: any) {
-    if (error?.message?.includes('duplicate key') || error?.message?.includes('uq_mata_kuliah')) {
+  } catch (error) {
+    if (getErrorMessage(error).includes('duplicate key') || getErrorMessage(error).includes('uq_mata_kuliah')) {
       throw new Error(`Mata kuliah dengan nomor/kode "${cleanKode}" sudah terdaftar pada Kurikulum ${kurikulumVal}. Sistem menolak kode mata kuliah yang sama pada kurikulum yang sama.`);
     }
     console.error('createMataKuliah error:', error);
@@ -1392,8 +1398,8 @@ export async function updateMataKuliah(id: string, data: Partial<MataKuliah>): P
       ...rows[0],
       prodi_nama: prodi[0]?.nama || ''
     } as MataKuliah;
-  } catch (error: any) {
-    if (error?.message?.includes('duplicate key') || error?.message?.includes('uq_mata_kuliah')) {
+  } catch (error) {
+    if (getErrorMessage(error).includes('duplicate key') || getErrorMessage(error).includes('uq_mata_kuliah')) {
       throw new Error(`Mata kuliah dengan nomor/kode "${targetKode}" sudah terdaftar pada Kurikulum ${targetKurikulum}. Sistem menolak kode mata kuliah yang sama pada kurikulum yang sama.`);
     }
     console.error('updateMataKuliah error:', error);
@@ -1445,7 +1451,7 @@ export async function getAllReviewSoalForms(filters?: {
   }
 
   try {
-    let rows: any[];
+    let rows: DbRow[];
     if (validProdiId) {
       rows = await sql`
         SELECT 
@@ -1482,7 +1488,7 @@ export async function getAllReviewSoalForms(filters?: {
     }
 
     const formsWithItems: ReviewSoalFormData[] = await Promise.all(
-      rows.map(async (form: any) => {
+      rows.map(async (form) => {
         const items = await sql`
           SELECT id, nomor, poin_peninjauan, is_sesuai, keterangan
           FROM review_soal_items
@@ -1493,7 +1499,7 @@ export async function getAllReviewSoalForms(filters?: {
           ...form,
           tanggal_peninjauan: formatDateForClient(form.tanggal_peninjauan),
           items: (items.length > 0 ? items : DEFAULT_REVIEW_SOAL_POINTS) as ReviewSoalItem[],
-        };
+        } as ReviewSoalFormData;
       })
     );
 
@@ -1787,7 +1793,7 @@ export async function getMonevDailyLogs(filter?: { dosen_id?: string; tanggal?: 
   }
 
   try {
-    let rows: any[];
+    let rows: DbRow[];
     if (filter?.dosen_id && filter?.tanggal) {
       rows = await sql`
         SELECT l.*, d.nama as dosen_nama, d.nik as dosen_nik
@@ -1989,7 +1995,7 @@ export async function deleteMonevDailyLog(id: string): Promise<boolean> {
 
 let soalUjianTableEnsured = false;
 
-async function ensureSoalUjianTable(sql: any) {
+async function ensureSoalUjianTable(sql: SqlClient) {
   if (soalUjianTableEnsured) return;
   await sql`
     CREATE TABLE IF NOT EXISTS soal_ujian_assignments (
@@ -2024,7 +2030,7 @@ async function ensureSoalUjianTable(sql: any) {
   soalUjianTableEnsured = true;
 }
 
-function mapSoalUjianRow(r: any): SoalUjianAssignment {
+function mapSoalUjianRow(r: DbRow): SoalUjianAssignment {
   return {
     id: r.id,
     nama_mk: r.nama_mk || null,

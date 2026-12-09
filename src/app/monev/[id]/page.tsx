@@ -7,6 +7,7 @@ import { Printer, Edit3, ArrowLeft, Download, CheckCircle2 } from 'lucide-react'
 import { Navbar } from '@/components/Navbar';
 import { MonevPrintLayout } from '@/components/MonevPrintLayout';
 import { MonevFormData } from '@/types/monev';
+import { getErrorMessage } from '@/lib/errors';
 
 export default function ViewMonevPage() {
   const params = useParams();
@@ -29,8 +30,8 @@ export default function ViewMonevPage() {
         } else {
           setError(json.error || 'Formulir tidak ditemukan');
         }
-      } catch (err: any) {
-        setError(err.message || 'Gagal mengambil data formulir');
+      } catch (err) {
+        setError(getErrorMessage(err) || 'Gagal mengambil data formulir');
       } finally {
         setLoading(false);
       }

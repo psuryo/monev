@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { getMonevFormById, saveMonevForm, deleteMonevForm } from '@/lib/db';
 import { MonevFormData } from '@/types/monev';
+import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,8 +17,8 @@ export async function GET(
       return NextResponse.json({ success: false, error: 'Formulir Monev tidak ditemukan.' }, { status: 404 });
     }
     return NextResponse.json({ success: true, data: form });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -36,8 +37,8 @@ export async function PUT(
 
     // Ownership check
     if (session?.user) {
-      const userRole = (session.user as any).role;
-      const userDosenId = (session.user as any).dosen_id;
+      const userRole = session.user.role;
+      const userDosenId = session.user.dosen_id;
       if (userRole !== 'ADMIN' && userDosenId && existing.dosen_id !== userDosenId) {
         return NextResponse.json({ success: false, error: 'Anda tidak memiliki hak akses untuk mengedit formulir dosen lain.' }, { status: 403 });
       }
@@ -48,8 +49,8 @@ export async function PUT(
 
     const updated = await saveMonevForm(body);
     return NextResponse.json({ success: true, data: updated });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -68,8 +69,8 @@ export async function DELETE(
 
     let callerDosenId: string | undefined = undefined;
     if (session?.user) {
-      const userRole = (session.user as any).role;
-      const userDosenId = (session.user as any).dosen_id;
+      const userRole = session.user.role;
+      const userDosenId = session.user.dosen_id;
       if (userRole !== 'ADMIN' && userDosenId) {
         if (existing.dosen_id !== userDosenId) {
           return NextResponse.json({ success: false, error: 'Anda tidak memiliki hak akses untuk menghapus formulir dosen lain.' }, { status: 403 });
@@ -83,7 +84,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, error: 'Gagal menghapus formulir.' }, { status: 500 });
     }
     return NextResponse.json({ success: true, message: 'Formulir berhasil dihapus.' });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }

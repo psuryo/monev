@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { assignMahasiswaToDosen } from '@/lib/db';
+import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,8 +13,8 @@ export async function POST(request: NextRequest) {
     const studentIds: string[] = body.studentIds || (body.studentId ? [body.studentId] : []);
     let dosenId: string | undefined = body.dosenId;
 
-    if (!dosenId && session?.user && (session.user as any).dosen_id) {
-      dosenId = (session.user as any).dosen_id;
+    if (!dosenId && session?.user && session.user.dosen_id) {
+      dosenId = session.user.dosen_id;
     }
 
     if (!dosenId) {
@@ -37,10 +38,10 @@ export async function POST(request: NextRequest) {
       assignedCount: result.assignedCount,
       warnings: result.errors
     });
-  } catch (error: any) {
+  } catch (error) {
     return NextResponse.json({
       success: false,
-      error: error.message || 'Gagal menambahkan mahasiswa ke perwalian.'
+      error: getErrorMessage(error) || 'Gagal menambahkan mahasiswa ke perwalian.'
     }, { status: 409 });
   }
 }

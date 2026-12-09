@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { getAllReviewSoalForms, saveReviewSoalForm } from '@/lib/db';
 import { ReviewSoalFormData } from '@/types/monev';
+import { getErrorMessage } from '@/lib/errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,8 +15,8 @@ export async function GET(request: NextRequest) {
 
     const data = await getAllReviewSoalForms({ prodiId, search, dosenId });
     return NextResponse.json({ success: true, data });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
 
@@ -26,9 +27,9 @@ export async function POST(request: NextRequest) {
 
     // Attach creator and peninjau information strictly from active session user
     if (session?.user) {
-      const userDosenId = (session.user as any).dosen_id || session.user.id;
-      const userNik = (session.user as any).nik;
-      const userName = session.user.name || (session.user as any).nama;
+      const userDosenId = session.user.dosen_id || session.user.id;
+      const userNik = session.user.nik;
+      const userName = session.user.name || session.user.nama;
 
       body.created_by_dosen_id = userDosenId || body.created_by_dosen_id;
       body.created_by_nik = userNik || body.created_by_nik;
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
 
     const saved = await saveReviewSoalForm(body);
     return NextResponse.json({ success: true, data: saved });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: getErrorMessage(error) }, { status: 500 });
   }
 }
