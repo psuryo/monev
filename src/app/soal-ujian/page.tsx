@@ -163,6 +163,13 @@ export default function SoalUjianPage() {
   }, [assignments, myDosenId]);
 
   const filteredAssignments = useMemo(() => {
+    // "Menunggu Review" first (assigned-to-me before others), then unassigned, then reviewed.
+    // Array.prototype.sort is stable, so the API order is kept within each group.
+    const rank = (item: SoalUjianAssignment) => {
+      if (item.status === 'PENDING') return myDosenId && item.reviewer_dosen_id === myDosenId ? 0 : 1;
+      if (item.status === 'UNASSIGNED') return 2;
+      return 3;
+    };
     return assignments.filter(item => {
       if (activeTab === 'MINE' && item.reviewer_dosen_id !== myDosenId) return false;
       if (activeTab === 'UNASSIGNED' && item.status !== 'UNASSIGNED') return false;
@@ -179,7 +186,7 @@ export default function SoalUjianPage() {
         return matchFile || matchMaker || matchReviewer || matchMk;
       }
       return true;
-    });
+    }).sort((a, b) => rank(a) - rank(b));
   }, [assignments, activeTab, myDosenId, selectedProdi, searchQuery]);
 
   const filteredMataKuliah = useMemo(() => {

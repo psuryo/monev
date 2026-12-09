@@ -13,9 +13,6 @@ import {
   BookOpen, 
   UserCheck, 
   Building2, 
-  Calendar, 
-  HelpCircle, 
-  Sparkles, 
   Check, 
   X,
   FileCheck2,
@@ -31,7 +28,6 @@ import {
   TahunAkademik, 
   MataKuliah, 
   ReviewSoalFormData, 
-  ReviewSoalItem, 
   DEFAULT_REVIEW_SOAL_POINTS,
   SoalUjianAssignment
 } from '@/types/monev';
@@ -54,7 +50,6 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
   const [dosens, setDosens] = useState<Dosen[]>([]);
   const [tahunAkademiks, setTahunAkademiks] = useState<TahunAkademik[]>([]);
   const [mataKuliahList, setMataKuliahList] = useState<MataKuliah[]>([]);
-  const [loadingRefs, setLoadingRefs] = useState(true);
 
   // Form State
   const [formData, setFormData] = useState<ReviewSoalFormData>(() => {
@@ -97,28 +92,13 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
   const [showPdfPreview, setShowPdfPreview] = useState(true);
 
   // Sync peninjau to active logged-in user
-  useEffect(() => {
-    if (session?.user && !initialData) {
-      const userDosenId = session.user.dosen_id || session.user.id || null;
-      const userNik = session.user.nik || '';
-      const userName = session.user.name || session.user?.nama || '';
-      setFormData(prev => ({
-        ...prev,
-        peninjau_nama: userName,
-        peninjau_nik: userNik,
-        peninjau_dosen_id: userDosenId,
-        created_by_nama: userName,
-        created_by_nik: userNik,
-        created_by_dosen_id: userDosenId,
-      }));
-    }
-  }, [session, initialData]);
+  // No effect needed: the render falls back to the session user for display,
+  // and handleSubmit enforces the session user as peninjau/creator for new forms.
 
   // Load Reference Datasets
   useEffect(() => {
     async function loadReferences() {
       try {
-        setLoadingRefs(true);
         const [prodiRes, dosenRes, taRes, mkRes, soalRes] = await Promise.all([
           fetch('/api/prodi').then(r => r.json()),
           fetch('/api/dosen').then(r => r.json()),
@@ -183,8 +163,6 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
         }
       } catch (err) {
         console.error('Failed to load references:', err);
-      } finally {
-        setLoadingRefs(false);
       }
     }
 
@@ -314,7 +292,8 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
 
       setSuccessMessage('Formulir Review Soal berhasil disimpan!');
       setTimeout(() => {
-        router.push(`/review-soal/${json.data.id}`);
+        // Opened from a soal ujian: return to the soal list (pending items shown on top)
+        router.push(soalId ? '/soal-ujian' : `/review-soal/${json.data.id}`);
       }, 700);
     } catch (err) {
       setErrorMessage(getErrorMessage(err) || 'Terjadi kesalahan saat menyimpan.');
@@ -329,7 +308,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
-            href="/review-soal"
+            href={soalId ? '/soal-ujian' : '/review-soal'}
             className="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -409,7 +388,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
           </div>
 
           {showPdfPreview && (
-            <div className="h-[460px] bg-slate-100 dark:bg-slate-900">
+            <div className="h-115 bg-slate-100 dark:bg-slate-900">
               <iframe
                 src={`/api/soal-ujian/${linkedSoal.id}/pdf`}
                 title={linkedSoal.file_name}
@@ -535,7 +514,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
           <div className="space-y-4">
             {/* Searchable Selector Mata Kuliah */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center justify-between">
+              <label className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 <span>Pilih Mata Kuliah * (Ketik untuk mencari dari kurikulum prodi)</span>
                 {filteredMataKuliah.length > 0 && (
                   <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
