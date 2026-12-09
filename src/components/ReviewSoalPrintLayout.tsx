@@ -250,7 +250,7 @@ export function ReviewSoalPrintLayout({ data }: ReviewSoalPrintLayoutProps) {
                 <img 
                   src={data.peninjau_signature_url} 
                   alt="Tanda Tangan Peninjau" 
-                  className="max-h-[75px] max-w-[200px] object-contain"
+                  className="max-h-[75px] max-w-50 object-contain"
                 />
               ) : (
                 <div className="h-[75px]"></div>

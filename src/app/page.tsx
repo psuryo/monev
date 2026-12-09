@@ -757,7 +757,7 @@ export default function DashboardPage() {
                           </td>
 
                           <td className="py-3.5 px-4">
-                            <div className="font-medium text-slate-800 dark:text-slate-200 line-clamp-2 max-w-[200px]">
+                            <div className="font-medium text-slate-800 dark:text-slate-200 line-clamp-2 max-w-50">
                               {form.dosen_pengampu || '-'}
                             </div>
                           </td>

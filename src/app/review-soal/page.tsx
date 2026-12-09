@@ -194,7 +194,7 @@ export default function ReviewSoalListPage() {
         <div className="bg-white dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs mb-6 flex flex-wrap gap-3 items-center justify-between">
           <div className="flex flex-wrap items-center gap-3 grow max-w-2xl">
             {/* Search Input */}
-            <div className="relative grow min-w-[200px]">
+            <div className="relative grow min-w-50">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
@@ -292,7 +292,7 @@ export default function ReviewSoalListPage() {
                       </td>
 
                       <td className="py-3 px-4">
-                        <div className="font-medium text-slate-800 dark:text-slate-200 line-clamp-2 max-w-[200px]">
+                        <div className="font-medium text-slate-800 dark:text-slate-200 line-clamp-2 max-w-50">
                           {form.dosen_pengampu || '-'}
                         </div>
                       </td>

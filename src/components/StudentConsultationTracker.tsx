@@ -801,7 +801,7 @@ export function StudentConsultationTracker({
         <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
           
           {/* Search Box */}
-          <div className="relative grow min-w-[200px]">
+          <div className="relative grow min-w-50">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -1142,7 +1142,7 @@ export function StudentConsultationTracker({
                       </td>
 
                       {/* Temuan / Notes */}
-                      <td className="py-3 px-4 max-w-[200px]">
+                      <td className="py-3 px-4 max-w-50">
                         {item.temuanList.length > 0 ? (
                           <div 
                             onClick={() => setSelectedStudentDetail(item)}

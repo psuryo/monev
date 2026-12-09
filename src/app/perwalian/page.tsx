@@ -1110,7 +1110,7 @@ export default function PerwalianManagementPage() {
                               {isOtherAdvisee && (
                                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-semibold" title={`Mahasiswa ini sudah berada di bawah perwalian ${mhs.dosen_wali_nama}`}>
                                   <Lock className="w-3 h-3 text-amber-500 shrink-0" />
-                                  <span className="line-clamp-1 max-w-[200px]">
+                                  <span className="line-clamp-1 max-w-50">
                                     Dibimbing: {mhs.dosen_wali_nama || 'Dosen Lain'}
                                   </span>
                                 </div>

@@ -58,10 +58,13 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
   }, []);
 
   // Close mobile menu and dropdowns on route change
-  useEffect(() => {
+  // (adjust state during render instead of in an effect — see react.dev/learn/you-might-not-need-an-effect)
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     setOpenDropdown(null);
     setMobileMenuOpen(false);
-  }, [pathname]);
+  }
 
   const handleSignOut = () => {
     if (confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
@@ -350,7 +353,7 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
               <div className="flex items-center gap-2 sm:gap-2.5 pl-2 border-l border-slate-200 dark:border-slate-800">
                 <div className="text-right hidden sm:block">
                   <div className="flex items-center justify-end gap-1.5">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1 max-w-[150px]">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1 max-w-37.5">
                       {lecturerName}
                     </span>
                     {userRoles.includes('ADMIN') && (
