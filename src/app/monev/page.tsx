@@ -21,8 +21,9 @@ import {
   ClipboardCheck,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
-import { MonevFormData, Prodi, TahunAkademik } from '@/types/monev';
+import { MonevFormData, Prodi } from '@/types/monev';
 import { useConfirm, useToast } from '@/components/ui';
+import { formatPeriod, usePeriod } from '@/components/PeriodProvider';
 
 function formatJenisPertemuan(jenis: string) {
   switch (jenis) {
@@ -60,14 +61,16 @@ export default function DaftarFormPerwalianPage() {
   const router = useRouter();
   const [forms, setForms] = useState<MonevFormData[]>([]);
   const [prodis, setProdis] = useState<Prodi[]>([]);
-  const [tahunAkademiks, setTahunAkademiks] = useState<TahunAkademik[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDbConnected, setIsDbConnected] = useState(false);
 
   // Filters
   const [selectedProdi, setSelectedProdi] = useState<string>('ALL');
   const [selectedJenis, setSelectedJenis] = useState<string>('ALL');
-  const [selectedTa, setSelectedTa] = useState<string>('ALL');
+  // Follows the navbar period; the user can widen the list to every period.
+  const { period, periodId } = usePeriod();
+  const [allPeriods, setAllPeriods] = useState(false);
+  const selectedTa = allPeriods || !periodId ? 'ALL' : periodId;
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   useEffect(() => {
@@ -75,10 +78,9 @@ export default function DaftarFormPerwalianPage() {
 
     const loadData = async () => {
       try {
-        const [formsRes, prodiRes, taRes, statusRes] = await Promise.all([
+        const [formsRes, prodiRes, statusRes] = await Promise.all([
           fetch('/api/monev').then(r => r.json()).catch(() => ({ success: false, data: [] })),
           fetch('/api/prodi').then(r => r.json()).catch(() => ({ success: false, data: [] })),
-          fetch('/api/tahun-akademik').then(r => r.json()).catch(() => ({ success: false, data: [] })),
           fetch('/api/db-status').then(r => r.json()).catch(() => ({ isConnected: false })),
         ]);
 
@@ -89,9 +91,6 @@ export default function DaftarFormPerwalianPage() {
         }
         if (prodiRes.success) {
           setProdis(prodiRes.data || []);
-        }
-        if (taRes.success) {
-          setTahunAkademiks(taRes.data || []);
         }
         if (statusRes.isConnected !== undefined) {
           setIsDbConnected(Boolean(statusRes.isConnected));
@@ -139,14 +138,14 @@ export default function DaftarFormPerwalianPage() {
   const resetFilters = () => {
     setSelectedProdi('ALL');
     setSelectedJenis('ALL');
-    setSelectedTa('ALL');
+    setAllPeriods(false);
     setSearchQuery('');
   };
 
   const hasActiveFilters =
     selectedProdi !== 'ALL' ||
     selectedJenis !== 'ALL' ||
-    selectedTa !== 'ALL' ||
+    allPeriods ||
     searchQuery.trim() !== '';
 
   const filteredForms = useMemo(() => {
@@ -314,18 +313,15 @@ export default function DaftarFormPerwalianPage() {
               </select>
 
               {/* Tahun Akademik Filter */}
-              {tahunAkademiks.length > 0 && (
+              {period && (
                 <select
-                  value={selectedTa}
-                  onChange={(e) => setSelectedTa(e.target.value)}
+                  value={allPeriods ? 'ALL' : 'CURRENT'}
+                  onChange={(e) => setAllPeriods(e.target.value === 'ALL')}
+                  aria-label="Periode akademik"
                   className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
                 >
-                  <option value="ALL">Semua Tahun Akademik</option>
-                  {tahunAkademiks.map(ta => (
-                    <option key={ta.id} value={ta.id}>
-                      {ta.tahun_ajaran} ({ta.semester})
-                    </option>
-                  ))}
+                  <option value="CURRENT">Periode {formatPeriod(period)}</option>
+                  <option value="ALL">Semua periode</option>
                 </select>
               )}
 

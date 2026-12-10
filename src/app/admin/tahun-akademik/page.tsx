@@ -18,6 +18,7 @@ import { isAdmin } from '@/lib/permissions';
 import { getErrorMessage } from '@/lib/errors';
 import { SemesterType, TahunAkademik } from '@/types/monev';
 import { useConfirm } from '@/components/ui';
+import { usePeriod } from '@/components/PeriodProvider';
 
 interface PeriodRow extends TahunAkademik {
   monev_count: number;
@@ -73,7 +74,9 @@ export default function AdminTahunAkademikPage() {
     setLoading(false);
   };
 
-  const reload = () => fetchPeriods().then(applyPeriods);
+  const { reload: reloadAppPeriods } = usePeriod();
+  // Refresh this table and the navbar's period switcher together.
+  const reload = () => Promise.all([fetchPeriods().then(applyPeriods), reloadAppPeriods()]);
 
   useEffect(() => {
     if (!isUserAdmin) return;

@@ -22,7 +22,6 @@ import {
   Layers,
   Sparkles,
   Check,
-  Calendar,
   MessageSquare,
   RefreshCw,
   X,
@@ -31,10 +30,9 @@ import {
 import {
   Mahasiswa,
   MonevFormData,
-  TahunAkademik,
   StudentConsultationSummary
 } from '@/types/monev';
-import { pickDefaultTahunAkademik } from '@/lib/tahun-akademik';
+import { usePeriod } from '@/components/PeriodProvider';
 import { useToast } from '@/components/ui';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -43,7 +41,6 @@ type ApiResult = { success: boolean; data: any[] };
 interface TrackerData {
   mhsRes: ApiResult;
   monevRes: ApiResult;
-  taRes: ApiResult;
 }
 
 const getJson = (url: string): Promise<ApiResult> =>
@@ -54,12 +51,11 @@ const getJson = (url: string): Promise<ApiResult> =>
 // Fetch all data the tracker needs. Pure: touches no React state.
 async function loadTrackerData(): Promise<TrackerData | null> {
   try {
-    const [mhsRes, monevRes, taRes] = await Promise.all([
+    const [mhsRes, monevRes] = await Promise.all([
       getJson('/api/mahasiswa?all=true'),
       getJson('/api/monev'),
-      getJson('/api/tahun-akademik'),
     ]);
-    return { mhsRes, monevRes, taRes };
+    return { mhsRes, monevRes };
   } catch (err) {
     console.error('Failed to load consultation tracker data:', err);
     return null;
@@ -77,22 +73,22 @@ export function StudentConsultationTracker({
   const router = useRouter();
   const { data: session } = useSession();
 
-  const currentDosenId = session?.user?.dosen_id || '80cca824-a86c-4bb2-8acc-0519a2224bdd';
-  const currentDosenNama = session?.user?.nama || session?.user?.name || 'Philipus Suryo Subandoro, S.Kom., M.Kom.';
-  const currentProdiNama = session?.user?.prodi_nama || 'Informatika';
+  // No fallback identity: a session without a dosen_id has no advisees and may not assign anyone.
+  const currentDosenId = session?.user?.dosen_id || null;
+  const currentDosenNama = session?.user?.nama || session?.user?.name || 'Dosen Wali';
+  const currentProdiNama = session?.user?.prodi_nama || '';
   const userRole = session?.user?.role || 'DOSEN';
 
   // Data States
   const [students, setStudents] = useState<Mahasiswa[]>([]);
   const [monevForms, setMonevForms] = useState<MonevFormData[]>([]);
-  const [tahunAkademiks, setTahunAkademiks] = useState<TahunAkademik[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Filters
   const [adviseeScope, setAdviseeScope] = useState<'MY_ADVISEES' | 'ALL'>('MY_ADVISEES');
   // Always a single period: stages repeat every semester, so they are never
-  // counted across periods. Empty until the period list has loaded.
-  const [selectedTaId, setSelectedTaId] = useState<string>('');
+  // counted across periods. Chosen app-wide by the period switcher in the navbar.
+  const { period: currentSelectedTa, periodId: selectedTaId } = usePeriod();
   const [selectedStage, setSelectedStage] = useState<string>(initialStageFilter);
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'ALL' | 'BELUM' | 'PARSIAL' | 'SUDAH'>('ALL');
   const [selectedAngkatan, setSelectedAngkatan] = useState<string>('ALL');
@@ -110,14 +106,9 @@ export function StudentConsultationTracker({
   // Apply fetched data to state (only ever called from async callbacks)
   const applyTrackerData = (data: TrackerData | null) => {
     if (data) {
-      const { mhsRes, monevRes, taRes } = data;
+      const { mhsRes, monevRes } = data;
       if (mhsRes.success) setStudents(mhsRes.data);
       if (monevRes.success) setMonevForms(monevRes.data);
-      if (taRes.success) {
-        setTahunAkademiks(taRes.data);
-        const fallback = pickDefaultTahunAkademik(taRes.data);
-        setSelectedTaId(prev => prev || fallback?.id || '');
-      }
     }
     setLoading(false);
   };
@@ -139,11 +130,6 @@ export function StudentConsultationTracker({
     };
   }, []);
 
-  // Filter Active Academic Period Object
-  const currentSelectedTa = useMemo(() => {
-    return tahunAkademiks.find(t => t.id === selectedTaId) || null;
-  }, [tahunAkademiks, selectedTaId]);
-
   const isAdminOrKaprodi = userRole === 'ADMIN' || userRole === 'KAPRODI';
 
   // Lecturer Advisees (by default only active user's advisees; Admin/Kaprodi can toggle to ALL)
@@ -151,7 +137,7 @@ export function StudentConsultationTracker({
     if (isAdminOrKaprodi && adviseeScope === 'ALL') {
       return students;
     }
-    return students.filter(s => s.dosen_wali_id === currentDosenId);
+    return currentDosenId ? students.filter(s => s.dosen_wali_id === currentDosenId) : [];
   }, [students, currentDosenId, isAdminOrKaprodi, adviseeScope]);
 
   // Unique Angkatans for filter
@@ -818,22 +804,6 @@ export function StudentConsultationTracker({
             />
           </div>
 
-          {/* Academic Period Dropdown */}
-          <div className="flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-slate-400" />
-            <select
-              value={selectedTaId}
-              onChange={(e) => setSelectedTaId(e.target.value)}
-              className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium"
-            >
-              {tahunAkademiks.length === 0 && <option value="">Belum ada periode</option>}
-              {tahunAkademiks.map(ta => (
-                <option key={ta.id} value={ta.id}>
-                  TA {ta.tahun_ajaran} ({ta.semester}) {ta.is_active ? '★ Aktif' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
 
           {/* Stage Dropdown */}
           <div className="flex items-center gap-1.5">

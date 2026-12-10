@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
-import { unassignMahasiswaFromDosen } from '@/lib/db';
+import { isValidUuid, unassignMahasiswaFromDosen } from '@/lib/db';
 import { getErrorMessage } from '@/lib/errors';
+import { isAdmin } from '@/lib/permissions';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,11 +15,18 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     const studentIds: string[] = body.studentIds || (body.studentId ? [body.studentId] : []);
+    // Admins may release any student; everyone else only their own advisees.
+    // Without a dosen_id there is nothing of their own to release: passing
+    // undefined would release students regardless of their dosen wali.
     let currentDosenId: string | undefined = undefined;
-
-    const userRole = session?.user?.role;
-    if (userRole !== 'ADMIN' && session?.user && session.user.dosen_id) {
-      currentDosenId = session.user.dosen_id;
+    if (!isAdmin(session.user)) {
+      currentDosenId = session.user.dosen_id || undefined;
+      if (!currentDosenId || !isValidUuid(currentDosenId)) {
+        return NextResponse.json({
+          success: false,
+          error: 'Akun Anda belum terhubung dengan data dosen.'
+        }, { status: 403 });
+      }
     }
 
     if (!studentIds || studentIds.length === 0) {

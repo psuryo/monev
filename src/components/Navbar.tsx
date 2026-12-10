@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { DbStatusBadge } from './DbStatusBadge';
 import { useConfirm } from '@/components/ui';
+import { PeriodSwitcher } from './PeriodSwitcher';
 
 export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
   const confirm = useConfirm();
@@ -369,6 +370,7 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
 
           {/* Right Status & User Profile */}
           <div className="flex items-center gap-2 sm:gap-3">
+            {status === 'authenticated' && <PeriodSwitcher className="hidden md:flex" />}
             <DbStatusBadge isConnected={isDbConnected} />
 
             {status === 'authenticated' && session?.user ? (
@@ -435,6 +437,7 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 pt-3 pb-6 space-y-4 animate-in slide-in-from-top-2 duration-150">
+          {status === 'authenticated' && <PeriodSwitcher className="w-full" />}
           <div className="space-y-1">
             <Link
               href="/"

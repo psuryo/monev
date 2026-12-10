@@ -28,20 +28,31 @@ import {
   Clock
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
-import { Mahasiswa, Prodi, Dosen, MonevFormData, TahunAkademik } from '@/types/monev';
+import { Mahasiswa, Prodi, Dosen, MonevFormData } from '@/types/monev';
 import { StudentConsultationTracker } from '@/components/StudentConsultationTracker';
 
 import { getErrorMessage } from '@/lib/errors';
-import { pickDefaultTahunAkademik } from '@/lib/tahun-akademik';
+import { usePeriod } from '@/components/PeriodProvider';
+import { getStudentStageStatus, type StudentStageStatus } from '@/lib/perwalian-stages';
 import { useConfirm, useToast } from '@/components/ui';
+
+const NO_DOSEN_MESSAGE =
+  'Akun Anda belum terhubung dengan data dosen, sehingga tidak memiliki mahasiswa bimbingan. Hubungi Administrator untuk menautkan akun Anda.';
+
+/** Pool students have no dosen_wali_id, so a missing id must never count as a match. */
+function isAdviseeOf(dosenWaliId: string | null | undefined, dosenId: string | null): boolean {
+  return Boolean(dosenId) && dosenWaliId === dosenId;
+}
 
 export default function PerwalianManagementPage() {
   const confirm = useConfirm();
   const toast = useToast();
-  const { data: session } = useSession();
-  const currentDosenId = session?.user?.dosen_id || '80cca824-a86c-4bb2-8acc-0519a2224bdd';
-  const currentDosenNama = session?.user?.nama || session?.user?.name || 'Philipus Suryo Subandoro, S.Kom., M.Kom.';
-  const currentProdiNama = session?.user?.prodi_nama || 'Informatika';
+  const { data: session, status: sessionStatus } = useSession();
+  // No fallback identity: a session without a dosen_id has no advisees and may not assign anyone.
+  const currentDosenId = session?.user?.dosen_id || null;
+  const currentDosenNama = session?.user?.nama || session?.user?.name || 'Dosen Wali';
+  const currentProdiNama = session?.user?.prodi_nama || '';
+  const hasDosenIdentity = Boolean(currentDosenId);
   const userRole = session?.user?.role || 'DOSEN';
 
   // Data States
@@ -49,7 +60,8 @@ export default function PerwalianManagementPage() {
   const [prodis, setProdis] = useState<Prodi[]>([]);
   const [dosens, setDosens] = useState<Dosen[]>([]);
   const [monevForms, setMonevForms] = useState<MonevFormData[]>([]);
-  const [activeTa, setActiveTa] = useState<TahunAkademik | null>(null);
+  // Period chosen app-wide in the navbar (defaults to the active one).
+  const { period: activeTa } = usePeriod();
   const [loading, setLoading] = useState(true);
   const [isDbConnected, setIsDbConnected] = useState(false);
 
@@ -86,12 +98,11 @@ export default function PerwalianManagementPage() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [mhsRes, prodiRes, dosenRes, monevRes, taRes, statusRes] = await Promise.all([
+      const [mhsRes, prodiRes, dosenRes, monevRes, statusRes] = await Promise.all([
         fetch('/api/mahasiswa?all=true').then(r => r.json()),
         fetch('/api/prodi').then(r => r.json()),
         fetch('/api/dosen').then(r => r.json()),
         fetch('/api/monev').then(r => r.json()).catch(() => ({ success: false, data: [] })),
-        fetch('/api/tahun-akademik').then(r => r.json()).catch(() => ({ success: false, data: [] })),
         fetch('/api/db-status').then(r => r.json()).catch(() => ({ isConnected: false })),
       ]);
 
@@ -111,10 +122,6 @@ export default function PerwalianManagementPage() {
       if (monevRes.success) {
         setMonevForms(monevRes.data);
       }
-      if (taRes.success) {
-        // Active period, or the latest one when none is active
-        setActiveTa(pickDefaultTahunAkademik(taRes.data));
-      }
       if (statusRes.isConnected !== undefined) {
         setIsDbConnected(Boolean(statusRes.isConnected));
       }
@@ -132,7 +139,7 @@ export default function PerwalianManagementPage() {
 
   // Categorized counts
   const myAdvisees = useMemo(() => {
-    return allStudents.filter(m => m.dosen_wali_id === currentDosenId);
+    return allStudents.filter(m => isAdviseeOf(m.dosen_wali_id, currentDosenId));
   }, [allStudents, currentDosenId]);
 
   const poolAvailable = useMemo(() => {
@@ -140,7 +147,7 @@ export default function PerwalianManagementPage() {
   }, [allStudents]);
 
   const otherAdvisees = useMemo(() => {
-    return allStudents.filter(m => m.dosen_wali_id && m.dosen_wali_id !== currentDosenId);
+    return allStudents.filter(m => m.dosen_wali_id && !isAdviseeOf(m.dosen_wali_id, currentDosenId));
   }, [allStudents, currentDosenId]);
 
   // Unique angkatan list
@@ -149,45 +156,14 @@ export default function PerwalianManagementPage() {
     return Array.from(new Set(years)).sort((a, b) => b - a);
   }, [allStudents]);
 
-  // Compute bimbingan status per advisee for one period only (active, else latest):
+  // Bimbingan status per advisee for the selected period only:
   // the four stages repeat every semester, so they are never counted across periods.
   const myAdviseeStatusMap = useMemo(() => {
-    const relevantForms = monevForms.filter(f => {
-      if (f.dosen_id !== currentDosenId) return false;
-      if (!activeTa || f.tahun_akademik_id !== activeTa.id) return false;
-      return true;
-    });
-
-    const map = new Map<string, {
-      status: 'BELUM' | 'PARSIAL' | 'SUDAH';
-      completedCount: number;
-      hasPraKrs: boolean;
-      hasSebelumUts: boolean;
-      hasSebelumUas: boolean;
-      hasKhs: boolean;
-    }>();
-
-    myAdvisees.forEach(student => {
-      const attendedForms = relevantForms.filter(form => {
-        const nrp = student.nrp?.trim();
-        const inAttendees = form.attendees?.some(a => a.mahasiswa_id === student.id || (nrp && a.nrp?.trim() === nrp));
-        const inPraKrs = form.pra_krs?.some(pk => pk.mahasiswa_id === student.id || (nrp && pk.nrp?.trim() === nrp));
-        const inTemuan = form.temuan?.some(t => t.mahasiswa_id === student.id || (nrp && t.mahasiswa_nrp?.trim() === nrp));
-        return inAttendees || inPraKrs || inTemuan;
-      });
-
-      const hasPraKrs = attendedForms.some(f => f.jenis_pertemuan === 'PRA_KRS');
-      const hasSebelumUts = attendedForms.some(f => f.jenis_pertemuan === 'SEBELUM_UTS' || f.jenis_pertemuan === 'SEBELUM_UTS_UAS');
-      const hasSebelumUas = attendedForms.some(f => f.jenis_pertemuan === 'SEBELUM_UAS' || f.jenis_pertemuan === 'SEBELUM_UTS_UAS');
-      const hasKhs = attendedForms.some(f => f.jenis_pertemuan === 'KHS');
-
-      const completedCount = [hasPraKrs, hasSebelumUts, hasSebelumUas, hasKhs].filter(Boolean).length;
-      const status: 'BELUM' | 'PARSIAL' | 'SUDAH' =
-        completedCount === 0 ? 'BELUM' : completedCount === 4 ? 'SUDAH' : 'PARSIAL';
-
-      map.set(student.id, { status, completedCount, hasPraKrs, hasSebelumUts, hasSebelumUas, hasKhs });
-    });
-
+    const periodForms = monevForms.filter(
+      f => f.dosen_id === currentDosenId && !!activeTa && f.tahun_akademik_id === activeTa.id
+    );
+    const map = new Map<string, StudentStageStatus>();
+    myAdvisees.forEach(student => map.set(student.id, getStudentStageStatus(student, periodForms)));
     return map;
   }, [myAdvisees, monevForms, currentDosenId, activeTa]);
 
@@ -225,8 +201,8 @@ export default function PerwalianManagementPage() {
     return allStudents.filter(m => {
       // Status Filter
       if (poolStatusFilter === 'AVAILABLE' && m.dosen_wali_id) return false;
-      if (poolStatusFilter === 'MY_ADVISEES' && m.dosen_wali_id !== currentDosenId) return false;
-      if (poolStatusFilter === 'OTHER_LECTURER' && (!m.dosen_wali_id || m.dosen_wali_id === currentDosenId)) return false;
+      if (poolStatusFilter === 'MY_ADVISEES' && !isAdviseeOf(m.dosen_wali_id, currentDosenId)) return false;
+      if (poolStatusFilter === 'OTHER_LECTURER' && (!m.dosen_wali_id || isAdviseeOf(m.dosen_wali_id, currentDosenId))) return false;
 
       // Prodi Filter
       if (selectedProdi !== 'ALL' && m.prodi_id !== selectedProdi && m.prodi_nama !== selectedProdi) return false;
@@ -271,6 +247,10 @@ export default function PerwalianManagementPage() {
   // Assign Student(s) to Current Lecturer
   const handleAssignStudents = async (studentIdsToAssign: string[]) => {
     if (studentIdsToAssign.length === 0) return;
+    if (!hasDosenIdentity) {
+      setErrorMessage(NO_DOSEN_MESSAGE);
+      return;
+    }
     setIsProcessing(true);
     setErrorMessage(null);
     setSuccessMessage(null);
@@ -280,8 +260,8 @@ export default function PerwalianManagementPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          studentIds: studentIdsToAssign,
-          dosenId: currentDosenId
+          // The server assigns to the signed-in lecturer.
+          studentIds: studentIdsToAssign
         })
       });
 
@@ -344,6 +324,10 @@ export default function PerwalianManagementPage() {
       toast.error('Data belum lengkap', 'NRP, Nama, dan Program Studi wajib diisi.');
       return;
     }
+    if (newStudentForm.assignImmediately && !hasDosenIdentity) {
+      setErrorMessage(NO_DOSEN_MESSAGE);
+      return;
+    }
 
     setIsProcessing(true);
     setErrorMessage(null);
@@ -358,7 +342,9 @@ export default function PerwalianManagementPage() {
           nama: newStudentForm.nama.trim(),
           prodi_id: newStudentForm.prodi_id,
           angkatan: Number(newStudentForm.angkatan),
-          dosen_wali_id: newStudentForm.assignImmediately ? currentDosenId : undefined
+          // The server attaches the signed-in lecturer's own id.
+          assignToMe: newStudentForm.assignImmediately,
+          addToPool: !newStudentForm.assignImmediately
         })
       });
 
@@ -424,6 +410,13 @@ export default function PerwalianManagementPage() {
         </div>
 
         {/* Feedback Messages */}
+        {sessionStatus === 'authenticated' && !hasDosenIdentity && (
+          <div role="status" className="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-sm flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden />
+            <span>{NO_DOSEN_MESSAGE}</span>
+          </div>
+        )}
+
         {errorMessage && (
           <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-xs flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-2">
@@ -1041,8 +1034,8 @@ export default function PerwalianManagementPage() {
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {filteredPoolStudents.map((mhs) => {
-                        const isMyAdvisee = mhs.dosen_wali_id === currentDosenId;
-                        const isOtherAdvisee = mhs.dosen_wali_id && mhs.dosen_wali_id !== currentDosenId;
+                        const isMyAdvisee = isAdviseeOf(mhs.dosen_wali_id, currentDosenId);
+                        const isOtherAdvisee = mhs.dosen_wali_id && !isAdviseeOf(mhs.dosen_wali_id, currentDosenId);
                         const isAvailableInPool = !mhs.dosen_wali_id;
                         const isSelected = selectedStudentIds.includes(mhs.id);
 
