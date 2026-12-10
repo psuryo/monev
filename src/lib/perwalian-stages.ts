@@ -36,7 +36,8 @@ export function getStudentStageStatus(
   student: Pick<Mahasiswa, 'id' | 'nrp'>,
   periodForms: MonevFormData[],
 ): StudentStageStatus {
-  const attended = periodForms.filter(f => formIncludesStudent(f, student));
+  // A draft is not a held session yet.
+  const attended = periodForms.filter(f => f.status !== 'DRAFT' && formIncludesStudent(f, student));
   const hasPraKrs = attended.some(f => f.jenis_pertemuan === 'PRA_KRS');
   const hasSebelumUts = attended.some(f => f.jenis_pertemuan === 'SEBELUM_UTS' || f.jenis_pertemuan === 'SEBELUM_UTS_UAS');
   const hasSebelumUas = attended.some(f => f.jenis_pertemuan === 'SEBELUM_UAS' || f.jenis_pertemuan === 'SEBELUM_UTS_UAS');

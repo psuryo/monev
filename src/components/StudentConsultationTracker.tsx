@@ -156,6 +156,10 @@ export function StudentConsultationTracker({
       if (f.tahun_akademik_id !== selectedTaId) {
         return false;
       }
+      // A draft is not a held session yet
+      if (f.status === 'DRAFT') {
+        return false;
+      }
       return true;
     });
   }, [monevForms, isAdminOrKaprodi, adviseeScope, currentDosenId, selectedTaId]);

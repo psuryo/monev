@@ -4,9 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { 
-  Save, 
   Printer, 
-  Eye, 
   ArrowLeft, 
   Plus, 
   Trash2, 
@@ -35,7 +33,18 @@ import { MonevFormData, Prodi, Dosen, Mahasiswa, TahunAkademik, MonevAttendeeIte
 import { MonevPrintLayout } from './MonevPrintLayout';
 import { SignatureCanvas } from './SignatureCanvas';
 import { getErrorMessage } from '@/lib/errors';
-import { useToast } from '@/components/ui';
+import { Button, useToast } from '@/components/ui';
+import {
+  DraftRestoreBanner,
+  FormSaveBar,
+  FormSectionNav,
+  ReviewChecklist,
+  scrollToSection,
+  useFormDraft,
+  useUnsavedChangesGuard,
+  type ChecklistIssue,
+  type FormSection,
+} from '@/components/forms';
 
 interface MonevFormEditorProps {
   initialData?: Partial<MonevFormData>;
@@ -112,6 +121,58 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
       ? initialData.pra_krs
       : [],
   });
+
+  // Autosave to this browser + unsaved-changes guard. Signatures never leave the canvas for localStorage.
+  const draft = useFormDraft({
+    storageKey: `monev:${initialData?.id ?? 'new'}`,
+    data: formData,
+    omit: ['signature_url', 'signed_at'],
+    serverUpdatedAt: initialData?.updated_at,
+  });
+  const { navigate } = useUnsavedChangesGuard(draft.dirty);
+
+  const { sections, blockingIssues, warningIssues } = useMemo(() => {
+    const blocking: ChecklistIssue[] = [];
+    const warnings: ChecklistIssue[] = [];
+
+    const infoComplete = Boolean(
+      formData.dosen_id && formData.prodi_id && formData.tahun_akademik_id && formData.jenis_pertemuan && formData.tanggal_pertemuan
+    );
+    if (!infoComplete) blocking.push({ sectionId: 'monev-info', message: 'Lengkapi wali studi, program studi, periode, jenis pertemuan, dan tanggal.' });
+
+    const chosen = formData.attendees.filter(a => a.mahasiswa_id && a.mahasiswa_id.trim() !== '');
+    const hasEmptyRow = formData.attendees.length > chosen.length;
+    const hasDuplicate = new Set(chosen.map(a => a.mahasiswa_id)).size !== chosen.length;
+    if (chosen.length === 0) blocking.push({ sectionId: 'monev-peserta', message: 'Pilih minimal 1 mahasiswa peserta dari pool mahasiswa.' });
+    if (hasEmptyRow) blocking.push({ sectionId: 'monev-peserta', message: 'Ada baris peserta yang belum dipilih. Pilih mahasiswa atau hapus barisnya.' });
+    if (hasDuplicate) blocking.push({ sectionId: 'monev-peserta', message: 'Ada mahasiswa yang dipilih lebih dari sekali.' });
+    const pesertaComplete = chosen.length > 0 && !hasEmptyRow && !hasDuplicate;
+
+    const temuanFilled = formData.temuan.some(t => t.hasil_temuan?.trim());
+
+    const isPraKrs = formData.jenis_pertemuan === 'PRA_KRS';
+    const praKrsComplete =
+      formData.pra_krs.length > 0 &&
+      formData.pra_krs.every(r => r.ips_sebelumnya !== '' && r.ips_sebelumnya !== null && r.ips_sebelumnya !== undefined);
+    if (isPraKrs && !praKrsComplete) warnings.push({ sectionId: 'monev-prakrs', message: 'Data Pra-KRS (IPS semester lalu) belum lengkap untuk semua peserta.' });
+
+    const signed = Boolean(formData.signature_url);
+    if (!signed) warnings.push({ sectionId: 'monev-ttd', message: 'Formulir belum ditandatangani wali studi.' });
+
+    const list: FormSection[] = [
+      { id: 'monev-info', label: 'Informasi pertemuan', state: infoComplete ? 'complete' : 'incomplete' },
+      { id: 'monev-peserta', label: 'Peserta', state: pesertaComplete ? 'complete' : 'incomplete' },
+      { id: 'monev-temuan', label: 'Temuan', state: temuanFilled ? 'complete' : 'optional' },
+      { id: 'monev-prakrs', label: 'Evaluasi Pra-KRS', state: !isPraKrs ? 'na' : praKrsComplete ? 'complete' : 'incomplete' },
+      { id: 'monev-ttd', label: 'Tanda tangan', state: signed ? 'complete' : 'incomplete' },
+    ];
+    return { sections: list, blockingIssues: blocking, warningIssues: warnings };
+  }, [formData]);
+
+  const progress = {
+    done: sections.filter(x => x.state === 'complete').length,
+    total: sections.filter(x => x.state !== 'na').length,
+  };
 
   // Fetch Master Data & All Students from Pool
   useEffect(() => {
@@ -709,63 +770,82 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
     }
   };
 
-  // Save Form Handler with Strict Validation
-  const handleSave = async () => {
+  // Save. 'draft' keeps a new form as DRAFT (or saves changes to a submitted one) and stays here;
+  // 'final' submits and opens the saved form.
+  const handleSave = async (mode: 'draft' | 'final') => {
+    const status: MonevFormData['status'] =
+      mode === 'final'
+        ? formData.status === 'VERIFIED' ? 'VERIFIED' : 'SUBMITTED'
+        : isEditing && formData.status !== 'DRAFT' ? formData.status : 'DRAFT';
+
+    // Anything that ends up non-draft must pass the full checks.
+    if (status !== 'DRAFT' && blockingIssues.length > 0) {
+      toast.error('Formulir belum lengkap', blockingIssues[0].message);
+      if (mode === 'final') setActiveTab('preview');
+      return;
+    }
+
     setIsSaving(true);
     setErrorMessage(null);
     setSuccessMessage(null);
-
     try {
-      // 1. Validate attendees
       const validAttendees = formData.attendees.filter(a => a.mahasiswa_id && a.mahasiswa_id.trim() !== '');
-      if (validAttendees.length === 0) {
-        throw new Error('Minimal harus ada 1 mahasiswa peserta perwalian yang dipilih dari Pool Mahasiswa.');
-      }
-
-      // Check for unselected rows
-      const hasEmptyRow = formData.attendees.some(a => !a.mahasiswa_id || a.mahasiswa_id.trim() === '');
-      if (hasEmptyRow) {
-        throw new Error('Terdapat baris peserta pertemuan yang belum dipilih dari pool mahasiswa. Harap pilih mahasiswa atau hapus baris yang kosong.');
-      }
-
-      // Check for duplicate students
-      const studentIds = formData.attendees.map(a => a.mahasiswa_id);
-      const uniqueIds = new Set(studentIds);
-      if (uniqueIds.size !== studentIds.length) {
-        throw new Error('Terdapat mahasiswa yang dipilih lebih dari satu kali dalam daftar peserta pertemuan.');
-      }
-
-      const endpoint = isEditing && formData.id ? `/api/monev/${formData.id}` : '/api/monev';
-      const method = isEditing && formData.id ? 'PUT' : 'POST';
+      const endpoint = formData.id ? `/api/monev/${formData.id}` : '/api/monev';
+      const method = formData.id ? 'PUT' : 'POST';
 
       const res = await fetch(endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...formData,
-          attendees: validAttendees
-        })
+        body: JSON.stringify({ ...formData, status, attendees: validAttendees }),
       });
-
       const json = await res.json();
-
       if (!res.ok || !json.success) {
         throw new Error(json.error || 'Gagal menyimpan formulir.');
       }
 
-      setSuccessMessage('Formulir Monev berhasil disimpan ke database!');
-      setTimeout(() => {
+      const saved: MonevFormData = { ...formData, id: json.data.id, status };
+      draft.markSaved(saved);
+
+      if (mode === 'final') {
+        toast.success('Formulir perwalian terkirim');
         router.push(`/monev/${json.data.id}`);
-      }, 800);
+        return;
+      }
+
+      setFormData(saved);
+      toast.success(status === 'DRAFT' ? 'Draf disimpan' : 'Perubahan disimpan', 'Anda dapat melanjutkannya kapan saja dari dashboard.');
+      if (!isEditing) {
+        // Further saves of this form are updates, from its own edit page.
+        router.replace(`/monev/${json.data.id}/edit`);
+      }
     } catch (err) {
-      setErrorMessage(getErrorMessage(err) || 'Terjadi kesalahan sistem.');
+      toast.error('Gagal menyimpan formulir', getErrorMessage(err) || 'Terjadi kesalahan sistem.');
     } finally {
       setIsSaving(false);
     }
   };
 
+  const openReview = () => {
+    setActiveTab('preview');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const fixSection = (sectionId: string) => {
+    setActiveTab('form');
+    // Wait for the form tab to render before scrolling to the section.
+    window.setTimeout(() => scrollToSection(sectionId), 50);
+  };
+
+  const restoreDraft = () => {
+    const restored = draft.restore();
+    if (restored) {
+      setFormData(prev => ({ ...prev, ...restored }));
+      toast.info('Draf dipulihkan', 'Periksa kembali isinya, lalu simpan atau kirim.');
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 pb-16">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 pb-36 sm:pb-28" onChangeCapture={draft.markInteraction} onClickCapture={draft.markInteraction}>
       
       {/* Top Action Header Bar */}
       <div className="no-print bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 sticky top-16 z-40 shadow-xs">
@@ -773,7 +853,8 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
           
           <div className="flex items-center gap-3">
             <button
-              onClick={() => router.push('/')}
+              onClick={() => navigate('/')}
+              aria-label="Kembali ke dashboard"
               className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 cursor-pointer"
               title="Kembali ke Dashboard"
             >
@@ -802,33 +883,6 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
               Isi Contoh Data
             </button>
 
-            {/* Tab View Switcher */}
-            <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
-              <button
-                type="button"
-                onClick={() => setActiveTab('form')}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer ${
-                  activeTab === 'form'
-                    ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-2xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-                }`}
-              >
-                ✏️ Form Input
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('preview')}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-1 cursor-pointer ${
-                  activeTab === 'preview'
-                    ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-2xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-                }`}
-              >
-                <Eye className="w-3.5 h-3.5" />
-                Preview Cetak A4
-              </button>
-            </div>
-
             {/* Print Trigger */}
             <button
               type="button"
@@ -842,16 +896,6 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
               Cetak / PDF
             </button>
 
-            {/* Save Button */}
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={handleSave}
-              className="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
-            >
-              <Save className="w-3.5 h-3.5" />
-              {isSaving ? 'Menyimpan...' : 'Simpan Formulir'}
-            </button>
           </div>
 
         </div>
@@ -880,10 +924,15 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
         {/* TAB 1: INTERACTIVE FORM INPUT */}
         {/* ========================================================================= */}
         {activeTab === 'form' && (
+          <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+          <FormSectionNav sections={sections} className="mb-4 lg:mb-0" />
           <div className="space-y-6">
+            {draft.restorable && (
+              <DraftRestoreBanner savedAt={draft.restorable.savedAt} onRestore={restoreDraft} onDiscard={draft.discard} />
+            )}
             
             {/* Section 1: Dosen, Prodi & Periode */}
-            <div className="bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-5">
+            <div id="monev-info" data-form-section className="bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-5">
               <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
                 <GraduationCap className="w-4 h-4 text-blue-600" />
                 1. Informasi Wali Studi, Program Studi & Periode Pertemuan
@@ -1018,7 +1067,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
             </div>
 
             {/* Section 2: Mahasiswa Bimbingan (Hanya Pool Mahasiswa - Strict Selection) */}
-            <div className="bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-5">
+            <div id="monev-peserta" data-form-section className="bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-5">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
                   <div className="flex items-center gap-2">
@@ -1209,7 +1258,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
             </div>
 
             {/* Section 3: Temuan Hasil Pertemuan (Relasi Mahasiswa & Global) */}
-            <div className="bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-5">
+            <div id="monev-temuan" data-form-section className="bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-5">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div>
                   <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
@@ -1383,7 +1432,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
             </div>
 
             {/* Section 4: Evaluasi Pra-KRS (Diisi saat pra-KRS oleh dosen PA) */}
-            <div className={`rounded-xl border shadow-xs p-5 transition-all ${
+            <div id="monev-prakrs" data-form-section className={`rounded-xl border shadow-xs p-5 transition-all ${
               formData.jenis_pertemuan === 'PRA_KRS' 
                 ? 'bg-amber-50/40 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/60' 
                 : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800'
@@ -1491,7 +1540,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
             </div>
 
             {/* Section 5: Tanda Tangan Wali Studi */}
-            <div className="bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-5">
+            <div id="monev-ttd" data-form-section className="bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-5">
               <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-4">
                 5. Tanda Tangan & Pengesahan Wali Studi
               </h2>
@@ -1504,25 +1553,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
               </div>
             </div>
 
-            {/* Bottom Save Bar */}
-            <div className="flex justify-end gap-3 pt-4">
-              <button
-                type="button"
-                onClick={() => router.push('/')}
-                className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={isSaving}
-                onClick={handleSave}
-                className="px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2 disabled:opacity-50 cursor-pointer"
-              >
-                <Save className="w-4 h-4" />
-                {isSaving ? 'Menyimpan...' : 'Simpan Formulir Monev'}
-              </button>
-            </div>
+          </div>
 
           </div>
         )}
@@ -1533,28 +1564,20 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
         {activeTab === 'preview' && (
           <div className="flex flex-col items-center justify-center">
             
-            {/* Control Bar for Preview */}
-            <div className="no-print w-full max-w-4xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 rounded-lg mb-4 flex items-center justify-between shadow-xs">
-              <div className="text-sm text-slate-600 dark:text-slate-400">
-                📄 <strong>Pratinjau Cetak:</strong> Format A4 resmi 1:1 sesuai standar Fakultas Teknik UKWMS.
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('form')}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 cursor-pointer"
-                >
-                  ✏️ Kembali Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer"
-                >
-                  <Printer className="w-3.5 h-3.5" /> Cetak / Simpan PDF
-                </button>
-              </div>
-            </div>
+            <ReviewChecklist
+              blocking={blockingIssues}
+              warnings={warningIssues}
+              onBack={() => setActiveTab('form')}
+              onFix={fixSection}
+              onSubmit={() => handleSave('final')}
+              submitting={isSaving}
+              submitLabel={formData.status === 'DRAFT' || !isEditing ? 'Kirim formulir' : 'Simpan & kirim'}
+              extraActions={
+                <Button variant="ghost" onClick={() => window.print()}>
+                  <Printer className="w-4 h-4" aria-hidden /> Cetak
+                </Button>
+              }
+            />
 
             {/* Render Printable Sheet */}
             <div className="w-full flex justify-center overflow-x-auto py-4 bg-slate-200 dark:bg-slate-950 rounded-xl p-4 shadow-inner">
@@ -1567,6 +1590,20 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
         )}
 
       </div>
+
+      {activeTab === 'form' && (
+        <FormSaveBar
+          dirty={draft.dirty}
+          saving={isSaving}
+          autosavedAt={draft.autosavedAt}
+          progress={progress}
+          secondaryLabel={isEditing && formData.status !== 'DRAFT' ? 'Simpan perubahan' : 'Simpan draf'}
+          onSecondary={() => handleSave('draft')}
+          primaryLabel="Tinjau & kirim"
+          onPrimary={openReview}
+          disabled={loadingMaster}
+        />
+      )}
 
       {/* ========================================================================= */}
       {/* MULTI-SELECT POOL PICKER MODAL */}

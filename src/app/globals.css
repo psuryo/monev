@@ -44,3 +44,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-fade-in, .ui-toast-in, .ui-dialog-in { animation: none; }
 }
+
+/* Long forms: keep section headings clear of the sticky navbar + editor toolbar when jumped to. */
+[data-form-section] { scroll-margin-top: 9.5rem; }
+[data-form-section]:focus { outline: none; }

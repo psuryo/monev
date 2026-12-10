@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { 
-  Save, 
+  Printer, 
   ArrowLeft, 
   Eye, 
   CheckCircle2, 
@@ -35,6 +35,19 @@ import { SignatureCanvas } from './SignatureCanvas';
 import { MataKuliahSearchSelect } from './MataKuliahSearchSelect';
 import { getErrorMessage } from '@/lib/errors';
 import { isMonev } from '@/lib/permissions';
+import { Button, useToast } from '@/components/ui';
+import { ReviewSoalPrintLayout } from './ReviewSoalPrintLayout';
+import {
+  DraftRestoreBanner,
+  FormSaveBar,
+  FormSectionNav,
+  ReviewChecklist,
+  scrollToSection,
+  useFormDraft,
+  useUnsavedChangesGuard,
+  type ChecklistIssue,
+  type FormSection,
+} from '@/components/forms';
 
 interface ReviewSoalFormEditorProps {
   initialData?: ReviewSoalFormData;
@@ -94,7 +107,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
 
   // Sync peninjau to active logged-in user
   // No effect needed: the render falls back to the session user for display,
-  // and handleSubmit enforces the session user as peninjau/creator for new forms.
+  // and handleSave enforces the session user as peninjau/creator for new forms.
 
   // Load Reference Datasets
   useEffect(() => {
@@ -242,31 +255,71 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
     return null;
   })();
 
-  // Form Submit
-  const handleSubmit = async (targetStatus?: string) => {
+  const toast = useToast();
+  const [mode, setMode] = useState<'edit' | 'review'>('edit');
+
+  // Autosave to this browser + unsaved-changes guard. Signatures are never stored locally.
+  const draft = useFormDraft({
+    storageKey: `reviewSoal:${initialData?.id ?? (soalId ? `soal-${soalId}` : 'new')}`,
+    data: formData,
+    omit: ['peninjau_signature_url', 'peninjau_signed_at', 'kaprodi_signature_url', 'kaprodi_signed_at'],
+    serverUpdatedAt: initialData?.updated_at,
+  });
+  useUnsavedChangesGuard(draft.dirty);
+
+  const { sections, blockingIssues, warningIssues } = useMemo(() => {
+    const blocking: ChecklistIssue[] = [];
+    const warnings: ChecklistIssue[] = [];
+    if (newFormBlockedReason) blocking.push({ sectionId: 'rs-periode', message: newFormBlockedReason });
+
+    const periodeComplete = Boolean(formData.prodi_id && formData.tahun_akademik_id && formData.semester_tipe);
+    if (!formData.prodi_id) blocking.push({ sectionId: 'rs-periode', message: 'Pilih Program Studi.' });
+    if (!formData.tahun_akademik_id) blocking.push({ sectionId: 'rs-periode', message: 'Pilih Tahun Akademik.' });
+
+    const mkChosen = Boolean(formData.mata_kuliah_id && formData.nama_mk.trim() && formData.kode_mk.trim());
+    const pengampuFilled = Boolean(formData.dosen_pengampu.trim());
+    if (!mkChosen) blocking.push({ sectionId: 'rs-mk', message: 'Pilih Mata Kuliah dari daftar kurikulum.' });
+    if (!pengampuFilled) blocking.push({ sectionId: 'rs-mk', message: 'Isi Dosen Pengampu.' });
+
+    // Point 8 ("Catatan lain-lain") is free text and may stay empty.
+    const unanswered = formData.items.filter(i => i.nomor !== 8 && i.is_sesuai !== 'YA' && i.is_sesuai !== 'TIDAK');
+    if (unanswered.length > 0) {
+      warnings.push({ sectionId: 'rs-poin', message: `${unanswered.length} poin peninjauan belum dijawab YA/TIDAK.` });
+    }
+
+    const signed = Boolean(formData.peninjau_signature_url);
+    if (!signed) warnings.push({ sectionId: 'rs-ttd', message: 'Formulir belum ditandatangani dosen peninjau.' });
+
+    const list: FormSection[] = [
+      { id: 'rs-periode', label: 'Periode & prodi', state: periodeComplete && !newFormBlockedReason ? 'complete' : 'incomplete' },
+      { id: 'rs-mk', label: 'Mata kuliah & pengampu', state: mkChosen && pengampuFilled ? 'complete' : 'incomplete' },
+      { id: 'rs-poin', label: 'Poin peninjauan', state: unanswered.length === 0 ? 'complete' : 'incomplete' },
+      { id: 'rs-ttd', label: 'Pengesahan', state: signed ? 'complete' : 'incomplete' },
+      { id: 'rs-catatan', label: 'Catatan & status', state: formData.catatan_umum?.trim() ? 'complete' : 'optional' },
+    ];
+    return { sections: list, blockingIssues: blocking, warningIssues: warnings };
+  }, [formData, newFormBlockedReason]);
+
+  const progress = {
+    done: sections.filter(x => x.state === 'complete').length,
+    total: sections.filter(x => x.state !== 'na').length,
+  };
+
+  // Save. 'draft' keeps a new form as DRAFT (or saves changes to a submitted one) and stays here;
+  // 'final' submits and leaves the editor.
+  const handleSave = async (saveMode: 'draft' | 'final') => {
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    if (newFormBlockedReason) {
-      setErrorMessage(newFormBlockedReason);
-      return;
-    }
+    const targetStatus =
+      saveMode === 'final'
+        ? formData.status === 'VERIFIED' ? 'VERIFIED' : 'SUBMITTED'
+        : isEditMode && formData.status !== 'DRAFT' ? formData.status : 'DRAFT';
 
-    // Basic Validation
-    if (!formData.prodi_id) {
-      setErrorMessage('Silakan pilih Program Studi.');
-      return;
-    }
-    if (!formData.tahun_akademik_id) {
-      setErrorMessage('Silakan pilih Tahun Akademik.');
-      return;
-    }
-    if (!formData.mata_kuliah_id || !formData.nama_mk.trim() || !formData.kode_mk.trim()) {
-      setErrorMessage('Silakan pilih Mata Kuliah dari daftar kurikulum.');
-      return;
-    }
-    if (!formData.dosen_pengampu.trim()) {
-      setErrorMessage('Dosen Pengampu wajib diisi.');
+    // The server needs prodi, period, course and dosen pengampu even for a draft.
+    if (blockingIssues.length > 0) {
+      toast.error('Formulir belum lengkap', blockingIssues[0].message);
+      if (saveMode === 'final') setMode('review');
       return;
     }
 
@@ -285,11 +338,11 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
         created_by_dosen_id: formData.created_by_dosen_id || currentUserDosenId,
         created_by_nik: formData.created_by_nik || currentUserNik,
         created_by_nama: formData.created_by_nama || currentUserName,
-        status: targetStatus || formData.status,
+        status: targetStatus,
       };
 
-      const url = isEditMode && formData.id ? `/api/review-soal/${formData.id}` : '/api/review-soal';
-      const method = isEditMode && formData.id ? 'PUT' : 'POST';
+      const url = formData.id ? `/api/review-soal/${formData.id}` : '/api/review-soal';
+      const method = formData.id ? 'PUT' : 'POST';
 
       const res = await fetch(url, {
         method,
@@ -318,20 +371,48 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
         }).catch(err => console.warn('Gagal menautkan form ke soal ujian:', err));
       }
 
-      setSuccessMessage('Formulir Review Soal berhasil disimpan!');
-      setTimeout(() => {
+      const saved: ReviewSoalFormData = { ...payload, id: json.data.id };
+      draft.markSaved(saved);
+
+      if (saveMode === 'final') {
+        toast.success('Formulir Review Soal terkirim');
         // Linked to a soal ujian: return to the soal list (pending items shown on top)
         router.push(targetSoalId ? '/soal-ujian' : `/review-soal/${json.data.id}`);
-      }, 700);
+        return;
+      }
+
+      setFormData(saved);
+      toast.success(targetStatus === 'DRAFT' ? 'Draf disimpan' : 'Perubahan disimpan', 'Anda dapat melanjutkannya kapan saja.');
+      if (!isEditMode) {
+        router.replace(`/review-soal/${json.data.id}/edit`);
+      }
     } catch (err) {
-      setErrorMessage(getErrorMessage(err) || 'Terjadi kesalahan saat menyimpan.');
+      toast.error('Gagal menyimpan formulir', getErrorMessage(err) || 'Terjadi kesalahan saat menyimpan.');
     } finally {
       setSubmitting(false);
     }
   };
 
+  const openReview = () => {
+    setMode('review');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const fixSection = (sectionId: string) => {
+    setMode('edit');
+    window.setTimeout(() => scrollToSection(sectionId), 50);
+  };
+
+  const restoreDraft = () => {
+    const restored = draft.restore();
+    if (restored) {
+      setFormData(prev => ({ ...prev, ...restored }));
+      toast.info('Draf dipulihkan', 'Periksa kembali isinya, lalu simpan atau kirim.');
+    }
+  };
+
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-36 sm:pb-28" onChangeCapture={draft.markInteraction} onClickCapture={draft.markInteraction}>
       {/* Header Bar */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -352,26 +433,6 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
               {isEditMode ? 'Edit Formulir Review Soal & BAP' : 'Buat Formulir Peninjauan Soal & BAP'}
             </h1>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            disabled={submitting || Boolean(newFormBlockedReason)}
-            onClick={() => handleSubmit('DRAFT')}
-            className="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
-          >
-            Simpan Draft
-          </button>
-          <button
-            type="button"
-            disabled={submitting || Boolean(newFormBlockedReason)}
-            onClick={() => handleSubmit('SUBMITTED')}
-            className="px-5 py-2 text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
-          >
-            <Save className="w-4 h-4" />
-            {submitting ? 'Menyimpan...' : 'Simpan & Tinjau'}
-          </button>
         </div>
       </div>
 
@@ -462,10 +523,16 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
       )}
 
       {/* Main Form Body */}
-      <div className="space-y-6">
+      {mode === 'edit' ? (
+      <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
+      <FormSectionNav sections={sections} className="mb-4 lg:mb-0" />
+      <div className="space-y-6 min-w-0">
+        {draft.restorable && (
+          <DraftRestoreBanner savedAt={draft.restorable.savedAt} onRestore={restoreDraft} onDiscard={draft.discard} />
+        )}
 
         {/* Section 1: Periode & Program Studi */}
-        <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
+        <div id="rs-periode" data-form-section className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
           <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
             <Building2 className="w-5 h-5 text-blue-600" />
             <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
@@ -546,7 +613,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
         </div>
 
         {/* Section 2: Mata Kuliah & Dosen Pengampu */}
-        <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
+        <div id="rs-mk" data-form-section className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
               <BookOpen className="w-5 h-5 text-blue-600" />
@@ -706,7 +773,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
         </div>
 
         {/* Section 3: Tabel 8 Poin Peninjauan */}
-        <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
+        <div id="rs-poin" data-form-section className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
               <FileCheck2 className="w-5 h-5 text-emerald-600" />
@@ -787,7 +854,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
         </div>
 
         {/* Section 4: Pengesahan & Tanda Tangan */}
-        <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
+        <div id="rs-ttd" data-form-section className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
           <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
             <UserCheck className="w-5 h-5 text-blue-600" />
             <div>
@@ -868,7 +935,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
         </div>
 
         {/* Section 5: Catatan Tambahan & Status */}
-        <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
+        <div id="rs-catatan" data-form-section className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
               <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -898,38 +965,46 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
               </select>
             </div>
           </div>
-
-          <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-            <Link
-              href="/review-soal"
-              className="text-sm text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-medium"
-            >
-              Batalkan
-            </Link>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => handleSubmit('DRAFT')}
-                className="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                Simpan Draft
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => handleSubmit('SUBMITTED')}
-                className="px-5 py-2 text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
-              >
-                <Save className="w-4 h-4" />
-                {submitting ? 'Menyimpan...' : 'Simpan & Tinjau'}
-              </button>
-            </div>
-          </div>
         </div>
 
       </div>
+      </div>
+      ) : (
+        <div className="flex flex-col items-center">
+          <ReviewChecklist
+            blocking={blockingIssues}
+            warnings={warningIssues}
+            onBack={() => setMode('edit')}
+            onFix={fixSection}
+            onSubmit={() => handleSave('final')}
+            submitting={submitting}
+            submitLabel={formData.status === 'DRAFT' || !isEditMode ? 'Kirim formulir' : 'Simpan & kirim'}
+            extraActions={
+              <Button variant="ghost" onClick={() => window.print()}>
+                <Printer className="w-4 h-4" aria-hidden /> Cetak
+              </Button>
+            }
+          />
+          <div className="w-full flex justify-center overflow-x-auto py-4 bg-slate-200 dark:bg-slate-950 rounded-xl p-4 shadow-inner">
+            <div className="shadow-2xl bg-white">
+              <ReviewSoalPrintLayout data={formData} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {mode === 'edit' && (
+        <FormSaveBar
+          dirty={draft.dirty}
+          saving={submitting}
+          autosavedAt={draft.autosavedAt}
+          progress={progress}
+          secondaryLabel={isEditMode && formData.status !== 'DRAFT' ? 'Simpan perubahan' : 'Simpan draf'}
+          onSecondary={() => handleSave('draft')}
+          primaryLabel="Tinjau & kirim"
+          onPrimary={openReview}
+        />
+      )}
     </div>
   );
 }
