@@ -32,6 +32,7 @@ import { Mahasiswa, Prodi, Dosen, MonevFormData, TahunAkademik } from '@/types/m
 import { StudentConsultationTracker } from '@/components/StudentConsultationTracker';
 
 import { getErrorMessage } from '@/lib/errors';
+import { pickDefaultTahunAkademik } from '@/lib/tahun-akademik';
 
 export default function PerwalianManagementPage() {
   const { data: session } = useSession();
@@ -108,8 +109,8 @@ export default function PerwalianManagementPage() {
         setMonevForms(monevRes.data);
       }
       if (taRes.success) {
-        const active = taRes.data.find((t: TahunAkademik) => t.is_active) || null;
-        setActiveTa(active);
+        // Active period, or the latest one when none is active
+        setActiveTa(pickDefaultTahunAkademik(taRes.data));
       }
       if (statusRes.isConnected !== undefined) {
         setIsDbConnected(Boolean(statusRes.isConnected));
@@ -145,11 +146,12 @@ export default function PerwalianManagementPage() {
     return Array.from(new Set(years)).sort((a, b) => b - a);
   }, [allStudents]);
 
-  // Compute bimbingan status per advisee for active academic year (or all if none active)
+  // Compute bimbingan status per advisee for one period only (active, else latest):
+  // the four stages repeat every semester, so they are never counted across periods.
   const myAdviseeStatusMap = useMemo(() => {
     const relevantForms = monevForms.filter(f => {
       if (f.dosen_id !== currentDosenId) return false;
-      if (activeTa && f.tahun_akademik_id !== activeTa.id) return false;
+      if (!activeTa || f.tahun_akademik_id !== activeTa.id) return false;
       return true;
     });
 

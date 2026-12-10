@@ -34,6 +34,7 @@ import {
   TahunAkademik,
   StudentConsultationSummary
 } from '@/types/monev';
+import { pickDefaultTahunAkademik } from '@/lib/tahun-akademik';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResult = { success: boolean; data: any[] };
@@ -87,7 +88,9 @@ export function StudentConsultationTracker({
 
   // Filters
   const [adviseeScope, setAdviseeScope] = useState<'MY_ADVISEES' | 'ALL'>('MY_ADVISEES');
-  const [selectedTaId, setSelectedTaId] = useState<string>('ALL');
+  // Always a single period: stages repeat every semester, so they are never
+  // counted across periods. Empty until the period list has loaded.
+  const [selectedTaId, setSelectedTaId] = useState<string>('');
   const [selectedStage, setSelectedStage] = useState<string>(initialStageFilter);
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'ALL' | 'BELUM' | 'PARSIAL' | 'SUDAH'>('ALL');
   const [selectedAngkatan, setSelectedAngkatan] = useState<string>('ALL');
@@ -110,10 +113,8 @@ export function StudentConsultationTracker({
       if (monevRes.success) setMonevForms(monevRes.data);
       if (taRes.success) {
         setTahunAkademiks(taRes.data);
-        const active = taRes.data.find((t: TahunAkademik) => t.is_active);
-        if (active) {
-          setSelectedTaId(prev => (prev === 'ALL' ? active.id : prev));
-        }
+        const fallback = pickDefaultTahunAkademik(taRes.data);
+        setSelectedTaId(prev => prev || fallback?.id || '');
       }
     }
     setLoading(false);
@@ -164,8 +165,8 @@ export function StudentConsultationTracker({
       if (!(isAdminOrKaprodi && adviseeScope === 'ALL') && f.dosen_id !== currentDosenId) {
         return false;
       }
-      // Academic year check
-      if (selectedTaId !== 'ALL' && f.tahun_akademik_id !== selectedTaId) {
+      // Academic period check: only the selected semester's forms count
+      if (f.tahun_akademik_id !== selectedTaId) {
         return false;
       }
       return true;
@@ -368,7 +369,7 @@ export function StudentConsultationTracker({
   const handleCreateFormWithStudents = (studentIds: string[]) => {
     if (studentIds.length === 0) return;
     const stageParam = selectedStage !== 'ALL' ? `&stage=${selectedStage}` : '';
-    const taParam = selectedTaId !== 'ALL' ? `&ta=${selectedTaId}` : '';
+    const taParam = selectedTaId ? `&ta=${selectedTaId}` : '';
     router.push(`/monev/new?students=${studentIds.join(',')}${stageParam}${taParam}`);
   };
 
@@ -587,7 +588,10 @@ export function StudentConsultationTracker({
             Capaian Bimbingan per Tahap Perwalian:
           </span>
           <span className="text-[11px] text-slate-500">
-            Periode: <strong className="text-slate-700 dark:text-slate-300">{currentSelectedTa ? `${currentSelectedTa.semester} ${currentSelectedTa.tahun_ajaran}` : 'Semua Periode'}</strong>
+            Periode: <strong className="text-slate-700 dark:text-slate-300">{currentSelectedTa ? `${currentSelectedTa.semester} ${currentSelectedTa.tahun_ajaran}` : '-'}</strong>
+            {currentSelectedTa && !currentSelectedTa.is_active && (
+              <span className="ml-1.5 text-amber-600 dark:text-amber-400">(bukan periode aktif)</span>
+            )}
           </span>
         </div>
 
@@ -820,7 +824,7 @@ export function StudentConsultationTracker({
               onChange={(e) => setSelectedTaId(e.target.value)}
               className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium"
             >
-              <option value="ALL">Semua Periode Tahun Akademik</option>
+              {tahunAkademiks.length === 0 && <option value="">Belum ada periode</option>}
               {tahunAkademiks.map(ta => (
                 <option key={ta.id} value={ta.id}>
                   TA {ta.tahun_ajaran} ({ta.semester}) {ta.is_active ? '★ Aktif' : ''}
