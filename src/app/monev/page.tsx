@@ -11,7 +11,6 @@ import {
   Trash2,
   Search,
   Calendar,
-  CheckCircle2,
   GraduationCap,
   Users,
   RotateCcw,
@@ -23,6 +22,7 @@ import { MonevFormData, Prodi } from '@/types/monev';
 import { useConfirm, useToast, PageHeader, buttonClasses } from '@/components/ui';
 import { formatPeriod, usePeriod } from '@/components/PeriodProvider';
 
+import { FormStatusBadge } from '@/components/workflow';
 function formatJenisPertemuan(jenis: string) {
   switch (jenis) {
     case 'PRA_KRS':
@@ -443,15 +443,10 @@ export default function DaftarFormPerwalianPage() {
                         </td>
 
                         <td className="py-3.5 px-4">
-                          {form.signature_url ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 text-[10.5px] font-semibold">
-                              <CheckCircle2 className="w-3 h-3" /> Ditandatangani
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 text-[10.5px] font-medium">
-                              {form.status || 'DRAFT'}
-                            </span>
-                          )}
+                          <FormStatusBadge status={form.status} />
+                          <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            {form.signature_url ? 'Ditandatangani' : 'Belum ditandatangani'}
+                          </div>
                         </td>
 
                         <td className="py-3.5 px-4 text-center">

@@ -31,6 +31,7 @@ import { PerwalianProgress } from '@/components/dashboard/PerwalianProgress';
 import { buildActionItems, getStageProgress } from '@/lib/dashboard-tasks';
 import { getSessionDosenId, isAdmin, isMonev } from '@/lib/permissions';
 
+import { FormStatusBadge } from '@/components/workflow';
 export default function DashboardPage() {
   const confirm = useConfirm();
   const toast = useToast();
@@ -520,6 +521,7 @@ export default function DashboardPage() {
                       <th className="py-3 px-4">Program Studi</th>
                       <th className="py-3 px-4">Periode & Semester</th>
                       <th className="py-3 px-4">Mahasiswa Hadir</th>
+                      <th className="py-3 px-4">Status</th>
                       <th className="py-3 px-4 text-center">Aksi</th>
                     </tr>
                   </thead>
@@ -594,6 +596,10 @@ export default function DashboardPage() {
                             {form.attendees?.map(a => a.nama).filter(Boolean).slice(0, 2).join(', ')}
                             {(form.attendees?.length || 0) > 2 ? '...' : ''}
                           </div>
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          <FormStatusBadge status={form.status} />
                         </td>
 
                         <td className="py-3.5 px-4 text-center">
@@ -740,15 +746,7 @@ export default function DashboardPage() {
                           </td>
 
                           <td className="py-3.5 px-4 text-center">
-                            <span className={`inline-block px-2.5 py-0.5 rounded-full text-sm font-bold ${
-                              form.status === 'VERIFIED'
-                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                                : form.status === 'SUBMITTED'
-                                ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
-                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                            }`}>
-                              {form.status || 'SUBMITTED'}
-                            </span>
+                            <FormStatusBadge status={form.status} />
                           </td>
 
                           <td className="py-3.5 px-4 text-center">

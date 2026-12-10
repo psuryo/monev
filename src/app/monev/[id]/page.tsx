@@ -7,6 +7,8 @@ import { Printer, Edit3, ArrowLeft, Download, CheckCircle2 } from 'lucide-react'
 import { Navbar } from '@/components/Navbar';
 import { MonevPrintLayout } from '@/components/MonevPrintLayout';
 import { MonevFormData } from '@/types/monev';
+import { FormStatusBadge, WorkflowTimeline } from '@/components/workflow';
+import { monevTimeline } from '@/lib/workflow-status';
 import { getErrorMessage } from '@/lib/errors';
 
 export default function ViewMonevPage() {
@@ -109,6 +111,17 @@ export default function ViewMonevPage() {
           </button>
         </div>
       </div>
+
+      {/* Workflow status */}
+      <section aria-label="Status formulir" className="no-print w-full max-w-4xl px-4 mb-4">
+        <div className="rounded-xl border border-slate-300 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Alur formulir</h2>
+            <FormStatusBadge status={form.status} />
+          </div>
+          <WorkflowTimeline steps={monevTimeline(form)} />
+        </div>
+      </section>
 
       {/* Printable Sheet View */}
       <div className="w-full flex justify-center py-4 mb-16 overflow-x-auto px-4">

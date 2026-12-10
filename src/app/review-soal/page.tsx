@@ -23,6 +23,7 @@ import { ReviewSoalFormData, Prodi } from '@/types/monev';
 import { canModifyReviewSoal } from '@/lib/review-soal-permissions';
 import { useConfirm, useToast, PageHeader, buttonClasses } from '@/components/ui';
 
+import { FormStatusBadge } from '@/components/workflow';
 export default function ReviewSoalListPage() {
   const confirm = useConfirm();
   const toast = useToast();
@@ -309,15 +310,7 @@ export default function ReviewSoalListPage() {
                       </td>
 
                       <td className="py-3 px-4 text-center">
-                        <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-bold ${
-                          form.status === 'VERIFIED'
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                            : form.status === 'SUBMITTED'
-                            ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
-                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                        }`}>
-                          {form.status || 'SUBMITTED'}
-                        </span>
+                        <FormStatusBadge status={form.status} />
                       </td>
 
                       <td className="py-3 px-4 text-center" onClick={(e) => e.stopPropagation()}>

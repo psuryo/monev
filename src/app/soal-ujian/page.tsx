@@ -28,6 +28,7 @@ import { Dosen, MataKuliah, Prodi, SoalUjianAssignment } from '@/types/monev';
 import { isDosen, isMonev } from '@/lib/permissions';
 import { useConfirm, useToast, PageHeader, Button, buttonClasses, StatusBadge } from '@/components/ui';
 
+import { SoalStatusBadge } from '@/components/workflow';
 function formatFileSize(bytes: number): string {
   if (!bytes) return '0 B';
   if (bytes < 1024) return `${bytes} B`;
@@ -534,19 +535,7 @@ export default function SoalUjianPage() {
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        {item.status === 'REVIEWED' ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                            <CheckCircle2 className="w-3 h-3" /> Selesai Direview
-                          </span>
-                        ) : item.status === 'PENDING' ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                            <Clock className="w-3 h-3" /> Menunggu Review
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                            <Clock className="w-3 h-3" /> Belum Ditugaskan
-                          </span>
-                        )}
+                        <SoalStatusBadge status={item.status} />
 
                         {isAssignedToMe && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">

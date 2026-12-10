@@ -7,7 +7,9 @@ import { useSession } from 'next-auth/react';
 import { Printer, Edit3, ArrowLeft, CheckCircle2, BookOpen } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { ReviewSoalPrintLayout } from '@/components/ReviewSoalPrintLayout';
-import { ReviewSoalFormData } from '@/types/monev';
+import { ReviewSoalFormData, SoalUjianAssignment } from '@/types/monev';
+import { FormStatusBadge, WorkflowTimeline } from '@/components/workflow';
+import { reviewSoalTimeline } from '@/lib/workflow-status';
 import { canModifyReviewSoal } from '@/lib/review-soal-permissions';
 import { getErrorMessage } from '@/lib/errors';
 
@@ -20,6 +22,8 @@ export default function ViewReviewSoalPage() {
   const [form, setForm] = useState<ReviewSoalFormData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // The linked exam file, when the viewer may see it (uploader, reviewer or Monev).
+  const [linkedSoal, setLinkedSoal] = useState<SoalUjianAssignment | null>(null);
 
   const canModify = canModifyReviewSoal(form, session?.user);
 
@@ -32,6 +36,12 @@ export default function ViewReviewSoalPage() {
         const json = await res.json();
         if (json.success) {
           setForm(json.data);
+          if (json.data.linked_soal_id) {
+            const soalJson = await fetch(`/api/soal-ujian/${json.data.linked_soal_id}`)
+              .then(r => r.json())
+              .catch(() => null);
+            if (soalJson?.success) setLinkedSoal(soalJson.data);
+          }
         } else {
           setError(json.error || 'Formulir review soal tidak ditemukan');
         }
@@ -121,6 +131,17 @@ export default function ViewReviewSoalPage() {
           </button>
         </div>
       </div>
+
+      {/* Workflow status */}
+      <section aria-label="Status formulir" className="no-print w-full max-w-4xl px-4 mb-4">
+        <div className="rounded-xl border border-slate-300 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Alur formulir</h2>
+            <FormStatusBadge status={form.status} />
+          </div>
+          <WorkflowTimeline steps={reviewSoalTimeline(form, linkedSoal)} />
+        </div>
+      </section>
 
       {/* Printable Sheet View */}
       <div className="w-full flex justify-center py-4 mb-16 overflow-x-auto px-4">
