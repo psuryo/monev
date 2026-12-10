@@ -600,7 +600,7 @@ export default function PerwalianManagementPage() {
           
           <div className="flex flex-wrap items-center gap-3 grow max-w-3xl">
             {/* Search */}
-            <div className="relative grow min-w-[220px]">
+            <div className="relative grow min-w-55">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"

@@ -256,7 +256,7 @@ export default function DaftarFormPerwalianPage() {
           <div className="flex flex-wrap gap-3 items-center justify-between">
             <div className="flex flex-wrap items-center gap-3 grow">
               {/* Search Input */}
-              <div className="relative grow min-w-[220px]">
+              <div className="relative grow min-w-55">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
                   type="text"
@@ -456,7 +456,7 @@ export default function DaftarFormPerwalianPage() {
                             <Users className="w-3.5 h-3.5 text-slate-400" />
                             <span>{form.attendees?.length || 0} Mahasiswa</span>
                           </div>
-                          <div className="text-[10px] text-slate-500 truncate max-w-[170px] mt-0.5">
+                          <div className="text-[10px] text-slate-500 truncate max-w-42.5 mt-0.5">
                             {form.attendees?.map(a => a.nama).filter(Boolean).slice(0, 2).join(', ')}
                             {(form.attendees?.length || 0) > 2 ? '...' : ''}
                           </div>
