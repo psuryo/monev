@@ -359,7 +359,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
             type="button"
             disabled={submitting || Boolean(newFormBlockedReason)}
             onClick={() => handleSubmit('DRAFT')}
-            className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
           >
             Simpan Draft
           </button>
@@ -367,7 +367,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
             type="button"
             disabled={submitting || Boolean(newFormBlockedReason)}
             onClick={() => handleSubmit('SUBMITTED')}
-            className="px-5 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+            className="px-5 py-2 text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
           >
             <Save className="w-4 h-4" />
             {submitting ? 'Menyimpan...' : 'Simpan & Tinjau'}
@@ -377,7 +377,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
 
       {/* Alert Notices */}
       {newFormBlockedReason && (
-        <div className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-800 dark:text-amber-300 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-sm text-amber-800 dark:text-amber-300 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Lock className="w-4 h-4 shrink-0" />
             <span>{newFormBlockedReason}</span>
@@ -394,17 +394,17 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
       )}
 
       {linkedSoal && (
-        <div className="mb-6 rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-950 shadow-xs overflow-hidden">
-          <div className="p-4 bg-indigo-50/80 dark:bg-indigo-950/40 flex flex-wrap items-center justify-between gap-3 border-b border-indigo-100 dark:border-indigo-900">
+        <div className="mb-6 rounded-2xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-slate-950 shadow-xs overflow-hidden">
+          <div className="p-4 bg-blue-50/80 dark:bg-blue-950/40 flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 dark:border-blue-900">
             <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-indigo-600 text-white shrink-0">
+              <div className="p-2 rounded-xl bg-blue-600 text-white shrink-0">
                 <FileText className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-xs font-bold text-indigo-900 dark:text-indigo-200">
+                <div className="text-xs font-bold text-blue-900 dark:text-blue-200">
                   Berkas Soal Terkait: {linkedSoal.file_name}
                 </div>
-                <div className="text-[11px] text-indigo-700 dark:text-indigo-300 mt-0.5">
+                <div className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
                   Pembuat Soal: <span className="font-semibold">{linkedSoal.pembuat_soal}</span>
                   {linkedSoal.nama_mk ? ` • MK: ${linkedSoal.nama_mk}` : ''}
                   {linkedSoal.kode_mk ? ` (${linkedSoal.kode_mk})` : ''}
@@ -416,7 +416,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
               <button
                 type="button"
                 onClick={() => setShowPdfPreview(prev => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-700 text-sm font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 cursor-pointer"
               >
                 {showPdfPreview ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 {showPdfPreview ? 'Sembunyikan PDF' : 'Tampilkan PDF'}
@@ -445,8 +445,8 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
       )}
 
       {errorMessage && (
-        <div className="mb-6 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-start gap-3 text-rose-800 dark:text-rose-200 text-xs sm:text-sm">
-          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+        <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-start gap-3 text-red-800 dark:text-red-200 text-sm">
+          <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold">Perhatian</p>
             <p className="mt-0.5">{errorMessage}</p>
@@ -455,7 +455,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
       )}
 
       {successMessage && (
-        <div className="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-start gap-3 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm">
+        <div className="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-start gap-3 text-emerald-800 dark:text-emerald-200 text-sm">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
           <p className="font-semibold">{successMessage}</p>
         </div>
@@ -476,7 +476,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Program Studi */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Program Studi *
               </label>
               <select
@@ -497,7 +497,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                     };
                   });
                 }}
-                className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">-- Pilih Program Studi --</option>
                 {prodis.map((p) => (
@@ -510,13 +510,13 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
 
             {/* Tahun Akademik */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Tahun Akademik *
               </label>
               <select
                 value={formData.tahun_akademik_id}
                 onChange={(e) => setFormData({ ...formData, tahun_akademik_id: e.target.value })}
-                className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">-- Pilih Tahun Akademik --</option>
                 {tahunAkademiks.map((ta) => (
@@ -529,13 +529,13 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
 
             {/* Semester Tipe */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Semester *
               </label>
               <select
                 value={formData.semester_tipe}
                 onChange={(e) => setFormData({ ...formData, semester_tipe: e.target.value })}
-                className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
               >
                 <option value="GASAL">GASAL</option>
                 <option value="GENAP">GENAP</option>
@@ -549,7 +549,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
         <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
-              <BookOpen className="w-5 h-5 text-indigo-600" />
+              <BookOpen className="w-5 h-5 text-blue-600" />
               <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                 2. Mata Kuliah & Dosen Pengampu
               </h2>
@@ -559,10 +559,10 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
           <div className="space-y-4">
             {/* Searchable Selector Mata Kuliah */}
             <div>
-              <label className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="flex items-center justify-between text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 <span>Pilih Mata Kuliah * (Ketik untuk mencari dari kurikulum prodi)</span>
                 {filteredMataKuliah.length > 0 && (
-                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                     {filteredMataKuliah.length} mata kuliah
                   </span>
                 )}
@@ -576,7 +576,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                 disabled={submitting}
               />
               {filteredMataKuliah.length === 0 && (
-                <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                <p className="text-sm text-amber-600 dark:text-amber-400 mt-1">
                   Belum ada daftar mata kuliah untuk Program Studi ini atau silakan pilih Program Studi terlebih dahulu.
                 </p>
               )}
@@ -585,7 +585,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
             {/* Read-Only Details: Nama, Kode, SKS, Semester */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
               <div className="sm:col-span-6">
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-sm font-semibold text-slate-500 dark:text-slate-400 mb-1">
                   Nama Mata Kuliah (Otomatis)
                 </label>
                 <input
@@ -594,12 +594,12 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                   disabled
                   placeholder="Pilih mata kuliah dari pencarian di atas"
                   value={formData.nama_mk}
-                  className="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 bg-slate-100 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 font-medium cursor-not-allowed select-none"
+                  className="w-full text-sm rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 bg-slate-100 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 font-medium cursor-not-allowed select-none"
                 />
               </div>
 
               <div className="sm:col-span-3">
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-sm font-semibold text-slate-500 dark:text-slate-400 mb-1">
                   Kode MK (Otomatis)
                 </label>
                 <input
@@ -608,12 +608,12 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                   disabled
                   placeholder="Kode MK"
                   value={formData.kode_mk}
-                  className="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 bg-slate-100 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 font-mono font-semibold cursor-not-allowed select-none"
+                  className="w-full text-sm rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 bg-slate-100 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 font-mono font-semibold cursor-not-allowed select-none"
                 />
               </div>
 
               <div className="sm:col-span-3">
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-sm font-semibold text-slate-500 dark:text-slate-400 mb-1">
                   Semester & SKS (Otomatis)
                 </label>
                 <input
@@ -622,14 +622,14 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                   disabled
                   placeholder="Semester & SKS"
                   value={formData.nama_mk ? `Semester ${formData.semester_mk || '-'} • ${formData.sks_mk || 3} SKS` : ''}
-                  className="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 bg-slate-100 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 font-medium cursor-not-allowed select-none"
+                  className="w-full text-sm rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 bg-slate-100 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 font-medium cursor-not-allowed select-none"
                 />
               </div>
             </div>
 
             {/* Dosen Pengampu with quick chips */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Dosen Pengampu * (Bisa multi dosen, dipisahkan tanda koma)
               </label>
               <input
@@ -637,18 +637,18 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                 placeholder="Contoh: Philipus Suryo Subandoro, S.Kom., M.Kom."
                 value={formData.dosen_pengampu}
                 onChange={(e) => setFormData({ ...formData, dosen_pengampu: e.target.value })}
-                className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
               />
 
               {dosens.length > 0 && (
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] text-slate-400 font-semibold uppercase">Klik cepat dosen:</span>
+                  <span className="text-sm text-slate-400 font-semibold uppercase">Klik cepat dosen:</span>
                   {dosens.slice(0, 5).map((d) => (
                     <button
                       key={d.id}
                       type="button"
                       onClick={() => handleAddDosenPengampu(d.nama)}
-                      className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                      className="text-sm px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                     >
                       + {d.nama.split(',')[0]}
                     </button>
@@ -659,7 +659,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Waktu Peninjauan *
                 </label>
                 <div className="flex flex-wrap gap-2 mb-2">
@@ -672,7 +672,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                       key={preset}
                       type="button"
                       onClick={() => setFormData({ ...formData, waktu_peninjauan: preset })}
-                      className={`text-[11px] px-2.5 py-1 rounded-lg border font-medium transition-colors ${
+                      className={`text-sm px-2.5 py-1 rounded-lg border font-medium transition-colors ${
                         formData.waktu_peninjauan === preset
                           ? 'bg-blue-600 text-white border-blue-600'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-200'
@@ -686,19 +686,19 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                   type="text"
                   value={formData.waktu_peninjauan}
                   onChange={(e) => setFormData({ ...formData, waktu_peninjauan: e.target.value })}
-                  className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                  className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Tanggal Peninjauan *
                 </label>
                 <input
                   type="date"
                   value={formData.tanggal_peninjauan}
                   onChange={(e) => setFormData({ ...formData, tanggal_peninjauan: e.target.value })}
-                  className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                  className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -714,7 +714,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                 <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                   3. Poin-Poin Peninjauan Kesesuaian BAP & Soal Ujian (8 Poin Standar)
                 </h2>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-sm text-slate-500">
                   Formulir ISO No. 047/FORM/PDK/FT/2023
                 </p>
               </div>
@@ -734,10 +734,10 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     {/* Number & Question Title */}
                     <div className="flex items-start gap-3 grow">
-                      <span className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
                         {item.nomor}
                       </span>
-                      <div className="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100">
+                      <div className="text-sm font-medium text-slate-900 dark:text-slate-100">
                         {item.poin_peninjauan}
                       </div>
                     </div>
@@ -747,7 +747,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                       <button
                         type="button"
                         onClick={() => handleItemChange(idx, 'is_sesuai', isYa ? '' : 'YA')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center gap-1 cursor-pointer ${
                           isYa
                             ? 'bg-emerald-600 text-white shadow-xs'
                             : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-emerald-50'
@@ -759,10 +759,10 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                       <button
                         type="button"
                         onClick={() => handleItemChange(idx, 'is_sesuai', isTidak ? '' : 'TIDAK')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center gap-1 cursor-pointer ${
                           isTidak
-                            ? 'bg-rose-600 text-white shadow-xs'
-                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-rose-50'
+                            ? 'bg-red-600 text-white shadow-xs'
+                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-red-50'
                         }`}
                       >
                         <X className="w-3.5 h-3.5" /> TIDAK
@@ -777,7 +777,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                       placeholder={item.nomor === 8 ? "Tulis catatan lain-lain / rekomendasi peninjau..." : "Keterangan tambahan (opsional)..."}
                       value={item.keterangan || ''}
                       onChange={(e) => handleItemChange(idx, 'keterangan', e.target.value)}
-                      className="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 p-2 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400"
+                      className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 p-2 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400"
                     />
                   </div>
                 </div>
@@ -794,7 +794,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
               <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                 4. Pengesahan & Tanda Tangan Digital Dosen Peninjau
               </h2>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-sm text-slate-500 mt-0.5">
                 Peninjauan soal secara otomatis terikat dengan akun dosen yang aktif login dan tidak dapat dialihkan ke pengguna lain.
               </p>
             </div>
@@ -805,10 +805,10 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
             <div className="p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                     Dosen Peninjau (User Aktif)
                   </h3>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                     <Lock className="w-3 h-3" /> Akun Login Aktif
                   </span>
                 </div>
@@ -816,7 +816,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     Nama Lengkap Peninjau (Terkunci)
                   </label>
                   <input
@@ -824,12 +824,12 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                     readOnly
                     disabled
                     value={formData.peninjau_nama || session?.user?.name || session?.user?.nama || 'Memuat...'}
-                    className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-medium cursor-not-allowed"
+                    className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-medium cursor-not-allowed"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     NIK Peninjau (Terkunci)
                   </label>
                   <input
@@ -837,12 +837,12 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                     readOnly
                     disabled
                     value={formData.peninjau_nik || session?.user?.nik || '-'}
-                    className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-medium cursor-not-allowed"
+                    className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-medium cursor-not-allowed"
                   />
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-[11px] text-blue-700 dark:text-blue-300 flex items-center gap-2">
+              <div className="p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-sm text-blue-700 dark:text-blue-300 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
                 <span>
                   Peninjauan soal hanya dapat dilakukan oleh dosen yang sedang login. Identitas peninjau terkunci otomatis sesuai sesi akun Anda.
@@ -850,7 +850,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
               </div>
 
               <div className="pt-2">
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                <label className="block text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                   Bubuhkan Tanda Tangan Digital Peninjau:
                 </label>
                 <SignatureCanvas
@@ -871,7 +871,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
         <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Catatan Umum / Rekomendasi Tambahan (Opsional)
               </label>
               <textarea
@@ -879,18 +879,18 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                 placeholder="Tulis catatan atau saran tindak lanjut perkuliahan / soal ujian..."
                 value={formData.catatan_umum || ''}
                 onChange={(e) => setFormData({ ...formData, catatan_umum: e.target.value })}
-                className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Status Dokumen
               </label>
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as ReviewSoalFormData['status'] })}
-                className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
+                className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
               >
                 <option value="DRAFT">DRAFT (Dalam Pengerjaan)</option>
                 <option value="SUBMITTED">SUBMITTED (Diajukan)</option>
@@ -902,7 +902,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
           <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/review-soal"
-              className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-medium"
+              className="text-sm text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-medium"
             >
               Batalkan
             </Link>
@@ -912,7 +912,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                 type="button"
                 disabled={submitting}
                 onClick={() => handleSubmit('DRAFT')}
-                className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 Simpan Draft
               </button>
@@ -920,7 +920,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
                 type="button"
                 disabled={submitting}
                 onClick={() => handleSubmit('SUBMITTED')}
-                className="px-5 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2 text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <Save className="w-4 h-4" />
                 {submitting ? 'Menyimpan...' : 'Simpan & Tinjau'}

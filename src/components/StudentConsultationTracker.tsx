@@ -4,28 +4,27 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { 
-  Users, 
-  GraduationCap, 
-  Search, 
-  Filter, 
-  CheckCircle2, 
-  XCircle, 
-  AlertCircle, 
-  Clock, 
-  FileText, 
-  PlusCircle, 
-  ExternalLink, 
-  Send, 
-  Copy, 
+import {
+  Users,
+  GraduationCap,
+  Search,
+  Filter,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Clock,
+  FileText,
+  PlusCircle,
+  ExternalLink,
+  Send,
+  Copy,
   Download,
   Layers,
   Sparkles,
   Check,
   MessageSquare,
   RefreshCw,
-  X,
-  FileCheck2
+  X
 } from 'lucide-react';
 import {
   Mahasiswa,
@@ -33,7 +32,7 @@ import {
   StudentConsultationSummary
 } from '@/types/monev';
 import { usePeriod } from '@/components/PeriodProvider';
-import { useToast } from '@/components/ui';
+import { useToast, StatusBadge } from '@/components/ui';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResult = { success: boolean; data: any[] };
@@ -433,44 +432,20 @@ export function StudentConsultationTracker({
     <div className="space-y-6">
       
       {/* Top Banner & Summary Header */}
-      <div className="bg-linear-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-2xl p-6 sm:p-7 shadow-md relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-xs font-semibold backdrop-blur border border-blue-400/30">
-                <CheckCircle2 className="w-3.5 h-3.5 text-blue-300" /> Modul Monitoring Konsultasi Perwalian
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 text-xs font-semibold backdrop-blur border border-amber-400/30">
-                <FileCheck2 className="w-3.5 h-3.5 text-amber-300" /> Komparasi Data Mahasiswa & Kartu Konsultasi
-              </span>
-            </div>
-
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              Status Bimbingan & Deteksi Mahasiswa Belum Konsultasi
-            </h1>
-            <p className="mt-1.5 text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Pantau kepatuhan bimbingan akademik seluruh mahasiswa perwalian Anda. Bandingkan daftar mahasiswa bimbingan dengan formulir monev/kartu konsultasi yang telah diisi untuk mendeteksi mahasiswa yang belum bimbingan pada setiap tahap.
-            </p>
-          </div>
-
-          {/* Quick Context Card */}
-          <div className="bg-white/10 dark:bg-slate-950/40 backdrop-blur-md p-4 rounded-xl border border-white/15 min-w-65 text-xs">
-            <div className="text-slate-300 text-[11px] font-medium mb-1">Dosen Wali / Wali Studi:</div>
-            <div className="font-bold text-white text-sm line-clamp-1">{currentDosenNama}</div>
-            <div className="text-blue-200 text-[11px] mt-0.5">{currentProdiNama}</div>
-            
-            <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
-              <span className="text-slate-300">Tingkat Kepatuhan:</span>
-              <span className={`font-bold px-2 py-0.5 rounded-full ${
-                stats.consultPercentage >= 80 
-                  ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/30' 
-                  : stats.consultPercentage >= 50 
-                  ? 'bg-amber-950/80 text-amber-300 border border-amber-500/30' 
-                  : 'bg-rose-950/80 text-rose-300 border border-rose-500/30'
-              }`}>
-                {stats.consultPercentage}% Bimbingan
-              </span>
-            </div>
+      <div className="flex flex-col gap-4 border-b border-slate-200/80 pb-4 md:flex-row md:items-end md:justify-between dark:border-slate-800">
+        <div className="min-w-0">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Status Bimbingan Mahasiswa</h2>
+          <p className="mt-1 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
+            Bandingkan daftar mahasiswa bimbingan dengan formulir perwalian yang sudah diisi untuk menemukan mahasiswa yang belum bimbingan di setiap tahap.
+          </p>
+        </div>
+        <div className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-xs dark:border-slate-800 dark:bg-slate-950">
+          <div className="font-semibold text-slate-900 dark:text-white line-clamp-1">{currentDosenNama}</div>
+          <div className="mt-1 flex items-center gap-2 text-slate-500 dark:text-slate-400">
+            {currentProdiNama && <span>{currentProdiNama}</span>}
+            <StatusBadge tone={stats.consultPercentage >= 80 ? 'success' : stats.consultPercentage >= 50 ? 'warning' : 'danger'}>
+              {stats.consultPercentage}% sudah bimbingan
+            </StatusBadge>
           </div>
         </div>
       </div>
@@ -494,7 +469,7 @@ export function StudentConsultationTracker({
             </div>
           </div>
           <div className="text-2xl font-extrabold text-slate-900 dark:text-white">{stats.total}</div>
-          <div className="text-[11px] text-slate-500 mt-1">
+          <div className="text-xs text-slate-500 mt-1">
             {isAdminOrKaprodi && adviseeScope === 'ALL'
               ? 'Seluruh mahasiswa terdaftar'
               : 'Mahasiswa di bawah perwalian Anda'}
@@ -506,20 +481,20 @@ export function StudentConsultationTracker({
           onClick={() => setSelectedStatusFilter('BELUM')}
           className={`p-4 rounded-xl border transition-all cursor-pointer ${
             selectedStatusFilter === 'BELUM'
-              ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 shadow-xs'
-              : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-rose-300'
+              ? 'bg-red-50 dark:bg-red-950/50 border-red-500 shadow-xs'
+              : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-red-300'
           }`}
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1">
+            <span className="text-xs font-semibold text-red-600 dark:text-red-400 flex items-center gap-1">
               <AlertCircle className="w-3.5 h-3.5" /> Belum Konsultasi
             </span>
-            <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/60 flex items-center justify-center text-rose-600 dark:text-rose-400 animate-pulse">
+            <div className="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-900/60 flex items-center justify-center text-red-600 dark:text-red-400 animate-pulse">
               <XCircle className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-extrabold text-rose-600 dark:text-rose-400">{stats.belumCount}</div>
-          <div className="text-[11px] text-rose-500 mt-1 font-medium">
+          <div className="text-2xl font-extrabold text-red-600 dark:text-red-400">{stats.belumCount}</div>
+          <div className="text-xs text-red-500 mt-1 font-medium">
             {stats.total > 0 ? Math.round((stats.belumCount / stats.total) * 100) : 0}% mahasiswa belum ada kartu/form
           </div>
         </div>
@@ -540,7 +515,7 @@ export function StudentConsultationTracker({
             </div>
           </div>
           <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400">{stats.parsialCount}</div>
-          <div className="text-[11px] text-amber-600/80 dark:text-amber-400/80 mt-1">Sudah mengikuti 1-3 tahap bimbingan</div>
+          <div className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-1">Sudah mengikuti 1-3 tahap bimbingan</div>
         </div>
 
         {/* Sudah Lengkap */}
@@ -561,7 +536,7 @@ export function StudentConsultationTracker({
             </div>
           </div>
           <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{stats.sudahCount}</div>
-          <div className="text-[11px] text-emerald-600/80 dark:text-emerald-400/80 mt-1">
+          <div className="text-xs text-emerald-600/80 dark:text-emerald-400/80 mt-1">
             {selectedStage !== 'ALL' ? 'Telah tercatat di form monev' : 'Memenuhi seluruh siklus perwalian'}
           </div>
         </div>
@@ -575,7 +550,7 @@ export function StudentConsultationTracker({
             <Layers className="w-3.5 h-3.5 text-blue-600" />
             Capaian Bimbingan per Tahap Perwalian:
           </span>
-          <span className="text-[11px] text-slate-500">
+          <span className="text-xs text-slate-500">
             Periode: <strong className="text-slate-700 dark:text-slate-300">{currentSelectedTa ? `${currentSelectedTa.semester} ${currentSelectedTa.tahun_ajaran}` : '-'}</strong>
             {currentSelectedTa && !currentSelectedTa.is_active && (
               <span className="ml-1.5 text-amber-600 dark:text-amber-400">(bukan periode aktif)</span>
@@ -596,7 +571,7 @@ export function StudentConsultationTracker({
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="font-semibold text-slate-800 dark:text-slate-200">1. Pra-KRS</span>
-              <span className="font-mono text-[11px] font-bold text-blue-600">
+              <span className="font-mono text-xs font-bold text-blue-600">
                 {stats.praKrsDone}/{stats.total} ({stats.total > 0 ? Math.round((stats.praKrsDone / stats.total) * 100) : 0}%)
               </span>
             </div>
@@ -606,7 +581,7 @@ export function StudentConsultationTracker({
                 style={{ width: `${stats.total > 0 ? (stats.praKrsDone / stats.total) * 100 : 0}%` }}
               />
             </div>
-            <div className="text-[10px] text-slate-500 mt-1">
+            <div className="text-xs text-slate-500 mt-1">
               {stats.total - stats.praKrsDone} mahasiswa belum Pra-KRS
             </div>
           </div>
@@ -616,23 +591,23 @@ export function StudentConsultationTracker({
             onClick={() => setSelectedStage(selectedStage === 'SEBELUM_UTS' ? 'ALL' : 'SEBELUM_UTS')}
             className={`p-3 rounded-lg border cursor-pointer transition-all ${
               selectedStage === 'SEBELUM_UTS' 
-                ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/40' 
+                ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/40' 
                 : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="font-semibold text-slate-800 dark:text-slate-200">2. Sebelum UTS</span>
-              <span className="font-mono text-[11px] font-bold text-indigo-600">
+              <span className="font-mono text-xs font-bold text-blue-600">
                 {stats.sebelumUtsDone}/{stats.total} ({stats.total > 0 ? Math.round((stats.sebelumUtsDone / stats.total) * 100) : 0}%)
               </span>
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
               <div 
-                className="bg-indigo-600 h-2 rounded-full transition-all duration-500"
+                className="bg-blue-600 h-2 rounded-full transition-all duration-500"
                 style={{ width: `${stats.total > 0 ? (stats.sebelumUtsDone / stats.total) * 100 : 0}%` }}
               />
             </div>
-            <div className="text-[10px] text-slate-500 mt-1">
+            <div className="text-xs text-slate-500 mt-1">
               {stats.total - stats.sebelumUtsDone} mahasiswa belum evaluasi UTS
             </div>
           </div>
@@ -642,23 +617,23 @@ export function StudentConsultationTracker({
             onClick={() => setSelectedStage(selectedStage === 'SEBELUM_UAS' ? 'ALL' : 'SEBELUM_UAS')}
             className={`p-3 rounded-lg border cursor-pointer transition-all ${
               selectedStage === 'SEBELUM_UAS' 
-                ? 'border-purple-500 bg-purple-50/60 dark:bg-purple-950/40' 
+                ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/40' 
                 : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="font-semibold text-slate-800 dark:text-slate-200">3. Sebelum UAS</span>
-              <span className="font-mono text-[11px] font-bold text-purple-600">
+              <span className="font-mono text-xs font-bold text-blue-600">
                 {stats.sebelumUasDone}/{stats.total} ({stats.total > 0 ? Math.round((stats.sebelumUasDone / stats.total) * 100) : 0}%)
               </span>
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
               <div 
-                className="bg-purple-600 h-2 rounded-full transition-all duration-500"
+                className="bg-blue-600 h-2 rounded-full transition-all duration-500"
                 style={{ width: `${stats.total > 0 ? (stats.sebelumUasDone / stats.total) * 100 : 0}%` }}
               />
             </div>
-            <div className="text-[10px] text-slate-500 mt-1">
+            <div className="text-xs text-slate-500 mt-1">
               {stats.total - stats.sebelumUasDone} mahasiswa belum evaluasi UAS
             </div>
           </div>
@@ -674,7 +649,7 @@ export function StudentConsultationTracker({
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="font-semibold text-slate-800 dark:text-slate-200">4. Evaluasi KHS</span>
-              <span className="font-mono text-[11px] font-bold text-emerald-600">
+              <span className="font-mono text-xs font-bold text-emerald-600">
                 {stats.khsDone}/{stats.total} ({stats.total > 0 ? Math.round((stats.khsDone / stats.total) * 100) : 0}%)
               </span>
             </div>
@@ -684,7 +659,7 @@ export function StudentConsultationTracker({
                 style={{ width: `${stats.total > 0 ? (stats.khsDone / stats.total) * 100 : 0}%` }}
               />
             </div>
-            <div className="text-[10px] text-slate-500 mt-1">
+            <div className="text-xs text-slate-500 mt-1">
               {stats.total - stats.khsDone} mahasiswa belum review KHS
             </div>
           </div>
@@ -716,8 +691,8 @@ export function StudentConsultationTracker({
               onClick={() => setSelectedStatusFilter('BELUM')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                 selectedStatusFilter === 'BELUM'
-                  ? 'bg-rose-600 text-white font-bold shadow-2xs'
-                  : 'text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40'
+                  ? 'bg-red-600 text-white font-bold shadow-2xs'
+                  : 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40'
               }`}
             >
               <XCircle className="w-3.5 h-3.5" />
@@ -758,7 +733,7 @@ export function StudentConsultationTracker({
             <button
               type="button"
               onClick={() => setShowReminderModal(true)}
-              className="px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100 text-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Buat teks pengingat WhatsApp/Email untuk mahasiswa yang belum bimbingan"
             >
               <Send className="w-3.5 h-3.5" />
@@ -769,7 +744,7 @@ export function StudentConsultationTracker({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Ekspor rekap monitoring ke file CSV"
             >
               <Download className="w-3.5 h-3.5" />
@@ -800,7 +775,7 @@ export function StudentConsultationTracker({
               placeholder="Cari NRP, nama mahasiswa, atau kata kunci catatan..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+              className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -811,7 +786,7 @@ export function StudentConsultationTracker({
             <select
               value={selectedStage}
               onChange={(e) => setSelectedStage(e.target.value)}
-              className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium"
+              className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium"
             >
               <option value="ALL">Semua Tahap Monev</option>
               <option value="PRA_KRS">Tahap 1: Pra-KRS</option>
@@ -829,7 +804,7 @@ export function StudentConsultationTracker({
                 setAdviseeScope(e.target.value as 'MY_ADVISEES' | 'ALL');
                 setSelectedStudentIds([]);
               }}
-              className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium"
+              className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium"
             >
               <option value="MY_ADVISEES">Bimbingan Saya</option>
               <option value="ALL">Semua Mahasiswa (Admin/Kaprodi)</option>
@@ -840,7 +815,7 @@ export function StudentConsultationTracker({
           <select
             value={selectedAngkatan}
             onChange={(e) => setSelectedAngkatan(e.target.value)}
-            className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+            className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
           >
             <option value="ALL">Semua Angkatan</option>
             {uniqueAngkatans.map(year => (
@@ -854,8 +829,8 @@ export function StudentConsultationTracker({
 
       {/* Bulk Action Sticky Bar (When students selected) */}
       {selectedStudentIds.length > 0 && (
-        <div className="sticky top-20 z-40 p-3.5 bg-indigo-950 text-white rounded-xl shadow-lg flex items-center justify-between border border-indigo-700/60 animate-fadeIn">
-          <div className="flex items-center gap-2 text-xs font-semibold">
+        <div className="sticky top-20 z-40 p-3.5 bg-blue-950 text-white rounded-xl shadow-lg flex items-center justify-between border border-blue-700/60 animate-fadeIn">
+          <div className="flex items-center gap-2 text-sm font-semibold">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
             <span>{selectedStudentIds.length} mahasiswa terpilih</span>
           </div>
@@ -864,7 +839,7 @@ export function StudentConsultationTracker({
             <button
               type="button"
               onClick={() => setSelectedStudentIds([])}
-              className="px-3 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20 text-white font-medium transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-sm bg-white/10 hover:bg-white/20 text-white font-medium transition-colors cursor-pointer"
             >
               Batal Pilih
             </button>
@@ -872,7 +847,7 @@ export function StudentConsultationTracker({
             <button
               type="button"
               onClick={() => setShowReminderModal(true)}
-              className="px-3 py-1.5 rounded-lg text-xs bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-sm bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               Kirim Pengingat
@@ -881,7 +856,7 @@ export function StudentConsultationTracker({
             <button
               type="button"
               onClick={() => handleCreateFormWithStudents(selectedStudentIds)}
-              className="px-4 py-1.5 rounded-lg text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+              className="px-4 py-1.5 rounded-lg text-sm bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               + Buat Form Monev ({selectedStudentIds.length} Mhs)
@@ -899,7 +874,7 @@ export function StudentConsultationTracker({
               <Users className="w-4 h-4 text-blue-600" />
               Komparasi Mahasiswa & Kartu Konsultasi
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-sm text-slate-500 mt-0.5">
               Menampilkan {filteredList.length} dari total {studentConsultationList.length} mahasiswa bimbingan.
             </p>
           </div>
@@ -908,7 +883,7 @@ export function StudentConsultationTracker({
             <button
               type="button"
               onClick={handleToggleSelectAll}
-              className="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 cursor-pointer"
+              className="text-sm font-medium px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 cursor-pointer"
             >
               {selectedStudentIds.length === filteredList.length && filteredList.length > 0
                 ? 'Batalkan Semua Pilihan'
@@ -918,7 +893,7 @@ export function StudentConsultationTracker({
         </div>
 
         {loading ? (
-          <div className="p-16 text-center text-slate-500 text-xs flex flex-col items-center justify-center">
+          <div className="p-16 text-center text-slate-500 text-sm flex flex-col items-center justify-center">
             <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mb-3"></div>
             <span>Memuat dan mengomparasi data konsultasi mahasiswa...</span>
           </div>
@@ -928,13 +903,13 @@ export function StudentConsultationTracker({
             <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">
               Tidak ada data mahasiswa yang sesuai
             </h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+            <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">
               Coba sesuaikan filter status, tahun akademik, atau kata kunci pencarian.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
+            <table className="w-full text-sm text-left">
               <thead>
                 <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-semibold">
                   <th className="py-3 px-3 w-10 text-center">
@@ -966,7 +941,7 @@ export function StudentConsultationTracker({
                         isSelected 
                           ? 'bg-blue-50/80 dark:bg-blue-950/40' 
                           : isBelum
-                          ? 'bg-rose-50/20 dark:bg-rose-950/10 hover:bg-rose-50/40 dark:hover:bg-rose-950/20'
+                          ? 'bg-red-50/20 dark:bg-red-950/10 hover:bg-red-50/40 dark:hover:bg-red-950/20'
                           : isParsial
                           ? 'hover:bg-amber-50/30 dark:hover:bg-amber-950/20'
                           : 'hover:bg-emerald-50/20 dark:hover:bg-slate-900/60'
@@ -995,10 +970,10 @@ export function StudentConsultationTracker({
                         >
                           {item.mahasiswa.nama}
                           {isBelum && (
-                            <span className="inline-block w-2 h-2 rounded-full bg-rose-500" title="Belum konsultasi" />
+                            <span className="inline-block w-2 h-2 rounded-full bg-red-500" title="Belum konsultasi" />
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500 font-mono">
+                        <div className="text-sm text-slate-500 font-mono">
                           NRP: {item.mahasiswa.nrp}
                         </div>
                       </td>
@@ -1008,7 +983,7 @@ export function StudentConsultationTracker({
                         <div className="font-medium text-slate-800 dark:text-slate-200">
                           {item.mahasiswa.prodi_nama || 'Informatika'}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-sm text-slate-500">
                           Angkatan {item.mahasiswa.angkatan}
                         </div>
                       </td>
@@ -1016,21 +991,21 @@ export function StudentConsultationTracker({
                       {/* Status Badge */}
                       <td className="py-3 px-4 text-center">
                         {isBelum && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 text-[11px] font-bold border border-rose-200 dark:border-rose-900">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 dark:bg-red-950/80 text-red-700 dark:text-red-300 text-sm font-bold border border-red-200 dark:border-red-900">
                             <XCircle className="w-3 h-3" />
                             Belum Konsultasi
                           </span>
                         )}
 
                         {isParsial && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 text-[11px] font-bold border border-amber-200 dark:border-amber-900">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 text-sm font-bold border border-amber-200 dark:border-amber-900">
                             <Clock className="w-3 h-3" />
                             {item.consultationCount}/4 Tahap
                           </span>
                         )}
 
                         {isSudah && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold border border-emerald-200 dark:border-emerald-900">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-sm font-bold border border-emerald-200 dark:border-emerald-900">
                             <CheckCircle2 className="w-3 h-3" />
                             Lengkap
                           </span>
@@ -1124,17 +1099,17 @@ export function StudentConsultationTracker({
                             onClick={() => setSelectedStudentDetail(item)}
                             className="cursor-pointer group"
                           >
-                            <div className="text-[11px] text-slate-800 dark:text-slate-200 line-clamp-2 group-hover:text-blue-600">
+                            <div className="text-sm text-slate-800 dark:text-slate-200 line-clamp-2 group-hover:text-blue-600">
                               &ldquo;{item.temuanList[0].catatan}&rdquo;
                             </div>
                             {item.temuanList.length > 1 && (
-                              <div className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold mt-0.5">
+                              <div className="text-sm text-blue-600 dark:text-blue-400 font-semibold mt-0.5">
                                 + {item.temuanList.length - 1} catatan lainnya
                               </div>
                             )}
                           </div>
                         ) : (
-                          <span className="text-[11px] text-slate-400 italic">
+                          <span className="text-sm text-slate-400 italic">
                             Belum ada catatan bimbingan
                           </span>
                         )}
@@ -1183,16 +1158,16 @@ export function StudentConsultationTracker({
           <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col animate-scaleUp">
             
             {/* Modal Header */}
-            <div className="p-5 bg-linear-to-r from-blue-900 to-indigo-900 text-white flex items-center justify-between">
+            <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
                   <GraduationCap className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     {selectedStudentDetail.mahasiswa.nama}
                   </h3>
-                  <div className="text-xs text-blue-200 font-mono">
+                  <div className="text-sm text-slate-500 dark:text-slate-400 font-mono">
                     NRP: {selectedStudentDetail.mahasiswa.nrp} • {selectedStudentDetail.mahasiswa.prodi_nama || 'Informatika'} (Angkatan {selectedStudentDetail.mahasiswa.angkatan})
                   </div>
                 </div>
@@ -1200,57 +1175,57 @@ export function StudentConsultationTracker({
 
               <button
                 onClick={() => setSelectedStudentDetail(null)}
-                className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Modal Scrollable Body */}
-            <div className="p-5 overflow-y-auto space-y-5 text-xs">
+            <div className="p-5 overflow-y-auto space-y-5 text-sm">
               
               {/* Consultation Status Summary */}
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 <div className="p-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[10px] text-slate-500 mb-1">Pra-KRS</div>
+                  <div className="text-sm text-slate-500 mb-1">Pra-KRS</div>
                   <div className="font-bold flex items-center justify-center gap-1">
                     {selectedStudentDetail.hasPraKrs ? (
                       <span className="text-emerald-600 flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Selesai</span>
                     ) : (
-                      <span className="text-rose-500">Belum</span>
+                      <span className="text-red-500">Belum</span>
                     )}
                   </div>
                 </div>
 
                 <div className="p-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[10px] text-slate-500 mb-1">Sebelum UTS</div>
+                  <div className="text-sm text-slate-500 mb-1">Sebelum UTS</div>
                   <div className="font-bold flex items-center justify-center gap-1">
                     {selectedStudentDetail.hasSebelumUts ? (
                       <span className="text-emerald-600 flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Selesai</span>
                     ) : (
-                      <span className="text-rose-500">Belum</span>
+                      <span className="text-red-500">Belum</span>
                     )}
                   </div>
                 </div>
 
                 <div className="p-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[10px] text-slate-500 mb-1">Sebelum UAS</div>
+                  <div className="text-sm text-slate-500 mb-1">Sebelum UAS</div>
                   <div className="font-bold flex items-center justify-center gap-1">
                     {selectedStudentDetail.hasSebelumUas ? (
                       <span className="text-emerald-600 flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Selesai</span>
                     ) : (
-                      <span className="text-rose-500">Belum</span>
+                      <span className="text-red-500">Belum</span>
                     )}
                   </div>
                 </div>
 
                 <div className="p-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[10px] text-slate-500 mb-1">Review KHS</div>
+                  <div className="text-sm text-slate-500 mb-1">Review KHS</div>
                   <div className="font-bold flex items-center justify-center gap-1">
                     {selectedStudentDetail.hasKhs ? (
                       <span className="text-emerald-600 flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Selesai</span>
                     ) : (
-                      <span className="text-rose-500">Belum</span>
+                      <span className="text-red-500">Belum</span>
                     )}
                   </div>
                 </div>
@@ -1263,27 +1238,27 @@ export function StudentConsultationTracker({
                     <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                     Data Capaian Akademik (Pra-KRS):
                   </h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
                     <div>
-                      <span className="text-slate-500 text-[10px] block">IPS Semester Lalu:</span>
+                      <span className="text-slate-500 text-sm block">IPS Semester Lalu:</span>
                       <strong className="text-slate-900 dark:text-white font-mono text-sm">
                         {selectedStudentDetail.praKrsDetail.ips_sebelumnya || '-'}
                       </strong>
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] block">MK Bernilai D:</span>
+                      <span className="text-slate-500 text-sm block">MK Bernilai D:</span>
                       <strong className="text-slate-900 dark:text-white">
                         {selectedStudentDetail.praKrsDetail.mk_nilai_d || '-'}
                       </strong>
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] block">SKS Pilihan Diprogram:</span>
+                      <span className="text-slate-500 text-sm block">SKS Pilihan Diprogram:</span>
                       <strong className="text-slate-900 dark:text-white font-mono text-sm">
                         {selectedStudentDetail.praKrsDetail.total_sks_pilihan || '0'} SKS
                       </strong>
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] block">Perolehan PK2:</span>
+                      <span className="text-slate-500 text-sm block">Perolehan PK2:</span>
                       <strong className="text-slate-900 dark:text-white">
                         {selectedStudentDetail.praKrsDetail.perolehan_pk2 || '-'}
                       </strong>
@@ -1311,7 +1286,7 @@ export function StudentConsultationTracker({
                           <span className="font-semibold text-blue-600 dark:text-blue-400">
                             {t.jenis.replace('_', ' ')}
                           </span>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-sm text-slate-500">
                             {t.tanggal ? new Date(t.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}
                           </span>
                         </div>
@@ -1332,7 +1307,7 @@ export function StudentConsultationTracker({
                 </h4>
 
                 {selectedStudentDetail.allAttendedForms.length === 0 ? (
-                  <div className="p-4 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-center">
+                  <div className="p-4 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-center">
                     Mahasiswa ini belum terdaftar di formulir Monev Perwalian manapun untuk periode terpilih.
                   </div>
                 ) : (
@@ -1342,11 +1317,11 @@ export function StudentConsultationTracker({
                         <div>
                           <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                             <span>{form.no_dokumen || '051/FORM/PDK/FT/2023'}</span>
-                            <span className="text-[10px] px-2 py-0.2 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold">
+                            <span className="text-sm px-2 py-0.2 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold">
                               {form.jenis_pertemuan}
                             </span>
                           </div>
-                          <div className="text-[11px] text-slate-500 mt-0.5">
+                          <div className="text-sm text-slate-500 mt-0.5">
                             Tanggal: {form.tanggal_pertemuan || '-'} • Semester {form.semester} {form.tahun_ajaran}
                           </div>
                         </div>
@@ -1354,7 +1329,7 @@ export function StudentConsultationTracker({
                         <Link
                           href={`/monev/${form.id}`}
                           target="_blank"
-                          className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 font-semibold flex items-center gap-1 text-xs"
+                          className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 font-semibold flex items-center gap-1 text-sm"
                         >
                           <ExternalLink className="w-3.5 h-3.5" /> Buka Form
                         </Link>
@@ -1371,7 +1346,7 @@ export function StudentConsultationTracker({
               <button
                 type="button"
                 onClick={() => setSelectedStudentDetail(null)}
-                className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-xs cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-sm cursor-pointer"
               >
                 Tutup
               </button>
@@ -1383,7 +1358,7 @@ export function StudentConsultationTracker({
                   setSelectedStudentDetail(null);
                   handleCreateFormWithStudents([studentId]);
                 }}
-                className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 Buat Form Monev Bimbingan Sekarang
@@ -1414,7 +1389,7 @@ export function StudentConsultationTracker({
               </button>
             </div>
 
-            <div className="mt-4 space-y-4 text-xs">
+            <div className="mt-4 space-y-4 text-sm">
               
               {/* Template Stage Selector */}
               <div>
@@ -1466,7 +1441,7 @@ export function StudentConsultationTracker({
                   rows={9}
                   readOnly
                   value={reminderMessageText}
-                  className="w-full text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 p-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white resize-y"
+                  className="w-full text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 p-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white resize-y"
                 />
               </div>
 

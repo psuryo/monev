@@ -784,7 +784,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                 <FileCheck2 className="w-5 h-5 text-blue-600" />
                 {isEditing ? 'Edit Formulir Monev Perwalian' : 'Buat Formulir Monev Perwalian Baru'}
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm text-slate-500">
                 Formulir Resmi FT UKWMS (051/FORM/PDK/FT/2023) • Peserta Terhubung ke Pool Mahasiswa
               </p>
             </div>
@@ -795,7 +795,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
             <button
               type="button"
               onClick={fillSampleData}
-              className="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="text-sm px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Isi form otomatis dengan data sampel"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
@@ -807,7 +807,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
               <button
                 type="button"
                 onClick={() => setActiveTab('form')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer ${
                   activeTab === 'form'
                     ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-2xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -818,7 +818,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
               <button
                 type="button"
                 onClick={() => setActiveTab('preview')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-1 cursor-pointer ${
                   activeTab === 'preview'
                     ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-2xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -836,7 +836,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                 setActiveTab('preview');
                 setTimeout(() => window.print(), 300);
               }}
-              className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-700 dark:hover:bg-slate-600 flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-700 dark:hover:bg-slate-600 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               Cetak / PDF
@@ -847,7 +847,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
               type="button"
               disabled={isSaving}
               onClick={handleSave}
-              className="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               {isSaving ? 'Menyimpan...' : 'Simpan Formulir'}
@@ -894,11 +894,11 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                 {/* Dosen Wali */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
                       Nama Wali Studi / NIK <span className="text-red-500">*</span>
                     </label>
                     {session?.user?.role !== 'ADMIN' && session?.user?.dosen_id && (
-                      <span className="inline-flex items-center gap-1 text-[10px] text-blue-600 dark:text-blue-400 font-medium">
+                      <span className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 font-medium">
                         <Lock className="w-2.5 h-2.5" /> Akun Terverifikasi
                       </span>
                     )}
@@ -908,7 +908,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                     <select
                       value={formData.dosen_id}
                       onChange={(e) => handleDosenChange(e.target.value)}
-                      className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                      className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="">-- Pilih Dosen Wali --</option>
                       {dosens.map(d => (
@@ -918,10 +918,10 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                       ))}
                     </select>
                   ) : (
-                    <div className="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-800 p-2.5 bg-slate-50 dark:bg-slate-900/60 text-slate-800 dark:text-slate-200 font-medium flex items-center justify-between">
+                    <div className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-800 p-2.5 bg-slate-50 dark:bg-slate-900/60 text-slate-800 dark:text-slate-200 font-medium flex items-center justify-between">
                       <div className="truncate">
                         <span className="font-semibold">{formData.dosen_nama || session?.user?.name || 'Dosen Wali'}</span>
-                        <span className="text-slate-500 text-[11px] ml-1.5">(NIK: {formData.dosen_nik || session?.user?.nik || '-'})</span>
+                        <span className="text-slate-500 text-sm ml-1.5">(NIK: {formData.dosen_nik || session?.user?.nik || '-'})</span>
                       </div>
                       <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 ml-2" />
                     </div>
@@ -930,13 +930,13 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
 
                 {/* Program Studi */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Program Studi <span className="text-red-500">*</span>
                   </label>
                   <select
                     value={formData.prodi_id}
                     onChange={(e) => handleProdiChange(e.target.value)}
-                    className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">-- Pilih Program Studi --</option>
                     {prodis.map(p => (
@@ -949,13 +949,13 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
 
                 {/* Tahun Akademik */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Tahun Akademik & Semester <span className="text-red-500">*</span>
                   </label>
                   <select
                     value={formData.tahun_akademik_id}
                     onChange={(e) => handleTahunAkademikChange(e.target.value)}
-                    className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">-- Pilih Periode --</option>
                     {tahunAkademiks.map(ta => (
@@ -970,7 +970,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
 
               {/* Periode Pertemuan Checklist */}
               <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                   Tahap / Jenis Pertemuan Monev <span className="text-red-500">*</span>
                 </label>
 
@@ -997,7 +997,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                         onChange={(e) => setFormData(prev => ({ ...prev, jenis_pertemuan: e.target.value as MonevFormData['jenis_pertemuan'] }))}
                         className="text-blue-600 focus:ring-blue-500"
                       />
-                      <span className="text-xs font-medium leading-tight">{option.label}</span>
+                      <span className="text-sm font-medium leading-tight">{option.label}</span>
                     </label>
                   ))}
                 </div>
@@ -1006,12 +1006,12 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
               {/* Tanggal Pertemuan */}
               <div className="mt-4 flex items-center gap-3">
                 <Calendar className="w-4 h-4 text-slate-400" />
-                <label className="text-xs font-medium text-slate-600 dark:text-slate-400">Tanggal Pertemuan:</label>
+                <label className="text-sm font-medium text-slate-600 dark:text-slate-400">Tanggal Pertemuan:</label>
                 <input
                   type="date"
                   value={formData.tanggal_pertemuan}
                   onChange={(e) => setFormData(prev => ({ ...prev, tanggal_pertemuan: e.target.value }))}
-                  className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 p-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                  className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 p-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                 />
               </div>
 
@@ -1026,11 +1026,11 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                       <Users className="w-4 h-4 text-blue-600" />
                       2. Mahasiswa Dibawah Perwalian (Peserta Pertemuan)
                     </h2>
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                    <span className="text-sm font-semibold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                       {formData.attendees.filter(a => a.mahasiswa_id).length} Mahasiswa Terpilih
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                  <p className="text-sm text-slate-500 mt-1 flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     <span>Mahasiswa wajib dipilih dari <strong>Pool Mahasiswa</strong> atau bimbingan terdaftar. Pengetikan manual dinonaktifkan untuk menjamin integritas data perwalian.</span>
                   </p>
@@ -1041,7 +1041,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                   <button
                     type="button"
                     onClick={openPoolModal}
-                    className="text-xs px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                    className="text-sm px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                     title="Buka jendela pemilihan mahasiswa dari pool secara cepat"
                   >
                     <Search className="w-3.5 h-3.5" /> Pilih dari Pool (Multi-Select)
@@ -1052,7 +1052,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                     <button
                       type="button"
                       onClick={handleAddAllMyAdvisees}
-                      className="text-xs px-3 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 font-medium flex items-center gap-1 transition-colors cursor-pointer"
+                      className="text-sm px-3 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 font-medium flex items-center gap-1 transition-colors cursor-pointer"
                       title="Masukkan semua mahasiswa bimbingan Anda sekaligus"
                     >
                       <UserCheck className="w-3.5 h-3.5" /> Tambah Semua Bimbingan ({myAdvisees.length})
@@ -1063,7 +1063,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                   <button
                     type="button"
                     onClick={addAttendee}
-                    className="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium flex items-center gap-1 transition-colors cursor-pointer"
+                    className="text-sm px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium flex items-center gap-1 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" /> Tambah Baris
                   </button>
@@ -1073,7 +1073,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                     href="/perwalian"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-blue-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 flex items-center gap-1 transition-colors"
+                    className="text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-blue-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 flex items-center gap-1 transition-colors"
                     title="Buka master pool mahasiswa jika ingin mendaftarkan mahasiswa baru"
                   >
                     <ExternalLink className="w-3 h-3" /> Kelola Pool
@@ -1098,14 +1098,14 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                       }`}
                     >
                       <div className="flex items-center gap-3 w-full sm:w-1/2">
-                        <span className="w-6 text-center text-xs font-bold text-slate-400 shrink-0">{idx + 1}.</span>
+                        <span className="w-6 text-center text-sm font-bold text-slate-400 shrink-0">{idx + 1}.</span>
 
                         {/* Select Mahasiswa strictly from Pool */}
                         <div className="w-full">
                           <select
                             value={att.mahasiswa_id}
                             onChange={(e) => updateAttendee(idx, e.target.value)}
-                            className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500 shadow-2xs"
+                            className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500 shadow-2xs"
                           >
                             <option value="">-- Pilih Mahasiswa dari Pool / Bimbingan --</option>
                             
@@ -1155,36 +1155,36 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                       <div className="w-full sm:grow flex items-center justify-between gap-2 pl-9 sm:pl-0">
                         {att.mahasiswa_id && selectedMhs ? (
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200 px-2.5 py-1 rounded-md bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                            <span className="font-mono text-sm font-bold text-slate-800 dark:text-slate-200 px-2.5 py-1 rounded-md bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                               {selectedMhs.nrp}
                             </span>
-                            <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                            <span className="text-sm font-semibold text-slate-900 dark:text-white">
                               {selectedMhs.nama}
                             </span>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-sm text-slate-500">
                               • {selectedMhs.prodi_nama || 'Informatika'} ({selectedMhs.angkatan})
                             </span>
 
                             {isMyAdvisee && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                              <span className="inline-flex items-center gap-1 text-sm font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                                 <ShieldCheck className="w-3 h-3" /> Bimbingan Anda
                               </span>
                             )}
 
                             {isUnassignedPool && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                              <span className="inline-flex items-center gap-1 text-sm font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                                 <Users className="w-3 h-3" /> Pool Mahasiswa
                               </span>
                             )}
 
                             {!isMyAdvisee && !isUnassignedPool && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              <span className="inline-flex items-center gap-1 text-sm font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                                 <User className="w-3 h-3" /> Bimbingan: {selectedMhs.dosen_wali_nama || 'Lain'}
                               </span>
                             )}
                           </div>
                         ) : (
-                          <div className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1.5 italic">
+                          <div className="text-sm text-amber-600 dark:text-amber-400 flex items-center gap-1.5 italic">
                             <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                             <span>Silakan pilih mahasiswa dari menu dropdown pool di sebelah kiri</span>
                           </div>
@@ -1216,7 +1216,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                     <Layers className="w-4 h-4 text-blue-600" />
                     3. Temuan Hasil Pertemuan Mahasiswa-Wali Studi (Catatan Bimbingan)
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-sm text-slate-500 mt-0.5">
                     Hubungkan temuan ke mahasiswa tertentu dari daftar peserta di atas, atau pilih <span className="font-semibold text-blue-600 dark:text-blue-400">Umum / Global</span> untuk catatan kelompok.
                   </p>
                 </div>
@@ -1224,22 +1224,22 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                 <button
                   type="button"
                   onClick={addTemuanRow}
-                  className="text-xs px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 font-medium flex items-center gap-1 transition-colors cursor-pointer"
+                  className="text-sm px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 font-medium flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" /> Tambah Temuan
                 </button>
               </div>
 
               {/* Recall & Filter Tabs */}
-              <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-4 text-xs">
-                <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1 mr-1">
+              <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-4 text-sm">
+                <span className="text-sm font-semibold text-slate-500 flex items-center gap-1 mr-1">
                   <Filter className="w-3 h-3" /> Filter Recall:
                 </span>
 
                 <button
                   type="button"
                   onClick={() => setSelectedTemuanFilter('ALL')}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md text-sm font-medium transition-all cursor-pointer ${
                     selectedTemuanFilter === 'ALL'
                       ? 'bg-blue-600 text-white shadow-2xs'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
@@ -1251,7 +1251,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                 <button
                   type="button"
                   onClick={() => setSelectedTemuanFilter('GLOBAL')}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-sm font-medium transition-all cursor-pointer ${
                     selectedTemuanFilter === 'GLOBAL'
                       ? 'bg-blue-600 text-white shadow-2xs'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
@@ -1267,7 +1267,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                       key={aIdx}
                       type="button"
                       onClick={() => setSelectedTemuanFilter(att.mahasiswa_id)}
-                      className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                      className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-sm font-medium transition-all cursor-pointer ${
                         selectedTemuanFilter === att.mahasiswa_id
                           ? 'bg-emerald-600 text-white shadow-2xs'
                           : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
@@ -1301,17 +1301,17 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold flex items-center justify-center">
+                          <span className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-bold flex items-center justify-center">
                             {idx + 1}
                           </span>
 
                           {/* Target Type Selector strictly using pool attendees */}
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[11px] text-slate-500 font-medium">Kategori / Target:</span>
+                            <span className="text-sm text-slate-500 font-medium">Kategori / Target:</span>
                             <select
                               value={t.mahasiswa_id || 'GLOBAL'}
                               onChange={(e) => updateTemuanTarget(idx, e.target.value)}
-                              className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-1 px-2.5 bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500"
+                              className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-1 px-2.5 bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500"
                             >
                               <option value="GLOBAL">🌐 Umum / Global (Semua Mahasiswa)</option>
                               
@@ -1344,11 +1344,11 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                         {/* Status Badge & Delete Action */}
                         <div className="flex items-center gap-2">
                           {t.mahasiswa_id ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                            <span className="inline-flex items-center gap-1 text-sm font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                               <User className="w-3 h-3" /> Mahasiswa: {t.mahasiswa_nama || t.mahasiswa_nrp || 'Spesifik'}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
+                            <span className="inline-flex items-center gap-1 text-sm font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
                               <Globe className="w-3 h-3" /> Catatan Umum
                             </span>
                           )}
@@ -1374,7 +1374,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                           : `Catatan temuan umum / kelompok: kebijakan prodi, evaluasi perkuliahan bersama, atau kesepakatan umum...`}
                         value={t.hasil_temuan}
                         onChange={(e) => updateTemuan(idx, e.target.value)}
-                        className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 transition-all resize-y"
+                        className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 p-2.5 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 transition-all resize-y"
                       />
                     </div>
                   );
@@ -1394,19 +1394,19 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                     <Sparkles className="w-4 h-4 text-amber-600" />
                     4. Diisi Saat Pra-KRS Oleh Dosen PA
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm text-slate-500">
                     Evaluasi capaian IPS semester lalu, mata kuliah bernilai D, jumlah SKS pilihan, dan poin PK2 untuk peserta yang terdaftar.
                   </p>
                 </div>
                 {formData.jenis_pertemuan !== 'PRA_KRS' && (
-                  <span className="text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2 py-1 rounded">
+                  <span className="text-sm bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2 py-1 rounded">
                     Opsional jika bukan periode Pra-KRS
                   </span>
                 )}
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
+                <table className="w-full text-sm text-left">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-900">
                       <th className="py-2 px-2 w-8 text-center">No</th>
@@ -1434,10 +1434,10 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                                 <span className="font-semibold text-slate-800 dark:text-slate-200 block">
                                   {att.nama}
                                 </span>
-                                <span className="text-[10px] font-mono text-slate-500">{att.nrp}</span>
+                                <span className="text-sm font-mono text-slate-500">{att.nrp}</span>
                               </div>
                             ) : (
-                              <span className="text-amber-600 dark:text-amber-400 italic text-[11px]">
+                              <span className="text-amber-600 dark:text-amber-400 italic text-sm">
                                 (Belum dipilih pada bagian 2)
                               </span>
                             )}
@@ -1451,7 +1451,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                               placeholder="3.50"
                               value={pk.ips_sebelumnya}
                               onChange={(e) => updatePraKrsField(idx, 'ips_sebelumnya', e.target.value)}
-                              className="w-full text-center text-xs rounded border border-slate-300 dark:border-slate-700 p-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                              className="w-full text-center text-sm rounded border border-slate-300 dark:border-slate-700 p-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                             />
                           </td>
                           <td className="py-2 px-2">
@@ -1460,7 +1460,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                               placeholder="Contoh: Kalkulus I, Pemrograman..."
                               value={pk.mk_nilai_d}
                               onChange={(e) => updatePraKrsField(idx, 'mk_nilai_d', e.target.value)}
-                              className="w-full text-xs rounded border border-slate-300 dark:border-slate-700 p-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                              className="w-full text-sm rounded border border-slate-300 dark:border-slate-700 p-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                             />
                           </td>
                           <td className="py-2 px-2">
@@ -1470,7 +1470,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                               placeholder="6"
                               value={pk.total_sks_pilihan}
                               onChange={(e) => updatePraKrsField(idx, 'total_sks_pilihan', e.target.value)}
-                              className="w-full text-center text-xs rounded border border-slate-300 dark:border-slate-700 p-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                              className="w-full text-center text-sm rounded border border-slate-300 dark:border-slate-700 p-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                             />
                           </td>
                           <td className="py-2 px-2">
@@ -1479,7 +1479,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                               placeholder="Contoh: 75 Poin"
                               value={pk.perolehan_pk2}
                               onChange={(e) => updatePraKrsField(idx, 'perolehan_pk2', e.target.value)}
-                              className="w-full text-center text-xs rounded border border-slate-300 dark:border-slate-700 p-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                              className="w-full text-center text-sm rounded border border-slate-300 dark:border-slate-700 p-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                             />
                           </td>
                         </tr>
@@ -1509,7 +1509,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
               <button
                 type="button"
                 onClick={() => router.push('/')}
-                className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer"
               >
                 Batal
               </button>
@@ -1517,7 +1517,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                 type="button"
                 disabled={isSaving}
                 onClick={handleSave}
-                className="px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 <Save className="w-4 h-4" />
                 {isSaving ? 'Menyimpan...' : 'Simpan Formulir Monev'}
@@ -1535,21 +1535,21 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
             
             {/* Control Bar for Preview */}
             <div className="no-print w-full max-w-4xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 rounded-lg mb-4 flex items-center justify-between shadow-xs">
-              <div className="text-xs text-slate-600 dark:text-slate-400">
+              <div className="text-sm text-slate-600 dark:text-slate-400">
                 📄 <strong>Pratinjau Cetak:</strong> Format A4 resmi 1:1 sesuai standar Fakultas Teknik UKWMS.
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setActiveTab('form')}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 cursor-pointer"
                 >
                   ✏️ Kembali Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" /> Cetak / Simpan PDF
                 </button>
@@ -1582,7 +1582,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                   <Users className="w-5 h-5 text-blue-600" />
                   Pilih Peserta Pertemuan dari Pool Mahasiswa
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-sm text-slate-500 mt-0.5">
                   Centang mahasiswa yang mengikuti pertemuan bimbingan ini.
                 </p>
               </div>
@@ -1607,7 +1607,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                     placeholder="Cari berdasarkan nama mahasiswa, NRP, atau program studi..."
                     value={modalSearchQuery}
                     onChange={(e) => setModalSearchQuery(e.target.value)}
-                    className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 pl-9 pr-3 py-2 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 pl-9 pr-3 py-2 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
@@ -1615,7 +1615,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                   <select
                     value={modalAngkatanFilter}
                     onChange={(e) => setModalAngkatanFilter(e.target.value)}
-                    className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 p-2 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                    className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 p-2 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                   >
                     <option value="ALL">Semua Angkatan</option>
                     {uniqueAngkatans.map(year => (
@@ -1631,7 +1631,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                   <button
                     type="button"
                     onClick={() => setModalTabFilter('ALL')}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-sm font-medium transition-all cursor-pointer ${
                       modalTabFilter === 'ALL'
                         ? 'bg-blue-600 text-white shadow-2xs'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
@@ -1643,7 +1643,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                   <button
                     type="button"
                     onClick={() => setModalTabFilter('MY_ADVISEES')}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-sm font-medium transition-all cursor-pointer ${
                       modalTabFilter === 'MY_ADVISEES'
                         ? 'bg-emerald-600 text-white shadow-2xs'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
@@ -1655,7 +1655,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                   <button
                     type="button"
                     onClick={() => setModalTabFilter('AVAILABLE')}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-sm font-medium transition-all cursor-pointer ${
                       modalTabFilter === 'AVAILABLE'
                         ? 'bg-amber-600 text-white shadow-2xs'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
@@ -1667,7 +1667,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                   <button
                     type="button"
                     onClick={() => setModalTabFilter('OTHER')}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-sm font-medium transition-all cursor-pointer ${
                       modalTabFilter === 'OTHER'
                         ? 'bg-slate-700 text-white shadow-2xs'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
@@ -1681,7 +1681,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                   <button
                     type="button"
                     onClick={handleSelectAllInModal}
-                    className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                   >
                     Pilih/Batal Semua Tampil
                   </button>
@@ -1689,7 +1689,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                     <button
                       type="button"
                       onClick={handleSelectMyAdviseesInModal}
-                      className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                      className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                     >
                       Pilih Semua Bimbingan
                     </button>
@@ -1702,7 +1702,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
             {/* Modal Student List Table */}
             <div className="overflow-y-auto max-h-[50vh] p-4 divide-y divide-slate-100 dark:divide-slate-800">
               {modalFilteredStudents.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-500">
+                <div className="p-8 text-center text-sm text-slate-500">
                   Tidak ada mahasiswa yang sesuai dengan filter pencarian.
                 </div>
               ) : (
@@ -1727,14 +1727,14 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                         />
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                            <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
                               {m.nrp}
                             </span>
-                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                               {m.nama}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-sm text-slate-500">
                             {m.prodi_nama || 'Informatika'} • Angkatan {m.angkatan}
                           </p>
                         </div>
@@ -1742,15 +1742,15 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
 
                       <div className="flex items-center gap-2">
                         {isMyAdvisee ? (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                          <span className="text-sm font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                             Bimbingan Anda
                           </span>
                         ) : isUnassigned ? (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                          <span className="text-sm font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                             Pool Bebas
                           </span>
                         ) : (
-                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                          <span className="text-sm font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                             Wali: {m.dosen_wali_nama || 'Lain'}
                           </span>
                         )}
@@ -1763,7 +1763,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
 
             {/* Modal Footer */}
             <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-950">
-              <div className="text-xs text-slate-600 dark:text-slate-400">
+              <div className="text-sm text-slate-600 dark:text-slate-400">
                 <span className="font-bold text-blue-600 dark:text-blue-400">{modalSelectedStudentIds.length}</span> mahasiswa terpilih
               </div>
 
@@ -1771,14 +1771,14 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
                 <button
                   type="button"
                   onClick={() => setShowPoolModal(false)}
-                  className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
                   onClick={handleApplyPoolModalSelection}
-                  className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <CheckCircle className="w-3.5 h-3.5" />
                   Terapkan ke Formulir ({modalSelectedStudentIds.length})

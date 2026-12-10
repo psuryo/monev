@@ -2,20 +2,19 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { 
-  BookOpen, 
-  Plus, 
-  Search, 
-  Edit3, 
-  Trash2, 
-  Building2, 
-  Layers, 
-  CheckCircle2, 
-  X, 
-  Save, 
+import {
+  BookOpen,
+  Plus,
+  Search,
+  Edit3,
+  Trash2,
+  Building2,
+  Layers,
+  CheckCircle2,
+  X,
+  Save,
   FileText,
   AlertCircle,
-  GraduationCap,
   Calendar
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
@@ -23,7 +22,7 @@ import { Navbar } from '@/components/Navbar';
 import { MataKuliah, Prodi } from '@/types/monev';
 import { getErrorMessage } from '@/lib/errors';
 import { canManageMataKuliah } from '@/lib/permissions';
-import { useConfirm, useToast } from '@/components/ui';
+import { useConfirm, useToast, PageHeader, Button, buttonClasses } from '@/components/ui';
 
 export default function MataKuliahPage() {
   const confirm = useConfirm();
@@ -242,45 +241,26 @@ export default function MataKuliahPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         {/* Banner Section */}
-        <div className="bg-linear-to-r from-indigo-900 via-blue-900 to-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-md mb-8 relative overflow-hidden">
-          <div className="relative z-10 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-xs font-semibold backdrop-blur">
-                <BookOpen className="w-3.5 h-3.5" /> Database Kurikulum
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 text-xs font-semibold backdrop-blur">
-                <GraduationCap className="w-3.5 h-3.5" /> Fakultas Teknik UKWMS
-              </span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Master Data Mata Kuliah
-            </h1>
-            <p className="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
-              Daftar mata kuliah per program studi dan tahun kurikulum untuk pengisian otomatis formulir Monev Peninjauan Soal & BAP (Form 047) serta pemetaan kurikulum perkuliahan.
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+        <PageHeader
+          className="mb-8"
+          eyebrow="Master Data · Kurikulum"
+          title="Mata Kuliah"
+          description="Mata kuliah per program studi dan tahun kurikulum, dipakai untuk mengisi otomatis formulir Review Soal & BAP (Form 047)."
+          actions={
+            <>
               {canManage && (
-                <button
-                  type="button"
-                  onClick={openAddModal}
-                  className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xs transition-all hover:scale-[1.02] cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  Tambah Mata Kuliah Baru
-                </button>
+                <Button onClick={openAddModal}>
+                  <Plus className="w-4 h-4" aria-hidden />
+                  Tambah Mata Kuliah
+                </Button>
               )}
-              <Link
-                href="/review-soal"
-                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all"
-              >
-                <FileText className="w-4 h-4" />
-                Buka Monev Review Soal
+              <Link href="/review-soal" className={buttonClasses({ variant: 'secondary' })}>
+                <FileText className="w-4 h-4" aria-hidden />
+                Review Soal
               </Link>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-8">
@@ -305,7 +285,7 @@ export default function MataKuliahPage() {
           </div>
 
           <div className="bg-white dark:bg-slate-950 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
               <Layers className="w-6 h-6" />
             </div>
             <div>
@@ -336,7 +316,7 @@ export default function MataKuliahPage() {
                 placeholder="Cari kode, nama MK, atau kurikulum..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
               />
             </div>
 
@@ -344,7 +324,7 @@ export default function MataKuliahPage() {
             <select
               value={selectedKurikulum}
               onChange={(e) => setSelectedKurikulum(e.target.value)}
-              className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium"
+              className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium"
             >
               <option value="ALL">Semua Kurikulum</option>
               {availableKurikulums.map(k => (
@@ -356,7 +336,7 @@ export default function MataKuliahPage() {
             <select
               value={selectedProdi}
               onChange={(e) => setSelectedProdi(e.target.value)}
-              className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+              className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
             >
               <option value="ALL">Semua Program Studi</option>
               {prodis.map(p => (
@@ -368,7 +348,7 @@ export default function MataKuliahPage() {
             <select
               value={selectedSemester}
               onChange={(e) => setSelectedSemester(e.target.value)}
-              className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+              className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
             >
               <option value="ALL">Semua Semester (1-8)</option>
               {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
@@ -381,7 +361,7 @@ export default function MataKuliahPage() {
             <button
               type="button"
               onClick={openAddModal}
-              className="text-xs font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center gap-1.5 shadow-2xs cursor-pointer"
+              className="text-sm font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> Tambah Mata Kuliah
             </button>
@@ -398,12 +378,12 @@ export default function MataKuliahPage() {
             <div className="p-12 text-center">
               <BookOpen className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-3" />
               <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">Belum ada data mata kuliah</h3>
-              <p className="text-xs text-slate-500 mt-1">Tambahkan mata kuliah baru untuk program studi dan kurikulum terpilih.</p>
+              <p className="text-sm text-slate-500 mt-1">Tambahkan mata kuliah baru untuk program studi dan kurikulum terpilih.</p>
               {canManage && (
                 <button
                   type="button"
                   onClick={openAddModal}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Tambah MK Sekarang
                 </button>
@@ -411,7 +391,7 @@ export default function MataKuliahPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
+              <table className="w-full text-sm text-left">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-semibold">
                     <th className="py-3 px-4 w-12 text-center">No</th>
@@ -442,12 +422,12 @@ export default function MataKuliahPage() {
                         {course.nama}
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <span className="inline-flex items-center gap-1 font-mono font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/80 text-[11px]">
+                        <span className="inline-flex items-center gap-1 font-mono font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/80 text-xs">
                           {course.kurikulum || '2024'}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <span className="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                        <span className="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                           Semester {course.semester}
                         </span>
                       </td>
@@ -473,7 +453,7 @@ export default function MataKuliahPage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteCourse(course.id, course.nama)}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-slate-800 cursor-pointer"
                             title="Hapus Mata Kuliah"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -514,7 +494,7 @@ export default function MataKuliahPage() {
             </div>
 
             {modalError && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2">
+              <div className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-sm flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{modalError}</span>
               </div>
@@ -522,13 +502,13 @@ export default function MataKuliahPage() {
 
             <form onSubmit={handleSaveCourse} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Program Studi *
                 </label>
                 <select
                   value={modalForm.prodi_id}
                   onChange={(e) => setModalForm({ ...modalForm, prodi_id: e.target.value })}
-                  className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                  className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
                 >
                   <option value="">-- Pilih Program Studi --</option>
                   {prodis.map(p => (
@@ -538,7 +518,7 @@ export default function MataKuliahPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Kode Mata Kuliah * (misal: INF401)
                 </label>
                 <input
@@ -546,12 +526,12 @@ export default function MataKuliahPage() {
                   placeholder="Contoh: INF401"
                   value={modalForm.kode}
                   onChange={(e) => setModalForm({ ...modalForm, kode: e.target.value.toUpperCase() })}
-                  className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-mono uppercase"
+                  className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-mono uppercase"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Nama Mata Kuliah *
                 </label>
                 <input
@@ -559,13 +539,13 @@ export default function MataKuliahPage() {
                   placeholder="Contoh: Pemrograman Web"
                   value={modalForm.nama}
                   onChange={(e) => setModalForm({ ...modalForm, nama: e.target.value })}
-                  className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                  className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Kurikulum (Tahun) *
                   </label>
                   <input
@@ -573,7 +553,7 @@ export default function MataKuliahPage() {
                     placeholder="Contoh: 2024"
                     value={modalForm.kurikulum}
                     onChange={(e) => setModalForm({ ...modalForm, kurikulum: e.target.value })}
-                    className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-mono"
+                    className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-mono"
                   />
                   <div className="flex gap-1 mt-1.5">
                     {['2020', '2024', '2025'].map((yr) => (
@@ -581,7 +561,7 @@ export default function MataKuliahPage() {
                         key={yr}
                         type="button"
                         onClick={() => setModalForm({ ...modalForm, kurikulum: yr })}
-                        className={`text-[10px] px-1.5 py-0.5 rounded border ${
+                        className={`text-sm px-1.5 py-0.5 rounded border ${
                           modalForm.kurikulum === yr 
                             ? 'bg-amber-100 dark:bg-amber-950/80 border-amber-300 text-amber-800 dark:text-amber-200 font-bold' 
                             : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
@@ -594,13 +574,13 @@ export default function MataKuliahPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Semester *
                   </label>
                   <select
                     value={modalForm.semester}
                     onChange={(e) => setModalForm({ ...modalForm, semester: Number(e.target.value) })}
-                    className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                    className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
                       <option key={s} value={s}>Sem {s}</option>
@@ -609,7 +589,7 @@ export default function MataKuliahPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Bobot SKS *
                   </label>
                   <input
@@ -618,12 +598,12 @@ export default function MataKuliahPage() {
                     max={12}
                     value={modalForm.sks}
                     onChange={(e) => setModalForm({ ...modalForm, sks: Number(e.target.value) })}
-                    className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                    className="w-full text-sm rounded-xl border border-slate-300 dark:border-slate-700 p-2.5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
                   />
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900 text-[11px] text-blue-700 dark:text-blue-300 leading-relaxed">
+              <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900 text-sm text-blue-700 dark:text-blue-300 leading-relaxed">
                 💡 <strong>Info Kurikulum:</strong> Memungkinkan nomor/kode mata kuliah yang sama digunakan secara terpisah untuk tahun kurikulum yang berbeda (misal: 2024, 2025). Pada kurikulum yang sama, sistem akan menolak mata kuliah dengan nomor/kode yang sama.
               </div>
 
@@ -631,14 +611,14 @@ export default function MataKuliahPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {saving ? 'Menyimpan...' : 'Simpan Mata Kuliah'}

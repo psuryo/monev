@@ -12,17 +12,15 @@ import {
   Search,
   Calendar,
   CheckCircle2,
-  ShieldCheck,
   GraduationCap,
   Users,
-  ArrowRight,
   RotateCcw,
   X,
-  ClipboardCheck,
+  ClipboardCheck
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { MonevFormData, Prodi } from '@/types/monev';
-import { useConfirm, useToast } from '@/components/ui';
+import { useConfirm, useToast, PageHeader, buttonClasses } from '@/components/ui';
 import { formatPeriod, usePeriod } from '@/components/PeriodProvider';
 
 function formatJenisPertemuan(jenis: string) {
@@ -40,12 +38,12 @@ function formatJenisPertemuan(jenis: string) {
     case 'SEBELUM_UAS':
       return {
         label: 'Sebelum UAS',
-        badgeClass: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300',
+        badgeClass: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300',
       };
     case 'KHS':
       return {
         label: 'KHS',
-        badgeClass: 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300',
+        badgeClass: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300',
       };
     default:
       return {
@@ -184,48 +182,24 @@ export default function DaftarFormPerwalianPage() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Banner Section */}
-        <div className="bg-linear-to-r from-slate-900 via-blue-950 to-indigo-900 text-white rounded-2xl p-6 sm:p-8 shadow-md mb-8 relative overflow-hidden">
-          <div className="relative z-10 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-xs font-semibold backdrop-blur">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Standar Dokumen ISO: 051/FORM/PDK/FT/2023
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-semibold backdrop-blur">
-                <ShieldCheck className="w-3.5 h-3.5" /> Monev Perwalian Mahasiswa
-              </span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Daftar Form Perwalian
-            </h1>
-            <p className="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
-              Arsip dan daftar formulir bimbingan serta konsultasi perwalian mahasiswa (Form 051) yang telah dibuat di lingkungan Fakultas Teknik UKWMS.
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Link
-                href="/monev/new"
-                className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xs transition-all hover:scale-[1.02]"
-              >
-                <PlusCircle className="w-4 h-4" />
-                Buat Formulir Perwalian Baru
+        <PageHeader
+          className="mb-8"
+          eyebrow="Perwalian · Form 051/FORM/PDK/FT/2023"
+          title="Daftar Form Perwalian"
+          description="Arsip formulir bimbingan dan konsultasi perwalian mahasiswa di Fakultas Teknik UKWMS."
+          actions={
+            <>
+              <Link href="/monev/new" className={buttonClasses()}>
+                <PlusCircle className="w-4 h-4" aria-hidden />
+                Buat Formulir Perwalian
               </Link>
-              <Link
-                href="/perwalian"
-                className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl backdrop-blur transition-all"
-              >
-                <Users className="w-4 h-4" />
+              <Link href="/perwalian" className={buttonClasses({ variant: 'secondary' })}>
+                <Users className="w-4 h-4" aria-hidden />
                 Mahasiswa Bimbingan
               </Link>
-              <Link
-                href="/"
-                className="inline-flex items-center gap-2 text-slate-300 hover:text-white text-xs sm:text-sm px-3 py-2 transition-colors"
-              >
-                Kembali ke Dashboard <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
@@ -272,7 +246,7 @@ export default function DaftarFormPerwalianPage() {
                   placeholder="Cari dosen wali, nama mahasiswa, NRP, atau no. dokumen..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 pl-9 pr-8 py-2 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                  className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 pl-9 pr-8 py-2 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
                 />
                 {searchQuery && (
                   <button
@@ -290,7 +264,7 @@ export default function DaftarFormPerwalianPage() {
               <select
                 value={selectedProdi}
                 onChange={(e) => setSelectedProdi(e.target.value)}
-                className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
               >
                 <option value="ALL">Semua Program Studi</option>
                 {prodis.map(p => (
@@ -302,7 +276,7 @@ export default function DaftarFormPerwalianPage() {
               <select
                 value={selectedJenis}
                 onChange={(e) => setSelectedJenis(e.target.value)}
-                className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
               >
                 <option value="ALL">Semua Periode</option>
                 <option value="PRA_KRS">Pra KRS</option>
@@ -318,7 +292,7 @@ export default function DaftarFormPerwalianPage() {
                   value={allPeriods ? 'ALL' : 'CURRENT'}
                   onChange={(e) => setAllPeriods(e.target.value === 'ALL')}
                   aria-label="Periode akademik"
-                  className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                  className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
                 >
                   <option value="CURRENT">Periode {formatPeriod(period)}</option>
                   <option value="ALL">Semua periode</option>
@@ -329,7 +303,7 @@ export default function DaftarFormPerwalianPage() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1 text-xs px-2.5 py-2 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-sm px-2.5 py-2 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset</span>
@@ -345,13 +319,13 @@ export default function DaftarFormPerwalianPage() {
             </Link>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800/60">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800/60">
             <span>
               Menampilkan <strong className="text-slate-800 dark:text-slate-200">{filteredForms.length}</strong> dari{' '}
               <strong className="text-slate-800 dark:text-slate-200">{forms.length}</strong> formulir perwalian
               {hasActiveFilters ? ' (tersaring)' : ''}
             </span>
-            <span className="text-[10px] bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 px-2 py-0.5 rounded-full font-medium">
+            <span className="text-xs bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 px-2 py-0.5 rounded-full font-medium">
               Standar ISO 051
             </span>
           </div>
@@ -370,7 +344,7 @@ export default function DaftarFormPerwalianPage() {
               <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">
                 {hasActiveFilters ? 'Tidak ada formulir yang cocok dengan filter' : 'Belum ada formulir Perwalian'}
               </h3>
-              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
                 {hasActiveFilters
                   ? 'Coba sesuaikan kata kunci pencarian atau reset filter yang aktif.'
                   : 'Buat formulir monitoring dan evaluasi perwalian mahasiswa (Form 051).'}
@@ -379,7 +353,7 @@ export default function DaftarFormPerwalianPage() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Reset Filter
                 </button>
@@ -394,7 +368,7 @@ export default function DaftarFormPerwalianPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
+              <table className="w-full text-sm text-left">
                 <thead>
                   <tr className="bg-slate-50/80 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-semibold">
                     <th className="py-3 px-4">No. Dokumen &amp; Tanggal</th>
@@ -419,7 +393,7 @@ export default function DaftarFormPerwalianPage() {
                           <div className="font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors">
                             {form.no_dokumen || '051/FORM/PDK/FT/2023'}
                           </div>
-                          <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                          <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                             <Calendar className="w-3 h-3 text-slate-400" />
                             {form.tanggal_pertemuan
                               ? new Date(form.tanggal_pertemuan).toLocaleDateString('id-ID', {
@@ -437,12 +411,12 @@ export default function DaftarFormPerwalianPage() {
                             <span>{form.dosen_nama || 'Dosen Wali'}</span>
                           </div>
                           {form.dosen_nik && (
-                            <div className="text-[10px] text-slate-500 mt-0.5">NIK: {form.dosen_nik}</div>
+                            <div className="text-xs text-slate-500 mt-0.5">NIK: {form.dosen_nik}</div>
                           )}
                         </td>
 
                         <td className="py-3.5 px-4">
-                          <span className="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-[11px]">
+                          <span className="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-xs">
                             {form.prodi_nama || 'Informatika'}
                           </span>
                         </td>
@@ -451,7 +425,7 @@ export default function DaftarFormPerwalianPage() {
                           <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-semibold text-[10.5px] ${jenisInfo.badgeClass}`}>
                             {jenisInfo.label}
                           </span>
-                          <div className="text-[10px] text-slate-500 mt-0.5">
+                          <div className="text-xs text-slate-500 mt-0.5">
                             {form.semester ? `Semester ${form.semester}` : ''}
                             {form.tahun_ajaran ? ` • ${form.tahun_ajaran}` : ''}
                           </div>
@@ -462,7 +436,7 @@ export default function DaftarFormPerwalianPage() {
                             <Users className="w-3.5 h-3.5 text-slate-400" />
                             <span>{form.attendees?.length || 0} Mahasiswa</span>
                           </div>
-                          <div className="text-[10px] text-slate-500 truncate max-w-42.5 mt-0.5">
+                          <div className="text-xs text-slate-500 truncate max-w-42.5 mt-0.5">
                             {form.attendees?.map(a => a.nama).filter(Boolean).slice(0, 2).join(', ')}
                             {(form.attendees?.length || 0) > 2 ? '...' : ''}
                           </div>

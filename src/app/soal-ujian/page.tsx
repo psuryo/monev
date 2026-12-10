@@ -19,15 +19,14 @@ import {
   AlertCircle,
   FileCheck2,
   ClipboardCheck,
-  ArrowRight,
   RefreshCw,
-  HardDrive,
+  HardDrive
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { MataKuliahSearchSelect } from '@/components/MataKuliahSearchSelect';
 import { Dosen, MataKuliah, Prodi, SoalUjianAssignment } from '@/types/monev';
 import { isDosen, isMonev } from '@/lib/permissions';
-import { useConfirm, useToast } from '@/components/ui';
+import { useConfirm, useToast, PageHeader, Button, buttonClasses, StatusBadge } from '@/components/ui';
 
 function formatFileSize(bytes: number): string {
   if (!bytes) return '0 B';
@@ -359,63 +358,36 @@ export default function SoalUjianPage() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Banner */}
-        <div className="bg-linear-to-r from-slate-900 via-blue-950 to-indigo-900 text-white rounded-2xl p-6 sm:p-8 shadow-md mb-8 relative overflow-hidden">
-          <div className="relative z-10 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-xs font-semibold backdrop-blur">
-                <Upload className="w-3.5 h-3.5" /> Modul Distribusi Soal PDF
+        <PageHeader
+          className="mb-8"
+          eyebrow="Soal Ujian"
+          title="Unggah & Penugasan Soal Ujian"
+          description={
+            <>
+              Dosen mengunggah berkas soal ujian (PDF), lalu Tim Monev menugaskan dosen peninjau untuk mengevaluasinya.
+              <span className="mt-2 flex">
+                <StatusBadge tone={driveConfigured ? 'success' : 'warning'}>
+                  <HardDrive className="w-3.5 h-3.5" aria-hidden />
+                  {driveConfigured ? 'Penyimpanan: Google Drive' : 'Penyimpanan: database (Google Drive belum diatur)'}
+                </StatusBadge>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-semibold backdrop-blur">
-                <UserCheck className="w-3.5 h-3.5" /> Penugasan Dosen Peninjau
-              </span>
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur ${
-                  driveConfigured
-                    ? 'bg-sky-500/20 text-sky-200'
-                    : 'bg-amber-500/20 text-amber-200'
-                }`}
-              >
-                <HardDrive className="w-3.5 h-3.5" />
-                {driveConfigured
-                  ? 'Penyimpanan: Google Drive (PDF)'
-                  : 'Penyimpanan: Database Fallback (Set env Google Drive)'}
-              </span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Unggah & Penugasan Review Soal Ujian
-            </h1>
-            <p className="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
-              Setiap dosen dapat mengunggah berkas soal ujian (PDF). Tim Monev menugaskan dosen peninjau (termasuk diri sendiri) untuk melakukan evaluasi soal.
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            </>
+          }
+          actions={
+            <>
               {canUploadSoal && (
-                <button
-                  type="button"
-                  onClick={openUploadModal}
-                  className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xs transition-all hover:scale-[1.02] cursor-pointer"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  {canAssignReviewer ? 'Unggah & Tugaskan Soal (PDF)' : 'Unggah Soal (PDF)'}
-                </button>
+                <Button onClick={openUploadModal}>
+                  <PlusCircle className="w-4 h-4" aria-hidden />
+                  {canAssignReviewer ? 'Unggah & Tugaskan Soal' : 'Unggah Soal (PDF)'}
+                </Button>
               )}
-              <Link
-                href="/review-soal"
-                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition-colors"
-              >
-                <FileCheck2 className="w-4 h-4" />
-                Daftar Form Review Soal (047)
+              <Link href="/review-soal" className={buttonClasses({ variant: 'secondary' })}>
+                <FileCheck2 className="w-4 h-4" aria-hidden />
+                Form Review Soal
               </Link>
-              <Link
-                href="/"
-                className="inline-flex items-center gap-2 text-slate-300 hover:text-white text-xs sm:text-sm px-3 py-2 transition-colors"
-              >
-                Dashboard <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -425,17 +397,17 @@ export default function SoalUjianPage() {
             </div>
             <div>
               <div className="text-xl font-extrabold">{stats.total}</div>
-              <div className="text-[11px] text-slate-500">Total Soal PDF</div>
+              <div className="text-xs text-slate-500">Total Soal PDF</div>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
               <div className="text-xl font-extrabold">{stats.mine}</div>
-              <div className="text-[11px] text-slate-500">Ditugaskan ke Saya</div>
+              <div className="text-xs text-slate-500">Ditugaskan ke Saya</div>
             </div>
           </div>
 
@@ -445,7 +417,7 @@ export default function SoalUjianPage() {
             </div>
             <div>
               <div className="text-xl font-extrabold">{stats.pending}</div>
-              <div className="text-[11px] text-slate-500">Menunggu Review</div>
+              <div className="text-xs text-slate-500">Menunggu Review</div>
             </div>
           </div>
 
@@ -455,7 +427,7 @@ export default function SoalUjianPage() {
             </div>
             <div>
               <div className="text-xl font-extrabold">{stats.reviewed}</div>
-              <div className="text-[11px] text-slate-500">Selesai Direview</div>
+              <div className="text-xs text-slate-500">Selesai Direview</div>
             </div>
           </div>
         </div>
@@ -475,7 +447,7 @@ export default function SoalUjianPage() {
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key as 'ALL' | 'MINE' | 'UNASSIGNED' | 'PENDING' | 'REVIEWED')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                     activeTab === tab.key
                       ? 'bg-blue-600 text-white'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -489,7 +461,7 @@ export default function SoalUjianPage() {
             <button
               type="button"
               onClick={loadData}
-              className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Muat Ulang
             </button>
@@ -503,14 +475,14 @@ export default function SoalUjianPage() {
                 placeholder="Cari nama file, pembuat soal, dosen peninjau, atau mata kuliah..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
               <select
                 value={selectedProdi}
                 onChange={(e) => setSelectedProdi(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="ALL">Semua Program Studi</option>
                 {prodis.map(p => (
@@ -525,7 +497,7 @@ export default function SoalUjianPage() {
         {loading ? (
           <div className="bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center">
             <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-xs text-slate-500">Memuat daftar soal ujian...</p>
+            <p className="text-sm text-slate-500">Memuat daftar soal ujian...</p>
           </div>
         ) : filteredAssignments.length === 0 ? (
           <div className="bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center">
@@ -533,7 +505,7 @@ export default function SoalUjianPage() {
             <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">
               Belum ada soal ujian yang sesuai
             </h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+            <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">
               {canUploadSoal
                 ? 'Klik tombol "Unggah Soal (PDF)" untuk mengunggah berkas soal ujian Anda.'
                 : 'Belum ada soal ujian yang diunggah atau ditugaskan kepada Anda.'}
@@ -555,7 +527,7 @@ export default function SoalUjianPage() {
                   key={item.id}
                   className={`bg-white dark:bg-slate-950 rounded-xl border p-5 shadow-2xs transition-all ${
                     isAssignedToMe && item.status === 'PENDING'
-                      ? 'border-indigo-300 dark:border-indigo-700 ring-1 ring-indigo-100 dark:ring-indigo-950'
+                      ? 'border-blue-300 dark:border-blue-700 ring-1 ring-blue-100 dark:ring-blue-950'
                       : 'border-slate-200 dark:border-slate-800'
                   }`}
                 >
@@ -563,39 +535,39 @@ export default function SoalUjianPage() {
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
                         {item.status === 'REVIEWED' ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                             <CheckCircle2 className="w-3 h-3" /> Selesai Direview
                           </span>
                         ) : item.status === 'PENDING' ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                             <Clock className="w-3 h-3" /> Menunggu Review
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                             <Clock className="w-3 h-3" /> Belum Ditugaskan
                           </span>
                         )}
 
                         {isAssignedToMe && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
                             Ditugaskan ke Saya
                           </span>
                         )}
 
                         {item.waktu_peninjauan && (
-                          <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                          <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-600 dark:text-slate-300">
                             {item.waktu_peninjauan}
                           </span>
                         )}
 
                         {item.prodi_nama && (
-                          <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/50 text-[11px] font-medium text-blue-700 dark:text-blue-300">
+                          <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/50 text-sm font-medium text-blue-700 dark:text-blue-300">
                             {item.prodi_nama}
                           </span>
                         )}
 
                         {item.storage_provider === 'google_drive' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/50 text-sm font-semibold text-blue-700 dark:text-blue-300">
                             <HardDrive className="w-3 h-3" /> Google Drive
                           </span>
                         )}
@@ -610,22 +582,22 @@ export default function SoalUjianPage() {
                               : item.file_name}
                           </span>
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-sm text-slate-500 mt-0.5">
                           Berkas: <span className="font-medium text-slate-700 dark:text-slate-300">{item.file_name}</span> ({formatFileSize(item.file_size)}) • Diunggah {formatDateTime(item.created_at)}
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs pt-1">
+                      <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-sm pt-1">
                         <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
                           <User className="w-3.5 h-3.5 text-slate-400" />
                           <span className="text-slate-500">Pembuat Soal:</span>
                           <span className="font-semibold text-slate-900 dark:text-white">{item.pembuat_soal}</span>
                         </div>
                         <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                          <UserCheck className="w-3.5 h-3.5 text-indigo-500" />
+                          <UserCheck className="w-3.5 h-3.5 text-blue-500" />
                           <span className="text-slate-500">Dosen Peninjau:</span>
                           {item.reviewer_nama ? (
-                            <span className="font-semibold text-indigo-700 dark:text-indigo-300">
+                            <span className="font-semibold text-blue-700 dark:text-blue-300">
                               {item.reviewer_nama}
                             </span>
                           ) : (
@@ -637,7 +609,7 @@ export default function SoalUjianPage() {
                       </div>
 
                       {item.review_catatan && (
-                        <div className="mt-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                        <div className="mt-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300">
                           <span className="font-semibold">Catatan Review:</span> {item.review_catatan}
                         </div>
                       )}
@@ -648,14 +620,14 @@ export default function SoalUjianPage() {
                       <button
                         type="button"
                         onClick={() => setPreviewItem(item)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5 text-blue-600" /> Lihat PDF
                       </button>
 
                       <a
                         href={`/api/soal-ujian/${item.id}/pdf?download=1`}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                       >
                         <Download className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" /> Unduh
                       </a>
@@ -665,14 +637,14 @@ export default function SoalUjianPage() {
                           {item.review_soal_form_id ? (
                             <Link
                               href={`/review-soal/${item.review_soal_form_id}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors"
                             >
                               <FileCheck2 className="w-3.5 h-3.5" /> Lihat Form 047
                             </Link>
                           ) : canEditThis ? (
                             <Link
                               href={`/review-soal/new?soalId=${item.id}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
                             >
                               <FileCheck2 className="w-3.5 h-3.5" /> Isi Form 047
                             </Link>
@@ -682,7 +654,7 @@ export default function SoalUjianPage() {
                             <button
                               type="button"
                               onClick={() => openReviewModal(item)}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors cursor-pointer"
                             >
                               <ClipboardCheck className="w-3.5 h-3.5" />
                               {item.status === 'UNASSIGNED' && canAssignReviewer
@@ -723,7 +695,7 @@ export default function SoalUjianPage() {
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">
                   Unggah & Tugaskan Soal Ujian (PDF)
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm text-slate-500">
                   Unggah berkas PDF, isi nama pembuat soal, dan pilih dosen peninjau.
                 </p>
               </div>
@@ -738,7 +710,7 @@ export default function SoalUjianPage() {
 
             <form onSubmit={handleUploadSubmit} className="p-6 space-y-4">
               {uploadError && (
-                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
+                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300 flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{uploadError}</span>
                 </div>
@@ -746,15 +718,15 @@ export default function SoalUjianPage() {
 
               {/* 1. Upload PDF */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   1. Berkas Soal Ujian (PDF) <span className="text-red-500">*</span>
                 </label>
                 <label className="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl cursor-pointer hover:border-blue-500 dark:hover:border-blue-500 bg-slate-50 dark:bg-slate-900/50 transition-colors">
                   <Upload className="w-6 h-6 text-blue-600 mb-1.5" />
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                     {selectedFile ? selectedFile.name : 'Klik untuk memilih file PDF soal'}
                   </span>
-                  <span className="text-[11px] text-slate-500 mt-0.5">
+                  <span className="text-sm text-slate-500 mt-0.5">
                     {selectedFile
                       ? `Ukuran: ${formatFileSize(selectedFile.size)}`
                       : 'Format .pdf (maksimal 10 MB)'}
@@ -770,7 +742,7 @@ export default function SoalUjianPage() {
 
               {/* 2. Maker Name */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   2. Nama Pembuat Soal <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -780,7 +752,7 @@ export default function SoalUjianPage() {
                   placeholder="Masukkan nama lengkap pembuat soal..."
                   value={pembuatSoal}
                   onChange={(e) => setPembuatSoal(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <datalist id="dosen-maker-list">
                   {dosens.map(d => (
@@ -793,14 +765,14 @@ export default function SoalUjianPage() {
               {canAssignReviewer ? (
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
                       3. Dosen Peninjau (Opsional — Khusus Monev)
                     </label>
                     {myDosenId && (
                       <button
                         type="button"
                         onClick={() => setReviewerDosenId(myDosenId)}
-                        className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 cursor-pointer"
+                        className="text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 cursor-pointer"
                       >
                         Tugaskan ke Diri Sendiri
                       </button>
@@ -809,7 +781,7 @@ export default function SoalUjianPage() {
                   <select
                     value={reviewerDosenId}
                     onChange={(e) => setReviewerDosenId(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">-- Belum Ditugaskan (Tugaskan Nanti) --</option>
                     {dosens.map(d => (
@@ -820,20 +792,20 @@ export default function SoalUjianPage() {
                   </select>
                 </div>
               ) : (
-                <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-[11px] text-blue-700 dark:text-blue-300">
+                <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-sm text-blue-700 dark:text-blue-300">
                   Setelah soal diunggah, Tim Monev akan menentukan dosen peninjau untuk soal ini.
                 </div>
               )}
 
               {/* Optional Metadata */}
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                <p className="text-sm font-semibold text-slate-400 uppercase tracking-wider">
                   Informasi Mata Kuliah &amp; Ujian (Opsional)
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">
                       Program Studi
                     </label>
                     <select
@@ -845,7 +817,7 @@ export default function SoalUjianPage() {
                         setNamaMk('');
                         setKodeMk('');
                       }}
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="">-- Semua / Pilih Prodi --</option>
                       {prodis.map(p => (
@@ -854,13 +826,13 @@ export default function SoalUjianPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">
                       Jenis Ujian
                     </label>
                     <select
                       value={waktuPeninjauan}
                       onChange={(e) => setWaktuPeninjauan(e.target.value)}
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="UJIAN TENGAH SEMESTER (UTS)">UJIAN TENGAH SEMESTER (UTS)</option>
                       <option value="UJIAN AKHIR SEMESTER (UAS)">UJIAN AKHIR SEMESTER (UAS)</option>
@@ -871,7 +843,7 @@ export default function SoalUjianPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">
                     Mata Kuliah (Cari atau pilih dari daftar)
                   </label>
                   <MataKuliahSearchSelect
@@ -901,14 +873,14 @@ export default function SoalUjianPage() {
                 <button
                   type="button"
                   onClick={() => setIsUploadOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={uploading}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   {uploading ? 'Mengunggah...' : 'Unggah & Tugaskan'}
@@ -928,14 +900,14 @@ export default function SoalUjianPage() {
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {previewItem.file_name}
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-sm text-slate-500">
                   Pembuat Soal: {previewItem.pembuat_soal} • Peninjau: {previewItem.reviewer_nama}
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <a
                   href={`/api/soal-ujian/${previewItem.id}/pdf?download=1`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold"
                 >
                   <Download className="w-3.5 h-3.5" /> Unduh PDF
                 </a>
@@ -968,7 +940,7 @@ export default function SoalUjianPage() {
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">
                   Review Soal Ujian
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm text-slate-500">
                   {reviewItem.file_name} • Pembuat: {reviewItem.pembuat_soal}
                 </p>
               </div>
@@ -983,23 +955,23 @@ export default function SoalUjianPage() {
 
             <form onSubmit={handleSaveReview} className="p-6 space-y-4">
               {reviewError && (
-                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
+                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300 flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{reviewError}</span>
                 </div>
               )}
 
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <div className="text-xs">
+                <div className="text-sm">
                   <div className="font-semibold text-slate-800 dark:text-slate-200">
                     Berkas Soal PDF
                   </div>
-                  <div className="text-[11px] text-slate-500">{reviewItem.file_name}</div>
+                  <div className="text-sm text-slate-500">{reviewItem.file_name}</div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPreviewItem(reviewItem)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5 text-blue-600" /> Buka PDF
                 </button>
@@ -1008,14 +980,14 @@ export default function SoalUjianPage() {
               {canAssignReviewer && (
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
                       Dosen Peninjau (Khusus Tim Monev)
                     </label>
                     {myDosenId && (
                       <button
                         type="button"
                         onClick={() => setReassignDosenId(myDosenId)}
-                        className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 cursor-pointer"
+                        className="text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 cursor-pointer"
                       >
                         Tugaskan ke Diri Sendiri
                       </button>
@@ -1024,7 +996,7 @@ export default function SoalUjianPage() {
                   <select
                     value={reassignDosenId}
                     onChange={(e) => setReassignDosenId(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
                   >
                     <option value="">-- Belum Ditugaskan --</option>
                     {dosens.map(d => (
@@ -1037,13 +1009,13 @@ export default function SoalUjianPage() {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Status Review
                 </label>
                 <select
                   value={reviewStatus}
                   onChange={(e) => setReviewStatus(e.target.value as 'UNASSIGNED' | 'PENDING' | 'REVIEWED')}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
                 >
                   <option value="REVIEWED">Selesai Direview (REVIEWED)</option>
                   <option value="PENDING">Menunggu Review (PENDING)</option>
@@ -1052,7 +1024,7 @@ export default function SoalUjianPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Catatan Hasil Review
                 </label>
                 <textarea
@@ -1060,7 +1032,7 @@ export default function SoalUjianPage() {
                   placeholder="Tuliskan catatan kesesuaian soal dengan RPKPS, typo, alokasi waktu, dll..."
                   value={reviewCatatan}
                   onChange={(e) => setReviewCatatan(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -1071,7 +1043,7 @@ export default function SoalUjianPage() {
                       ? `/review-soal/${reviewItem.review_soal_form_id}/edit`
                       : `/review-soal/new?soalId=${reviewItem.id}`
                   }
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400"
                 >
                   <FileCheck2 className="w-3.5 h-3.5" />
                   {reviewItem.review_soal_form_id ? 'Edit Form ISO 047' : 'Isi Form ISO 047'}
@@ -1080,14 +1052,14 @@ export default function SoalUjianPage() {
                   <button
                     type="button"
                     onClick={() => setReviewItem(null)}
-                    className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={savingReview}
-                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
                   >
                     {savingReview ? 'Menyimpan...' : 'Simpan Review'}
                   </button>

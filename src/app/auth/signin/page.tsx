@@ -78,8 +78,8 @@ function SignInContent() {
 
       {/* Error notification */}
       {errorMessage && (
-        <div className="mb-6 p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 rounded-xl flex items-start gap-3 text-rose-700 dark:text-rose-300 text-sm">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+        <div className="mb-6 p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 rounded-xl flex items-start gap-3 text-red-700 dark:text-red-300 text-sm">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -90,7 +90,7 @@ function SignInContent() {
           type="button"
           onClick={handleKeycloakLogin}
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-3 py-3.5 px-4 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium rounded-xl shadow-lg shadow-blue-500/25 transition-all duration-200 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+          className="w-full flex items-center justify-center gap-3 py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl shadow-lg shadow-blue-500/25 transition-all duration-200 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
         >
           <ShieldCheck className="w-5 h-5" />
           <span>Masuk dengan Keycloak SSO</span>
@@ -103,7 +103,7 @@ function SignInContent() {
             onSubmit={handleDevLogin}
             className="mt-6 p-4 space-y-3 border-2 border-dashed border-amber-400 rounded-xl bg-amber-50 dark:bg-amber-950/30"
           >
-            <p className="text-xs font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
+            <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
               Dev login (localhost only)
             </p>
             <input
@@ -128,7 +128,7 @@ function SignInContent() {
 
       {/* Security / Privacy footer note */}
       <div className="mt-8 pt-4 border-t border-slate-100 dark:border-slate-800/60 text-center">
-        <p className="text-xs text-slate-400 dark:text-slate-500">
+        <p className="text-sm text-slate-400 dark:text-slate-500">
           Setiap Dosen hanya memiliki akses penuh ke data perwalian & mahasiswa binaan masing-masing.
         </p>
       </div>

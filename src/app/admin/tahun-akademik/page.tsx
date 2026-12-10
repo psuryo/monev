@@ -4,20 +4,18 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import {
-  ArrowLeft,
-  CalendarRange,
   CheckCircle2,
   AlertCircle,
   Plus,
   ShieldAlert,
   Star,
-  Trash2,
+  Trash2
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { isAdmin } from '@/lib/permissions';
 import { getErrorMessage } from '@/lib/errors';
 import { SemesterType, TahunAkademik } from '@/types/monev';
-import { useConfirm } from '@/components/ui';
+import { useConfirm, PageHeader } from '@/components/ui';
 import { usePeriod } from '@/components/PeriodProvider';
 
 interface PeriodRow extends TahunAkademik {
@@ -177,10 +175,10 @@ export default function AdminTahunAkademikPage() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100">
         <Navbar />
         <main className="max-w-3xl mx-auto px-4 py-16 text-center">
-          <div className="p-8 bg-white dark:bg-slate-800 rounded-2xl border border-rose-200 dark:border-rose-900 shadow-xs">
-            <ShieldAlert className="w-12 h-12 text-rose-500 mx-auto mb-3" />
+          <div className="p-8 bg-white dark:bg-slate-800 rounded-2xl border border-red-200 dark:border-red-900 shadow-xs">
+            <ShieldAlert className="w-12 h-12 text-red-500 mx-auto mb-3" />
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Akses Ditolak</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
               Halaman ini dikhususkan untuk Administrator sistem.
             </p>
             <Link
@@ -202,44 +200,31 @@ export default function AdminTahunAkademikPage() {
       <Navbar />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-center gap-2 mb-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Kembali ke Dashboard
-          </Link>
-        </div>
-
-        {/* Header */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-xs mb-6 flex items-start gap-4">
-          <div className="p-3 bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-400 rounded-xl">
-            <CalendarRange className="w-7 h-7" />
-          </div>
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Kelola Periode Akademik</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-              Setiap semester siklus perwalian (Pra-KRS → Sebelum UTS → Sebelum UAS → KHS) dihitung ulang.
-              Periode aktif menjadi periode default di form monev dan monitoring perwalian.
-            </p>
-            <p className="text-xs mt-2">
-              Periode aktif:{' '}
-              <strong className="text-slate-800 dark:text-slate-200">
-                {activePeriod ? `${activePeriod.semester} ${activePeriod.tahun_ajaran}` : 'Belum ada'}
-              </strong>
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          className="mb-6"
+          eyebrow="Admin"
+          title="Periode Akademik"
+          description={
+            <>
+              Siklus perwalian (Pra-KRS → Sebelum UTS → Sebelum UAS → KHS) dihitung ulang setiap semester. Periode aktif menjadi default di seluruh aplikasi.
+              <span className="mt-2 block">
+                Periode aktif:{' '}
+                <strong className="text-slate-800 dark:text-slate-200">
+                  {activePeriod ? `${activePeriod.semester} ${activePeriod.tahun_ajaran}` : 'Belum ada'}
+                </strong>
+              </span>
+            </>
+          }
+        />
 
         {error && (
-          <div className="mb-4 flex items-start gap-2 p-3 rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs">
+          <div className="mb-4 flex items-start gap-2 p-3 rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-sm">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
         {notice && (
-          <div className="mb-4 flex items-start gap-2 p-3 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs">
+          <div className="mb-4 flex items-start gap-2 p-3 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-sm">
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{notice}</span>
           </div>
@@ -251,7 +236,7 @@ export default function AdminTahunAkademikPage() {
           className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-xs mb-6 flex flex-col sm:flex-row sm:items-end gap-3"
         >
           <div className="flex-1">
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tahun Ajaran</label>
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Tahun Ajaran</label>
             <input
               type="text"
               value={tahunAjaran}
@@ -263,7 +248,7 @@ export default function AdminTahunAkademikPage() {
             />
           </div>
           <div className="sm:w-40">
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Semester</label>
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Semester</label>
             <select
               value={semester}
               onChange={e => setSemesterInput(e.target.value as SemesterType)}
@@ -286,9 +271,9 @@ export default function AdminTahunAkademikPage() {
         {/* Period list */}
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden">
           {loading ? (
-            <p className="p-6 text-center text-xs text-slate-500">Memuat daftar periode...</p>
+            <p className="p-6 text-center text-sm text-slate-500">Memuat daftar periode...</p>
           ) : periods.length === 0 ? (
-            <p className="p-6 text-center text-xs text-slate-500">Belum ada periode akademik.</p>
+            <p className="p-6 text-center text-sm text-slate-500">Belum ada periode akademik.</p>
           ) : (
             <table className="w-full text-sm">
               <thead className="bg-slate-50 dark:bg-slate-900/60 text-xs text-slate-500 uppercase tracking-wider">
@@ -311,7 +296,7 @@ export default function AdminTahunAkademikPage() {
                       <td className="py-3 px-4">{row.semester}</td>
                       <td className="py-3 px-4">
                         {row.is_active ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                             <Star className="w-3 h-3" /> Aktif
                           </span>
                         ) : (
@@ -327,7 +312,7 @@ export default function AdminTahunAkademikPage() {
                               type="button"
                               onClick={() => handleActivate(row)}
                               disabled={busy}
-                              className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-emerald-300 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-950/40 disabled:opacity-50"
+                              className="px-3 py-1.5 text-sm font-semibold rounded-lg border border-emerald-300 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-950/40 disabled:opacity-50"
                             >
                               Jadikan Aktif
                             </button>
@@ -343,7 +328,7 @@ export default function AdminTahunAkademikPage() {
                                   ? 'Sudah dipakai oleh form, tidak dapat dihapus'
                                   : 'Hapus periode'
                             }
-                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-30 disabled:hover:bg-transparent"
+                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-30 disabled:hover:bg-transparent"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>

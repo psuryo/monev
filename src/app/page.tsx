@@ -275,7 +275,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setActiveTab('perwalian')}
-              className={`px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer ${
+              className={`px-3.5 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'perwalian'
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'
@@ -283,7 +283,7 @@ export default function DashboardPage() {
             >
               <FileText className="w-4 h-4" />
               <span>Monev Perwalian (051)</span>
-              <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+              <span className={`px-1.5 py-0.5 rounded-full text-sm font-bold ${
                 activeTab === 'perwalian' ? 'bg-white/25 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
               }`}>
                 {monevForms.length}
@@ -293,15 +293,15 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setActiveTab('reviewSoal')}
-              className={`px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer ${
+              className={`px-3.5 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'reviewSoal'
-                  ? 'bg-indigo-600 text-white shadow-xs'
+                  ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'
               }`}
             >
               <FileCheck2 className="w-4 h-4" />
               <span>Review Soal (047)</span>
-              <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+              <span className={`px-1.5 py-0.5 rounded-full text-sm font-bold ${
                 activeTab === 'reviewSoal' ? 'bg-white/25 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
               }`}>
                 {reviewSoalForms.length}
@@ -311,7 +311,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setActiveTab('monitoring')}
-              className={`px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer ${
+              className={`px-3.5 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'monitoring'
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'
@@ -325,7 +325,7 @@ export default function DashboardPage() {
           {activeTab === 'monitoring' && (
             <Link
               href="/monev/monitoring"
-              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+              className="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
             >
               <span>Buka Halaman Penuh</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -342,17 +342,17 @@ export default function DashboardPage() {
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                     Modul Monitoring Status Perwalian Mahasiswa
                   </h3>
-                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">
+                  <p className="text-sm sm:text-xs text-slate-600 dark:text-slate-400">
                     Pantau status bimbingan mahasiswa per angkatan dan identifikasi mahasiswa yang belum berkonsultasi.
                   </p>
                 </div>
               </div>
               <Link
                 href="/monev/monitoring"
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-200 hover:bg-amber-100/50 transition-colors shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-200 hover:bg-amber-100/50 transition-colors shrink-0"
               >
                 <span>Halaman Monitoring Dedikasi</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -379,7 +379,7 @@ export default function DashboardPage() {
                   }
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 pl-10 pr-9 py-2 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                  className="w-full text-sm rounded-xl border border-slate-200 dark:border-slate-700 pl-10 pr-9 py-2 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -398,7 +398,7 @@ export default function DashboardPage() {
                 <select
                   value={selectedProdi}
                   onChange={(e) => setSelectedProdi(e.target.value)}
-                  className="text-xs rounded-xl border border-slate-200 dark:border-slate-700 py-2 px-3 bg-slate-50/50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="text-sm rounded-xl border border-slate-200 dark:border-slate-700 py-2 px-3 bg-slate-50/50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                 >
                   <option value="ALL">Semua Program Studi</option>
                   {prodis.map(p => (
@@ -411,7 +411,7 @@ export default function DashboardPage() {
                   <select
                     value={selectedJenis}
                     onChange={(e) => setSelectedJenis(e.target.value)}
-                    className="text-xs rounded-xl border border-slate-200 dark:border-slate-700 py-2 px-3 bg-slate-50/50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="text-sm rounded-xl border border-slate-200 dark:border-slate-700 py-2 px-3 bg-slate-50/50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                   >
                     <option value="ALL">Semua Periode</option>
                     <option value="PRA_KRS">Pra KRS</option>
@@ -426,7 +426,7 @@ export default function DashboardPage() {
                   <select
                     value={selectedWaktu}
                     onChange={(e) => setSelectedWaktu(e.target.value)}
-                    className="text-xs rounded-xl border border-slate-200 dark:border-slate-700 py-2 px-3 bg-slate-50/50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    className="text-sm rounded-xl border border-slate-200 dark:border-slate-700 py-2 px-3 bg-slate-50/50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                   >
                     <option value="ALL">Semua Sesi Ujian</option>
                     <option value="UTS">Sesi UTS</option>
@@ -439,7 +439,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex items-center gap-1 text-xs px-2.5 py-2 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 text-sm px-2.5 py-2 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                     title="Reset Filter"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -450,7 +450,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Results counter indicator */}
-            <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1 pt-1 border-t border-slate-100 dark:border-slate-800/60">
+            <div className="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400 px-1 pt-1 border-t border-slate-100 dark:border-slate-800/60">
               <span>
                 Menampilkan{' '}
                 <strong className="text-slate-800 dark:text-slate-200">
@@ -461,11 +461,11 @@ export default function DashboardPage() {
               </span>
               <div className="flex items-center gap-2">
                 {activeTab === 'perwalian' ? (
-                  <span className="text-[10px] bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 px-2 py-0.5 rounded-full font-medium">
+                  <span className="text-sm bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 px-2 py-0.5 rounded-full font-medium">
                     Standar ISO 051
                   </span>
                 ) : (
-                  <span className="text-[10px] bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 px-2 py-0.5 rounded-full font-medium">
+                  <span className="text-sm bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 px-2 py-0.5 rounded-full font-medium">
                     Standar ISO 047
                   </span>
                 )}
@@ -478,7 +478,7 @@ export default function DashboardPage() {
         {activeTab === 'perwalian' && (
           <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden">
             {loading ? (
-              <div className="p-12 text-center text-slate-500 text-xs sm:text-sm">
+              <div className="p-12 text-center text-slate-500 text-sm">
                 <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
                 Memuat data formulir perwalian...
               </div>
@@ -488,7 +488,7 @@ export default function DashboardPage() {
                 <h3 className="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-200">
                   {hasActiveFilters ? 'Tidak ada formulir yang cocok dengan filter' : 'Belum ada formulir Monev Perwalian'}
                 </h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
                   {hasActiveFilters 
                     ? 'Coba sesuaikan kata kunci pencarian atau reset filter program studi.'
                     : 'Mulai dokumentasikan bimbingan akademik perwalian semester ini.'}
@@ -497,14 +497,14 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl transition-colors cursor-pointer"
+                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl transition-colors cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Reset Filter
                   </button>
                 ) : (
                   <Link
                     href="/monev/new"
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs"
+                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs"
                   >
                     <PlusCircle className="w-4 h-4" /> Buat Formulir Sekarang
                   </Link>
@@ -512,7 +512,7 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
+                <table className="w-full text-sm text-left">
                   <thead>
                     <tr className="bg-slate-50/80 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-semibold">
                       <th className="py-3 px-4">No. Dokumen & Tanggal</th>
@@ -534,7 +534,7 @@ export default function DashboardPage() {
                           <div className="font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors">
                             {form.no_dokumen || '051/FORM/PDK/FT/2023'}
                           </div>
-                          <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                          <div className="text-sm text-slate-500 flex items-center gap-1 mt-0.5">
                             <Calendar className="w-3 h-3 text-slate-400" />
                             {form.tanggal_pertemuan 
                               ? new Date(form.tanggal_pertemuan).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -548,12 +548,12 @@ export default function DashboardPage() {
                             <span>{form.dosen_nama || 'Dosen Wali'}</span>
                           </div>
                           {form.dosen_nik && (
-                            <div className="text-[10px] text-slate-500 mt-0.5">NIK: {form.dosen_nik}</div>
+                            <div className="text-sm text-slate-500 mt-0.5">NIK: {form.dosen_nik}</div>
                           )}
                         </td>
 
                         <td className="py-3.5 px-4">
-                          <span className="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-[11px]">
+                          <span className="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-sm">
                             {form.prodi_nama || 'Informatika'}
                           </span>
                         </td>
@@ -565,9 +565,9 @@ export default function DashboardPage() {
                               : form.jenis_pertemuan === 'SEBELUM_UTS'
                               ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
                               : form.jenis_pertemuan === 'SEBELUM_UAS'
-                              ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300'
+                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
                               : form.jenis_pertemuan === 'KHS'
-                              ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300'
+                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
                               : 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
                           }`}>
                             {form.jenis_pertemuan === 'PRA_KRS' 
@@ -580,7 +580,7 @@ export default function DashboardPage() {
                               ? 'KHS' 
                               : 'Sebelum UTS / UAS'}
                           </span>
-                          <div className="text-[10px] text-slate-500 mt-0.5">
+                          <div className="text-sm text-slate-500 mt-0.5">
                             Semester {form.semester} {form.tahun_ajaran ? `• ${form.tahun_ajaran}` : ''}
                           </div>
                         </td>
@@ -590,7 +590,7 @@ export default function DashboardPage() {
                             <Users className="w-3.5 h-3.5 text-slate-400" />
                             <span>{form.attendees?.length || 0} Mahasiswa</span>
                           </div>
-                          <div className="text-[10px] text-slate-500 truncate max-w-42.5 mt-0.5">
+                          <div className="text-sm text-slate-500 truncate max-w-42.5 mt-0.5">
                             {form.attendees?.map(a => a.nama).filter(Boolean).slice(0, 2).join(', ')}
                             {(form.attendees?.length || 0) > 2 ? '...' : ''}
                           </div>
@@ -635,8 +635,8 @@ export default function DashboardPage() {
         {activeTab === 'reviewSoal' && (
           <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden">
             {loading ? (
-              <div className="p-12 text-center text-slate-500 text-xs sm:text-sm">
-                <div className="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+              <div className="p-12 text-center text-slate-500 text-sm">
+                <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
                 Memuat data formulir review soal...
               </div>
             ) : filteredReviewForms.length === 0 ? (
@@ -645,7 +645,7 @@ export default function DashboardPage() {
                 <h3 className="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-200">
                   {hasActiveFilters ? 'Tidak ada formulir yang cocok dengan filter' : 'Belum ada formulir Review Soal'}
                 </h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
                   {hasActiveFilters 
                     ? 'Coba sesuaikan kata kunci pencarian atau reset filter ujian.'
                     : 'Buat formulir verifikasi kesesuaian BAP & soal ujian dengan RPKPS (Form 047).'}
@@ -654,14 +654,14 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl transition-colors cursor-pointer"
+                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl transition-colors cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Reset Filter
                   </button>
                 ) : (
                   <Link
                     href="/review-soal/new"
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs"
+                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs"
                   >
                     <PlusCircle className="w-4 h-4" /> Buat Formulir Sekarang
                   </Link>
@@ -669,7 +669,7 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
+                <table className="w-full text-sm text-left">
                   <thead>
                     <tr className="bg-slate-50/80 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-semibold">
                       <th className="py-3 px-4">Mata Kuliah & Kode</th>
@@ -687,14 +687,14 @@ export default function DashboardPage() {
                       return (
                         <tr 
                           key={form.id}
-                          className="hover:bg-indigo-50/30 dark:hover:bg-slate-900/50 transition-colors cursor-pointer group"
+                          className="hover:bg-blue-50/30 dark:hover:bg-slate-900/50 transition-colors cursor-pointer group"
                           onClick={() => window.location.href = `/review-soal/${form.id}`}
                         >
                           <td className="py-3.5 px-4">
-                            <div className="font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 transition-colors">
+                            <div className="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors">
                               {form.nama_mk}
                             </div>
-                            <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
+                            <div className="text-sm text-slate-500 flex items-center gap-1.5 mt-0.5">
                               <span className="font-mono font-semibold bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded text-slate-700 dark:text-slate-300">
                                 {form.kode_mk}
                               </span>
@@ -713,16 +713,16 @@ export default function DashboardPage() {
                             <div className="font-medium text-slate-800 dark:text-slate-200">
                               {form.prodi_nama || 'Informatika'}
                             </div>
-                            <div className="text-[10px] text-slate-500 mt-0.5">
+                            <div className="text-sm text-slate-500 mt-0.5">
                               TA {form.tahun_ajaran || '2026/2027'} ({form.semester_tipe || 'GASAL'})
                             </div>
                           </td>
 
                           <td className="py-3.5 px-4">
-                            <span className="inline-block font-semibold px-2 py-0.5 rounded text-[10.5px] bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800">
+                            <span className="inline-block font-semibold px-2 py-0.5 rounded text-[10.5px] bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800">
                               {form.waktu_peninjauan || 'UTS'}
                             </span>
-                            <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+                            <div className="text-sm text-slate-500 mt-1 flex items-center gap-1">
                               <Calendar className="w-3 h-3 text-slate-400" />
                               {form.tanggal_peninjauan || '-'}
                             </div>
@@ -733,14 +733,14 @@ export default function DashboardPage() {
                               {form.peninjau_nama || '-'}
                             </div>
                             {form.peninjau_nik && (
-                              <div className="text-[10px] text-slate-500 mt-0.5">
+                              <div className="text-sm text-slate-500 mt-0.5">
                                 NIK: {form.peninjau_nik}
                               </div>
                             )}
                           </td>
 
                           <td className="py-3.5 px-4 text-center">
-                            <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            <span className={`inline-block px-2.5 py-0.5 rounded-full text-sm font-bold ${
                               form.status === 'VERIFIED'
                                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                                 : form.status === 'SUBMITTED'
@@ -755,7 +755,7 @@ export default function DashboardPage() {
                             <div className="flex items-center justify-center gap-1" onClick={(e) => e.stopPropagation()}>
                               <Link
                                 href={`/review-soal/${form.id}`}
-                                className="p-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
+                                className="p-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
                                 title="Lihat & Cetak Formulir A4"
                               >
                                 <Printer className="w-4 h-4" />
@@ -764,7 +764,7 @@ export default function DashboardPage() {
                                 <>
                                   <Link
                                     href={`/review-soal/${form.id}/edit`}
-                                    className="p-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
+                                    className="p-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
                                     title="Edit Formulir"
                                   >
                                     <Edit3 className="w-4 h-4" />
@@ -780,7 +780,7 @@ export default function DashboardPage() {
                                 </>
                               ) : (
                                 <span 
-                                  className="text-[10px] text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 px-1.5 py-0.5 rounded font-medium"
+                                  className="text-sm text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 px-1.5 py-0.5 rounded font-medium"
                                   title="Hanya dapat dicetak (dibuat oleh pengguna lain)"
                                 >
                                   Cetak Saja

@@ -3,28 +3,25 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
-import { 
-  PlusCircle, 
-  FileText, 
-  Printer, 
-  Edit3, 
-  Trash2, 
-  Search, 
-  Calendar, 
-  Building2, 
-  CheckCircle2, 
-  FileCheck2, 
+import {
+  PlusCircle,
+  FileText,
+  Printer,
+  Edit3,
+  Trash2,
+  Search,
+  Calendar,
+  Building2,
+  FileCheck2,
   ChevronRight,
-  ShieldCheck,
   Sparkles,
   Layers,
-  ArrowRight,
   Upload
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { ReviewSoalFormData, Prodi } from '@/types/monev';
 import { canModifyReviewSoal } from '@/lib/review-soal-permissions';
-import { useConfirm, useToast } from '@/components/ui';
+import { useConfirm, useToast, PageHeader, buttonClasses } from '@/components/ui';
 
 export default function ReviewSoalListPage() {
   const confirm = useConfirm();
@@ -124,48 +121,24 @@ export default function ReviewSoalListPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         {/* Banner Section */}
-        <div className="bg-linear-to-r from-slate-900 via-indigo-950 to-blue-900 text-white rounded-2xl p-6 sm:p-8 shadow-md mb-8 relative overflow-hidden">
-          <div className="relative z-10 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-xs font-semibold backdrop-blur">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Standar Dokumen ISO: 047/FORM/PDK/FT/2023
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-semibold backdrop-blur">
-                <ShieldCheck className="w-3.5 h-3.5" /> Monev Pembelajaran & Ujian
-              </span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Monev Peninjauan Soal Ujian & BAP
-            </h1>
-            <p className="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
-              Formulir evaluasi dan verifikasi kesesuaian Berita Acara Perkuliahan (BAP) serta soal ujian dengan Rencana Pembelajaran dan Capaian Kompetensi (RPKPS) di lingkungan Fakultas Teknik UKWMS.
-            </p>
-            
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Link
-                href="/review-soal/new"
-                className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xs transition-all hover:scale-[1.02]"
-              >
-                <PlusCircle className="w-4 h-4" />
-                Buat Formulir Review Baru
+        <PageHeader
+          className="mb-8"
+          eyebrow="Peninjauan Soal · Form 047/FORM/PDK/FT/2023"
+          title="Review Soal Ujian & BAP"
+          description="Verifikasi kesesuaian Berita Acara Perkuliahan (BAP) dan soal ujian dengan RPKPS di Fakultas Teknik UKWMS."
+          actions={
+            <>
+              <Link href="/review-soal/new" className={buttonClasses()}>
+                <PlusCircle className="w-4 h-4" aria-hidden />
+                Buat Formulir Review
               </Link>
-              <Link
-                href="/soal-ujian"
-                className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl backdrop-blur transition-all"
-              >
-                <Upload className="w-4 h-4" />
-                Unggah &amp; Distribusi Soal (PDF)
+              <Link href="/soal-ujian" className={buttonClasses({ variant: 'secondary' })}>
+                <Upload className="w-4 h-4" aria-hidden />
+                Unggah Soal (PDF)
               </Link>
-              <Link
-                href="/"
-                className="inline-flex items-center gap-2 text-slate-300 hover:text-white text-xs sm:text-sm px-3 py-2 transition-colors"
-              >
-                Kembali ke Dashboard Utama <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
@@ -211,7 +184,7 @@ export default function ReviewSoalListPage() {
                 placeholder="Cari mata kuliah, kode MK, dosen pengampu, atau peninjau..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+                className="w-full text-sm rounded-lg border border-slate-300 dark:border-slate-700 pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
               />
             </div>
 
@@ -219,7 +192,7 @@ export default function ReviewSoalListPage() {
             <select
               value={selectedProdi}
               onChange={(e) => setSelectedProdi(e.target.value)}
-              className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+              className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
             >
               <option value="ALL">Semua Program Studi</option>
               {prodis.map(p => (
@@ -231,7 +204,7 @@ export default function ReviewSoalListPage() {
             <select
               value={selectedWaktu}
               onChange={(e) => setSelectedWaktu(e.target.value)}
-              className="text-xs rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+              className="text-sm rounded-lg border border-slate-300 dark:border-slate-700 py-2 px-3 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
             >
               <option value="ALL">Semua Sesi Ujian</option>
               <option value="UTS">UTS (Tengah Semester)</option>
@@ -257,7 +230,7 @@ export default function ReviewSoalListPage() {
             <div className="p-12 text-center">
               <FileCheck2 className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-3" />
               <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">Belum ada formulir Review Soal</h3>
-              <p className="text-xs text-slate-500 mt-1">Buat formulir peninjauan kesesuaian BAP & soal ujian dengan RPKPS.</p>
+              <p className="text-sm text-slate-500 mt-1">Buat formulir peninjauan kesesuaian BAP & soal ujian dengan RPKPS.</p>
               <Link
                 href="/review-soal/new"
                 className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg"
@@ -267,7 +240,7 @@ export default function ReviewSoalListPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
+              <table className="w-full text-sm text-left">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-semibold">
                     <th className="py-3 px-4">Mata Kuliah & Kode</th>
@@ -292,7 +265,7 @@ export default function ReviewSoalListPage() {
                         <div className="font-bold text-slate-900 dark:text-white">
                           {form.nama_mk}
                         </div>
-                        <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
+                        <div className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
                           <span className="font-mono font-semibold bg-slate-100 dark:bg-slate-800 px-1.5 py-0.2 rounded text-slate-700 dark:text-slate-300">
                             {form.kode_mk}
                           </span>
@@ -311,16 +284,16 @@ export default function ReviewSoalListPage() {
                         <div className="font-medium text-slate-800 dark:text-slate-200">
                           {form.prodi_nama || 'Informatika'}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs text-slate-500">
                           TA {form.tahun_ajaran || '2026/2027'} ({form.semester_tipe || 'GASAL'})
                         </div>
                       </td>
 
                       <td className="py-3 px-4">
-                        <span className="inline-block font-semibold px-2 py-0.5 rounded text-[10.5px] bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                        <span className="inline-block font-semibold px-2 py-0.5 rounded text-[10.5px] bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                           {form.waktu_peninjauan || 'UTS'}
                         </span>
-                        <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+                        <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
                           {form.tanggal_peninjauan || '-'}
                         </div>
@@ -330,13 +303,13 @@ export default function ReviewSoalListPage() {
                         <div className="font-semibold text-slate-800 dark:text-slate-200">
                           {form.peninjau_nama || '-'}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs text-slate-500">
                           NIK: {form.peninjau_nik || '-'}
                         </div>
                       </td>
 
                       <td className="py-3 px-4 text-center">
-                        <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                        <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-bold ${
                           form.status === 'VERIFIED'
                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                             : form.status === 'SUBMITTED'
@@ -368,7 +341,7 @@ export default function ReviewSoalListPage() {
                               <button
                                 type="button"
                                 onClick={(e) => handleDelete(form.id!, e)}
-                                className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                                 title="Hapus Form"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -376,7 +349,7 @@ export default function ReviewSoalListPage() {
                             </>
                           ) : (
                             <span 
-                              className="text-[10px] text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 px-1.5 py-0.5 rounded font-medium"
+                              className="text-xs text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 px-1.5 py-0.5 rounded font-medium"
                               title="Hanya dapat dicetak (dibuat oleh pengguna lain)"
                             >
                               Hanya Cetak
