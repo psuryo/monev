@@ -10,6 +10,7 @@ import {
   LogOut,
   LogIn,
   Users,
+  CalendarRange,
   Clock,
   PlusCircle,
   FileCheck2,
@@ -339,6 +340,22 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
                         </div>
                       </Link>
                     )}
+
+                    {canManageUsers && (
+                      <Link
+                        href="/admin/tahun-akademik"
+                        className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors ${pathname.startsWith('/admin/tahun-akademik')
+                            ? 'bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300'
+                            : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                          }`}
+                      >
+                        <CalendarRange className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="text-xs font-semibold">Periode Akademik</div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">Tambah & aktifkan semester</div>
+                        </div>
+                      </Link>
+                    )}
                   </div>
                 )}
               </div>
@@ -518,6 +535,15 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
                 >
                   <Users className="w-4 h-4 text-purple-600" />
                   <span>Kelola User</span>
+                </Link>
+              )}
+              {canManageUsers && (
+                <Link
+                  href="/admin/tahun-akademik"
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <CalendarRange className="w-4 h-4 text-purple-600" />
+                  <span>Periode Akademik</span>
                 </Link>
               )}
             </div>

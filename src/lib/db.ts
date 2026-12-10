@@ -598,6 +598,67 @@ export async function getTahunAkademikList(): Promise<TahunAkademik[]> {
   }
 }
 
+export interface TahunAkademikWithUsage extends TahunAkademik {
+  monev_count: number;
+  review_soal_count: number;
+}
+
+/** Periods with how many forms reference them (a used period cannot be deleted). */
+export async function getTahunAkademikWithUsage(): Promise<TahunAkademikWithUsage[]> {
+  const sql = requireDb();
+  const rows = await sql`
+    SELECT ta.id, ta.tahun_ajaran, ta.semester, ta.is_active,
+      (SELECT COUNT(*) FROM monev_forms mf WHERE mf.tahun_akademik_id = ta.id)::int AS monev_count,
+      (SELECT COUNT(*) FROM review_soal_forms rs WHERE rs.tahun_akademik_id = ta.id)::int AS review_soal_count
+    FROM tahun_akademik ta
+    ORDER BY ta.tahun_ajaran DESC, ta.semester DESC
+  `;
+  return rows as TahunAkademikWithUsage[];
+}
+
+/** Insert a period. Throws a readable error when it already exists. */
+export async function createTahunAkademik(tahunAjaran: string, semester: 'GASAL' | 'GENAP'): Promise<TahunAkademik> {
+  const sql = requireDb();
+  try {
+    const rows = await sql`
+      INSERT INTO tahun_akademik (tahun_ajaran, semester, is_active)
+      VALUES (${tahunAjaran}, ${semester}, false)
+      RETURNING id, tahun_ajaran, semester, is_active
+    `;
+    return rows[0] as TahunAkademik;
+  } catch (error) {
+    if ((error as { code?: string })?.code === '23505') {
+      throw new Error(`Periode ${semester} ${tahunAjaran} sudah terdaftar.`);
+    }
+    throw error;
+  }
+}
+
+/** Make one period the only active one, in a single statement. */
+export async function setActiveTahunAkademik(id: string): Promise<boolean> {
+  const sql = requireDb();
+  const exists = await sql`SELECT 1 FROM tahun_akademik WHERE id = ${id}`;
+  if (exists.length === 0) return false;
+  await sql`UPDATE tahun_akademik SET is_active = (id = ${id})`;
+  return true;
+}
+
+/** Delete a period; refused when it is active or any form references it. */
+export async function deleteTahunAkademik(id: string): Promise<void> {
+  const sql = requireDb();
+  const rows = await sql`SELECT is_active FROM tahun_akademik WHERE id = ${id}`;
+  if (rows.length === 0) throw new Error('Periode tidak ditemukan.');
+  if (rows[0].is_active) throw new Error('Periode aktif tidak dapat dihapus. Aktifkan periode lain terlebih dahulu.');
+  try {
+    await sql`DELETE FROM tahun_akademik WHERE id = ${id}`;
+  } catch (error) {
+    if ((error as { code?: string })?.code === '23503') {
+      throw new Error('Periode ini sudah dipakai oleh form monev atau review soal, sehingga tidak dapat dihapus.');
+    }
+    throw error;
+  }
+}
+
 export async function getAllMonevForms(dosenId?: string, prodiId?: string): Promise<MonevFormData[]> {
   const sql = requireDb();
   const validDosenId = dosenId && dosenId !== 'ALL' && isValidUuid(dosenId) ? dosenId : undefined;
