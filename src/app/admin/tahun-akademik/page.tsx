@@ -17,6 +17,7 @@ import { Navbar } from '@/components/Navbar';
 import { isAdmin } from '@/lib/permissions';
 import { getErrorMessage } from '@/lib/errors';
 import { SemesterType, TahunAkademik } from '@/types/monev';
+import { useConfirm } from '@/components/ui';
 
 interface PeriodRow extends TahunAkademik {
   monev_count: number;
@@ -47,6 +48,7 @@ async function fetchPeriods(): Promise<{ data: PeriodRow[]; error: string | null
 }
 
 export default function AdminTahunAkademikPage() {
+  const confirm = useConfirm();
   const { data: session, status: sessionStatus } = useSession();
   const isUserAdmin = isAdmin(session?.user);
 
@@ -112,7 +114,12 @@ export default function AdminTahunAkademikPage() {
 
   const handleActivate = async (row: PeriodRow) => {
     const label = `${row.semester} ${row.tahun_ajaran}`;
-    if (!confirm(`Jadikan ${label} sebagai periode aktif? Periode aktif saat ini akan dinonaktifkan.`)) return;
+    const ok = await confirm({
+      title: `Aktifkan periode ${label}?`,
+      description: 'Periode aktif saat ini akan dinonaktifkan, dan semua halaman akan memakai periode ini sebagai default.',
+      confirmLabel: 'Jadikan periode aktif',
+    });
+    if (!ok) return;
     setBusyId(row.id);
     setError(null);
     setNotice(null);
@@ -137,7 +144,13 @@ export default function AdminTahunAkademikPage() {
 
   const handleDelete = async (row: PeriodRow) => {
     const label = `${row.semester} ${row.tahun_ajaran}`;
-    if (!confirm(`Hapus periode ${label}?`)) return;
+    const ok = await confirm({
+      title: `Hapus periode ${label}?`,
+      description: 'Periode ini akan dihapus permanen.',
+      confirmLabel: 'Hapus periode',
+      destructive: true,
+    });
+    if (!ok) return;
     setBusyId(row.id);
     setError(null);
     setNotice(null);

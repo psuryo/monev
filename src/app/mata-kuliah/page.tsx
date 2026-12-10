@@ -23,8 +23,11 @@ import { Navbar } from '@/components/Navbar';
 import { MataKuliah, Prodi } from '@/types/monev';
 import { getErrorMessage } from '@/lib/errors';
 import { canManageMataKuliah } from '@/lib/permissions';
+import { useConfirm, useToast } from '@/components/ui';
 
 export default function MataKuliahPage() {
+  const confirm = useConfirm();
+  const toast = useToast();
   const { data: session } = useSession();
   const canManage = canManageMataKuliah(session?.user);
   const [courses, setCourses] = useState<MataKuliah[]>([]);
@@ -176,18 +179,25 @@ export default function MataKuliahPage() {
   };
 
   const handleDeleteCourse = async (id: string, name: string) => {
-    if (!confirm(`Apakah Anda yakin ingin menghapus mata kuliah "${name}"?`)) return;
+    const ok = await confirm({
+      title: 'Hapus mata kuliah?',
+      description: <>Mata kuliah <strong>{name}</strong> akan dihapus permanen.</>,
+      confirmLabel: 'Hapus mata kuliah',
+      destructive: true,
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/mata-kuliah/${id}`, { method: 'DELETE' });
       const json = await res.json();
       if (json.success) {
         setCourses(prev => prev.filter(c => c.id !== id));
+        toast.success('Mata kuliah dihapus', name);
       } else {
-        alert(json.error || 'Gagal menghapus mata kuliah');
+        toast.error('Gagal menghapus mata kuliah', json.error);
       }
-    } catch (err) {
-      alert('Terjadi kesalahan saat menghapus.');
+    } catch {
+      toast.error('Gagal menghapus mata kuliah', 'Terjadi kesalahan jaringan. Coba lagi.');
     }
   };
 

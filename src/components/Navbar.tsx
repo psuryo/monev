@@ -25,8 +25,10 @@ import {
   FileText
 } from 'lucide-react';
 import { DbStatusBadge } from './DbStatusBadge';
+import { useConfirm } from '@/components/ui';
 
 export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
+  const confirm = useConfirm();
   const pathname = usePathname();
   const { data: session, status } = useSession();
 
@@ -67,10 +69,13 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
     setMobileMenuOpen(false);
   }
 
-  const handleSignOut = () => {
-    if (confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
-      signOut({ callbackUrl: '/auth/signin' });
-    }
+  const handleSignOut = async () => {
+    const ok = await confirm({
+      title: 'Keluar dari sistem?',
+      description: 'Anda perlu masuk kembali untuk mengakses SIMONEV.',
+      confirmLabel: 'Keluar',
+    });
+    if (ok) signOut({ callbackUrl: '/auth/signin' });
   };
 
   const lecturerName = session?.user?.name || (session?.user as { nama?: string })?.nama || 'Dosen Wali';

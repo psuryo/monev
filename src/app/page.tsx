@@ -27,8 +27,11 @@ import { Navbar } from '@/components/Navbar';
 import { MonevFormData, ReviewSoalFormData, Prodi } from '@/types/monev';
 import { StudentConsultationTracker } from '@/components/StudentConsultationTracker';
 import { canModifyReviewSoal } from '@/lib/review-soal-permissions';
+import { useConfirm, useToast } from '@/components/ui';
 
 export default function DashboardPage() {
+  const confirm = useConfirm();
+  const toast = useToast();
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<'perwalian' | 'reviewSoal' | 'monitoring'>('perwalian');
 
@@ -84,36 +87,50 @@ export default function DashboardPage() {
   const handleDeleteMonev = async (id: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!confirm('Apakah Anda yakin ingin menghapus formulir Monev Perwalian ini?')) return;
+    const ok = await confirm({
+      title: 'Hapus formulir Monev Perwalian?',
+      description: 'Formulir ini akan dihapus permanen dan tidak dapat dikembalikan.',
+      confirmLabel: 'Hapus formulir',
+      destructive: true,
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/monev/${id}`, { method: 'DELETE' });
       const json = await res.json();
       if (json.success) {
         setMonevForms(prev => prev.filter(f => f.id !== id));
+        toast.success('Formulir Monev Perwalian dihapus');
       } else {
-        alert(json.error || 'Gagal menghapus formulir');
+        toast.error('Gagal menghapus formulir', json.error);
       }
     } catch {
-      alert('Terjadi kesalahan saat menghapus.');
+      toast.error('Gagal menghapus formulir', 'Terjadi kesalahan jaringan. Coba lagi.');
     }
   };
 
   const handleDeleteReviewSoal = async (id: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!confirm('Apakah Anda yakin ingin menghapus formulir Review Soal ini?')) return;
+    const ok = await confirm({
+      title: 'Hapus formulir Review Soal?',
+      description: 'Formulir ini akan dihapus permanen dan tidak dapat dikembalikan.',
+      confirmLabel: 'Hapus formulir',
+      destructive: true,
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/review-soal/${id}`, { method: 'DELETE' });
       const json = await res.json();
       if (json.success) {
         setReviewSoalForms(prev => prev.filter(f => f.id !== id));
+        toast.success('Formulir Review Soal dihapus');
       } else {
-        alert(json.error || 'Gagal menghapus formulir');
+        toast.error('Gagal menghapus formulir', json.error);
       }
     } catch {
-      alert('Terjadi kesalahan saat menghapus.');
+      toast.error('Gagal menghapus formulir', 'Terjadi kesalahan jaringan. Coba lagi.');
     }
   };
 

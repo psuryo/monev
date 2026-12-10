@@ -33,8 +33,11 @@ import { StudentConsultationTracker } from '@/components/StudentConsultationTrac
 
 import { getErrorMessage } from '@/lib/errors';
 import { pickDefaultTahunAkademik } from '@/lib/tahun-akademik';
+import { useConfirm, useToast } from '@/components/ui';
 
 export default function PerwalianManagementPage() {
+  const confirm = useConfirm();
+  const toast = useToast();
   const { data: session } = useSession();
   const currentDosenId = session?.user?.dosen_id || '80cca824-a86c-4bb2-8acc-0519a2224bdd';
   const currentDosenNama = session?.user?.nama || session?.user?.name || 'Philipus Suryo Subandoro, S.Kom., M.Kom.';
@@ -299,9 +302,13 @@ export default function PerwalianManagementPage() {
 
   // Unassign Student(s) from Current Lecturer (Release to Pool)
   const handleUnassignStudent = async (studentId: string, studentName: string) => {
-    if (!confirm(`Apakah Anda yakin ingin melepas ${studentName} dari tanggung jawab perwalian Anda? Mahasiswa akan kembali ke pool umum.`)) {
-      return;
-    }
+    const ok = await confirm({
+      title: `Lepas ${studentName} dari perwalian?`,
+      description: 'Mahasiswa akan dikeluarkan dari daftar bimbingan Anda dan kembali ke pool umum.',
+      confirmLabel: 'Lepas mahasiswa',
+      destructive: true,
+    });
+    if (!ok) return;
 
     setIsProcessing(true);
     setErrorMessage(null);
@@ -333,8 +340,8 @@ export default function PerwalianManagementPage() {
   // Create New Student Form Submission
   const handleCreateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newStudentForm.nrp || !newStudentForm.nama || !newStudentForm.prodi_id) {
-      alert('NRP, Nama, dan Program Studi wajib diisi.');
+    if (!newStudentForm.nrp.trim() || !newStudentForm.nama.trim() || !newStudentForm.prodi_id) {
+      toast.error('Data belum lengkap', 'NRP, Nama, dan Program Studi wajib diisi.');
       return;
     }
 

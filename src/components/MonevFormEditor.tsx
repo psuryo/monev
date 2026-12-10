@@ -35,6 +35,7 @@ import { MonevFormData, Prodi, Dosen, Mahasiswa, TahunAkademik, MonevAttendeeIte
 import { MonevPrintLayout } from './MonevPrintLayout';
 import { SignatureCanvas } from './SignatureCanvas';
 import { getErrorMessage } from '@/lib/errors';
+import { useToast } from '@/components/ui';
 
 interface MonevFormEditorProps {
   initialData?: Partial<MonevFormData>;
@@ -42,6 +43,7 @@ interface MonevFormEditorProps {
 }
 
 export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEditorProps) {
+  const toast = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: session } = useSession();
@@ -429,7 +431,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
   // Quick Action: Add all advisees of the active lecturer
   const handleAddAllMyAdvisees = () => {
     if (myAdvisees.length === 0) {
-      alert('Tidak ada mahasiswa bimbingan yang terdaftar untuk Dosen Wali ini di database.');
+      toast.info('Belum ada mahasiswa bimbingan', 'Tidak ada mahasiswa yang terdaftar untuk Dosen Wali ini di database.');
       return;
     }
 

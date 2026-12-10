@@ -24,8 +24,11 @@ import {
 import { Navbar } from '@/components/Navbar';
 import { ReviewSoalFormData, Prodi } from '@/types/monev';
 import { canModifyReviewSoal } from '@/lib/review-soal-permissions';
+import { useConfirm, useToast } from '@/components/ui';
 
 export default function ReviewSoalListPage() {
+  const confirm = useConfirm();
+  const toast = useToast();
   const { data: session } = useSession();
   const [forms, setForms] = useState<ReviewSoalFormData[]>([]);
   const [prodis, setProdis] = useState<Prodi[]>([]);
@@ -69,18 +72,25 @@ export default function ReviewSoalListPage() {
   const handleDelete = async (id: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!confirm('Apakah Anda yakin ingin menghapus formulir Review Soal ini?')) return;
+    const ok = await confirm({
+      title: 'Hapus formulir Review Soal?',
+      description: 'Formulir ini akan dihapus permanen dan tidak dapat dikembalikan.',
+      confirmLabel: 'Hapus formulir',
+      destructive: true,
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/review-soal/${id}`, { method: 'DELETE' });
       const json = await res.json();
       if (json.success) {
         setForms(prev => prev.filter(f => f.id !== id));
+        toast.success('Formulir Review Soal dihapus');
       } else {
-        alert(json.error || 'Gagal menghapus formulir');
+        toast.error('Gagal menghapus formulir', json.error);
       }
-    } catch (err) {
-      alert('Terjadi kesalahan saat menghapus.');
+    } catch {
+      toast.error('Gagal menghapus formulir', 'Terjadi kesalahan jaringan. Coba lagi.');
     }
   };
 

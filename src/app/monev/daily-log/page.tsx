@@ -23,6 +23,7 @@ import { Navbar } from '@/components/Navbar';
 import { MonevDailyLogItem } from '@/types/monev';
 import { isMonev, isAdmin } from '@/lib/permissions';
 import { getErrorMessage } from '@/lib/errors';
+import { useConfirm, useToast } from '@/components/ui';
 
 const getTodayDateString = () => {
   const now = new Date();
@@ -33,6 +34,8 @@ const getTodayDateString = () => {
 };
 
 export default function MonevDailyLogPage() {
+  const confirm = useConfirm();
+  const toast = useToast();
   const { data: session, status } = useSession();
   const [logs, setLogs] = useState<MonevDailyLogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -142,18 +145,25 @@ export default function MonevDailyLogPage() {
   };
 
   const handleDelete = async (log: MonevDailyLogItem) => {
-    if (!confirm(`Hapus log aktivitas "${log.kegiatan}"?`)) return;
+    const ok = await confirm({
+      title: 'Hapus log aktivitas?',
+      description: <>Log <strong>{log.kegiatan}</strong> akan dihapus permanen.</>,
+      confirmLabel: 'Hapus log',
+      destructive: true,
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/monev/daily-logs/${log.id}`, { method: 'DELETE' });
       const json = await res.json();
       if (json.success) {
         fetchLogs();
+        toast.success('Log aktivitas dihapus');
       } else {
-        alert(json.error || 'Gagal menghapus log harian.');
+        toast.error('Gagal menghapus log harian', json.error);
       }
     } catch (err) {
-      alert(getErrorMessage(err) || 'Terjadi kesalahan saat menghapus log.');
+      toast.error('Gagal menghapus log harian', getErrorMessage(err) || 'Terjadi kesalahan jaringan. Coba lagi.');
     }
   };
 

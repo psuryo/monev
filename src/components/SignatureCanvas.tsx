@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import { Eraser, Check, PenLine, Sparkles, Upload, Image as ImageIcon, FileCheck } from 'lucide-react';
+import { useToast } from '@/components/ui';
 
 interface SignatureCanvasProps {
   initialSignature?: string | null;
@@ -14,6 +15,7 @@ export function SignatureCanvas({
   signerName = 'Wali Studi',
   onSave
 }: SignatureCanvasProps) {
+  const toast = useToast();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
@@ -134,13 +136,13 @@ export function SignatureCanvas({
 
   const handleImageFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
-      alert('Mohon pilih file gambar yang valid (PNG, JPG, atau WEBP).');
+      toast.error('Format file tidak didukung', 'Pilih file gambar PNG, JPG, atau WEBP.');
       return;
     }
 
     // Limit to reasonable image file size (e.g. 5MB max)
     if (file.size > 5 * 1024 * 1024) {
-      alert('Ukuran file gambar maksimal 5 MB.');
+      toast.error('File terlalu besar', 'Ukuran file gambar maksimal 5 MB.');
       return;
     }
 

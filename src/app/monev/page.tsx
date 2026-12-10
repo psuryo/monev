@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { MonevFormData, Prodi, TahunAkademik } from '@/types/monev';
+import { useConfirm, useToast } from '@/components/ui';
 
 function formatJenisPertemuan(jenis: string) {
   switch (jenis) {
@@ -54,6 +55,8 @@ function formatJenisPertemuan(jenis: string) {
 }
 
 export default function DaftarFormPerwalianPage() {
+  const confirm = useConfirm();
+  const toast = useToast();
   const router = useRouter();
   const [forms, setForms] = useState<MonevFormData[]>([]);
   const [prodis, setProdis] = useState<Prodi[]>([]);
@@ -111,18 +114,25 @@ export default function DaftarFormPerwalianPage() {
   const handleDelete = async (id: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!confirm('Apakah Anda yakin ingin menghapus formulir Monev Perwalian ini?')) return;
+    const ok = await confirm({
+      title: 'Hapus formulir Monev Perwalian?',
+      description: 'Formulir ini akan dihapus permanen dan tidak dapat dikembalikan.',
+      confirmLabel: 'Hapus formulir',
+      destructive: true,
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/monev/${id}`, { method: 'DELETE' });
       const json = await res.json();
       if (json.success) {
         setForms(prev => prev.filter(f => f.id !== id));
+        toast.success('Formulir Monev Perwalian dihapus');
       } else {
-        alert(json.error || 'Gagal menghapus formulir');
+        toast.error('Gagal menghapus formulir', json.error);
       }
     } catch {
-      alert('Terjadi kesalahan saat menghapus.');
+      toast.error('Gagal menghapus formulir', 'Terjadi kesalahan jaringan. Coba lagi.');
     }
   };
 

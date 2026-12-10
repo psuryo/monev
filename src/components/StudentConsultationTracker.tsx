@@ -35,6 +35,7 @@ import {
   StudentConsultationSummary
 } from '@/types/monev';
 import { pickDefaultTahunAkademik } from '@/lib/tahun-akademik';
+import { useToast } from '@/components/ui';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResult = { success: boolean; data: any[] };
@@ -72,6 +73,7 @@ interface StudentConsultationTrackerProps {
 export function StudentConsultationTracker({ 
   initialStageFilter = 'ALL'
 }: StudentConsultationTrackerProps) {
+  const toast = useToast();
   const router = useRouter();
   const { data: session } = useSession();
 
@@ -376,7 +378,7 @@ export function StudentConsultationTracker({
   // Export to CSV
   const handleExportCsv = () => {
     if (filteredList.length === 0) {
-      alert('Tidak ada data untuk diekspor.');
+      toast.info('Tidak ada data untuk diekspor', 'Ubah filter untuk menampilkan data mahasiswa terlebih dahulu.');
       return;
     }
 

@@ -27,6 +27,7 @@ import { Navbar } from '@/components/Navbar';
 import { MataKuliahSearchSelect } from '@/components/MataKuliahSearchSelect';
 import { Dosen, MataKuliah, Prodi, SoalUjianAssignment } from '@/types/monev';
 import { isDosen, isMonev } from '@/lib/permissions';
+import { useConfirm, useToast } from '@/components/ui';
 
 function formatFileSize(bytes: number): string {
   if (!bytes) return '0 B';
@@ -49,6 +50,8 @@ function formatDateTime(iso?: string | null): string {
 }
 
 export default function SoalUjianPage() {
+  const confirm = useConfirm();
+  const toast = useToast();
   const { data: session } = useSession();
   const canAssignReviewer = isMonev(session?.user);
   const canUploadSoal = isDosen(session?.user) || canAssignReviewer;
@@ -329,17 +332,24 @@ export default function SoalUjianPage() {
   };
 
   const handleDelete = async (item: SoalUjianAssignment) => {
-    if (!confirm(`Hapus berkas soal "${item.file_name}" (Pembuat: ${item.pembuat_soal})?`)) return;
+    const ok = await confirm({
+      title: 'Hapus berkas soal?',
+      description: <>Berkas <strong>{item.file_name}</strong> (pembuat: {item.pembuat_soal}) akan dihapus permanen.</>,
+      confirmLabel: 'Hapus berkas',
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/api/soal-ujian/${item.id}`, { method: 'DELETE' });
       const json = await res.json();
       if (json.success) {
         setAssignments(prev => prev.filter(a => a.id !== item.id));
+        toast.success('Berkas soal dihapus', item.file_name);
       } else {
-        alert(json.error || 'Gagal menghapus data soal.');
+        toast.error('Gagal menghapus data soal', json.error);
       }
     } catch {
-      alert('Terjadi kesalahan saat menghapus.');
+      toast.error('Gagal menghapus data soal', 'Terjadi kesalahan jaringan. Coba lagi.');
     }
   };
 
