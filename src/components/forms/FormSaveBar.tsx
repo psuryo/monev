@@ -73,7 +73,7 @@ export function FormSaveBar({
 
   return (
     <div className="no-print app-bottom-offset fixed right-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
-      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div className="app-container mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2 text-sm text-slate-600 dark:text-slate-300" aria-live="polite">
           {status}
           <span className="ml-auto whitespace-nowrap text-slate-400 sm:hidden">

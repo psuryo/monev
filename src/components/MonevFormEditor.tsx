@@ -849,7 +849,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
       
       {/* Top Action Header Bar */}
       <div className="no-print bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 sticky top-16 z-40 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="app-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
           
           <div className="flex items-center gap-3">
             <button
@@ -902,7 +902,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
       </div>
 
       {/* Notifications */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+      <div className="app-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
         {errorMessage && (
           <div className="p-3.5 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-sm flex items-center gap-2 mb-4 animate-fadeIn">
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -918,7 +918,7 @@ export function MonevFormEditor({ initialData, isEditing = false }: MonevFormEdi
       </div>
 
       {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+      <div className="app-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
         
         {/* ========================================================================= */}
         {/* TAB 1: INTERACTIVE FORM INPUT */}

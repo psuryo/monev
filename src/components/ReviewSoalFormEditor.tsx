@@ -412,7 +412,7 @@ export function ReviewSoalFormEditor({ initialData, isEditMode = false, soalId }
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-36 sm:pb-28" onChangeCapture={draft.markInteraction} onClickCapture={draft.markInteraction}>
+    <div className="app-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-36 sm:pb-28" onChangeCapture={draft.markInteraction} onClickCapture={draft.markInteraction}>
       {/* Header Bar */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">

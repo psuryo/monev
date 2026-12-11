@@ -78,3 +78,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   body { transition: none; }
 }
+
+/* With the sidebar showing, page content starts right beside it instead of floating
+   centred in the remaining width (which left a wide empty band next to the menu). */
+@media (min-width: 1024px) {
+  body:has(#app-sidebar) .app-container {
+    margin-left: 0;
+  }
+}

@@ -372,7 +372,7 @@ export default function PerwalianManagementPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100">
       <Navbar isDbConnected={isDbConnected} />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="app-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         {/* Header & Lecturer Info Card */}
         <PageHeader

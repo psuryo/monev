@@ -190,10 +190,12 @@ function NavLinks({ groups, pathname, collapsed = false }: { groups: NavGroup[];
                     {collapsed ? (
                       <span className="sr-only">{item.label}</span>
                     ) : (
-                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                    )}
-                    {!collapsed && item.hint && (
-                      <span className="shrink-0 text-xs font-normal text-slate-400 dark:text-slate-500">{item.hint}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate">{item.label}</span>
+                        {item.hint && (
+                          <span className="block text-xs font-normal text-slate-400 dark:text-slate-500">{item.hint}</span>
+                        )}
+                      </span>
                     )}
                   </Link>
                 </li>
@@ -345,7 +347,7 @@ export function Navbar({ isDbConnected }: { isDbConnected?: boolean }) {
 
       {/* ---------------- Top bar ---------------- */}
       <header className="no-print sticky top-0 z-50 border-b border-slate-200/90 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="app-container mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           {/* Brand lives in the sidebar on desktop */}
           <div className={cn('min-w-0', authed && 'lg:hidden')}>
             <Brand />
