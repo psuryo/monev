@@ -10,6 +10,57 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-archivo), var(--font-geist-sans), sans-serif;
+
+  /* Dashboard register tokens */
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-form: var(--form);
+  --color-done: var(--done);
+  --color-wait: var(--wait);
+  --color-rule: var(--rule);
+  --color-cell: var(--cell);
+}
+
+:root {
+  --paper: #f5f6f8;
+  --ink: #18225a;
+  --ink-soft: #5a6285;
+  --form: #2f4fd8;
+  --done: #1f8a5b;
+  --wait: #b86e08;
+  --rule: #dce1ea;
+  --cell: #e6e9f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1424;
+    --ink: #dfe4ff;
+    --ink-soft: #9aa2c4;
+    --form: #8ea2ff;
+    --done: #4cc38a;
+    --wait: #f0a83a;
+    --rule: #262d45;
+    --cell: #1c2238;
+  }
+}
+
+/* Display type: Archivo pulled in to a semi-condensed width. */
+.font-display {
+  font-family: var(--font-display);
+  font-stretch: 87.5%;
+  font-variation-settings: "wdth" 87.5;
+}
+
+/* Register squares fill in once, stage after stage, on first paint. */
+@keyframes register-fill { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.register-cell-done {
+  animation: register-fill 260ms cubic-bezier(.2,.7,.3,1) both;
+  animation-delay: var(--d, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .register-cell-done { animation: none; }
 }
 
 @media print {

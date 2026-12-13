@@ -75,7 +75,7 @@ export function getStageProgress(
  * The stage to nudge about: the furthest stage already started that some
  * advisees still miss, else the first stage nobody has done yet.
  */
-function stageToNudge(progress: StageProgress[]): StageProgress | null {
+export function stageToNudge(progress: StageProgress[]): StageProgress | null {
   const started = progress.filter(p => p.done > 0 && p.missingIds.length > 0);
   if (started.length > 0) return started[started.length - 1];
   const untouched = progress.find(p => p.done === 0 && p.total > 0);

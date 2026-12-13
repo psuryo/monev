@@ -24,10 +24,10 @@ import { Navbar } from '@/components/Navbar';
 import { Mahasiswa, MonevFormData, ReviewSoalFormData, Prodi, SoalUjianAssignment } from '@/types/monev';
 import { StudentConsultationTracker } from '@/components/StudentConsultationTracker';
 import { canModifyReviewSoal } from '@/lib/review-soal-permissions';
-import { PageHeader, buttonClasses, useConfirm, useToast } from '@/components/ui';
+import { buttonClasses, useConfirm, useToast } from '@/components/ui';
 import { formatPeriod, usePeriod } from '@/components/PeriodProvider';
 import { ActionItems } from '@/components/dashboard/ActionItems';
-import { PerwalianProgress } from '@/components/dashboard/PerwalianProgress';
+import { SemesterRegister } from '@/components/dashboard/SemesterRegister';
 import { buildActionItems, getStageProgress } from '@/lib/dashboard-tasks';
 import { getSessionDosenId, isAdmin, isMonev } from '@/lib/permissions';
 
@@ -219,32 +219,36 @@ export default function DashboardPage() {
   const userProdi = (session?.user as { prodi_nama?: string })?.prodi_nama;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 antialiased">
+    <div className="min-h-screen bg-paper text-ink antialiased">
       <Navbar isDbConnected={isDbConnected} />
 
-      <main className="app-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <main className="app-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
         
-        <PageHeader
-          eyebrow={userProdi ? `${userProdi} · SIMONEV FT UKWMS` : 'SIMONEV FT UKWMS'}
-          title={userName ? `Selamat datang, ${userName}` : 'Dashboard'}
-          description="Ringkasan tugas perwalian (ISO 051) dan peninjauan soal (ISO 047) Anda."
-          actions={
-            <>
-              <Link href="/monev/new" className={buttonClasses()}>
-                <PlusCircle className="w-4 h-4" aria-hidden />
-                Form Perwalian
-              </Link>
-              <Link href="/soal-ujian" className={buttonClasses({ variant: 'secondary' })}>
-                <Upload className="w-4 h-4" aria-hidden />
-                Unggah Soal
-              </Link>
-              <Link href="/review-soal/new" className={buttonClasses({ variant: 'secondary' })}>
-                <FileCheck2 className="w-4 h-4" aria-hidden />
-                Review Soal
-              </Link>
-            </>
-          }
-        />
+        <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+              {userName ? `Selamat datang, ${userName}` : 'Dashboard'}
+            </h1>
+            <p className="mt-1.5 text-sm text-ink-soft sm:text-base">
+              {[userProdi, period ? `Periode ${formatPeriod(period)}` : null].filter(Boolean).join(', ') ||
+                'Perwalian dan peninjauan soal Anda'}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Link href="/monev/new" className={buttonClasses()}>
+              <PlusCircle className="w-4 h-4" aria-hidden />
+              Form Perwalian
+            </Link>
+            <Link href="/soal-ujian" className={buttonClasses({ variant: 'secondary' })}>
+              <Upload className="w-4 h-4" aria-hidden />
+              Unggah Soal
+            </Link>
+            <Link href="/review-soal/new" className={buttonClasses({ variant: 'secondary' })}>
+              <FileCheck2 className="w-4 h-4" aria-hidden />
+              Review Soal
+            </Link>
+          </div>
+        </header>
 
         {period && !period.is_active && (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
@@ -254,82 +258,51 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* What needs doing, and how far this semester's perwalian has got */}
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <ActionItems
-              items={actionItems}
-              loading={dashboardLoading}
-              periodLabel={period ? formatPeriod(period) : undefined}
-            />
-          </div>
-          <PerwalianProgress
-            progress={stageProgress}
-            loading={dashboardLoading}
-            adviseeCount={myAdvisees.length}
-          />
-        </div>
+        {/* Where this semester's perwalian stands, then what is waiting on the user */}
+        <SemesterRegister progress={stageProgress} advisees={myAdvisees} loading={dashboardLoading} />
 
-        {/* Streamlined Tab Switcher */}
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveTab('perwalian')}
-              className={`px-3.5 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all cursor-pointer ${
-                activeTab === 'perwalian'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'
-              }`}
-            >
-              <FileText className="w-4 h-4" />
-              <span>Monev Perwalian (051)</span>
-              <span className={`px-1.5 py-0.5 rounded-full text-sm font-bold ${
-                activeTab === 'perwalian' ? 'bg-white/25 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-              }`}>
-                {monevForms.length}
-              </span>
-            </button>
+        <ActionItems
+          items={actionItems}
+          loading={dashboardLoading}
+          periodLabel={period ? formatPeriod(period) : undefined}
+        />
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('reviewSoal')}
-              className={`px-3.5 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all cursor-pointer ${
-                activeTab === 'reviewSoal'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'
-              }`}
-            >
-              <FileCheck2 className="w-4 h-4" />
-              <span>Review Soal (047)</span>
-              <span className={`px-1.5 py-0.5 rounded-full text-sm font-bold ${
-                activeTab === 'reviewSoal' ? 'bg-white/25 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-              }`}>
-                {reviewSoalForms.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('monitoring')}
-              className={`px-3.5 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all cursor-pointer ${
-                activeTab === 'monitoring'
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'
-              }`}
-            >
-              <Clock className="w-4 h-4" />
-              <span>Monitoring Konsultasi</span>
-            </button>
+        {/* Form archive tabs */}
+        <div className="flex items-end justify-between gap-3 border-b border-rule pt-4">
+          <div role="tablist" aria-label="Arsip formulir" className="-mb-px flex items-end gap-1 overflow-x-auto sm:gap-4">
+            {([
+              { key: 'perwalian', label: 'Monev Perwalian (051)', count: monevForms.length },
+              { key: 'reviewSoal', label: 'Review Soal (047)', count: reviewSoalForms.length },
+              { key: 'monitoring', label: 'Monitoring Konsultasi', count: null },
+            ] as const).map(tab => {
+              const active = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`shrink-0 whitespace-nowrap border-b-2 px-2 pb-2.5 pt-1 font-display text-base font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-form ${
+                    active ? 'border-form text-ink' : 'border-transparent text-ink-soft hover:text-ink'
+                  }`}
+                >
+                  {tab.label}
+                  {tab.count !== null && (
+                    <span className="ml-1.5 font-sans text-sm font-medium tabular-nums text-ink-soft">{tab.count}</span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           {activeTab === 'monitoring' && (
             <Link
               href="/monev/monitoring"
-              className="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+              className="hidden shrink-0 items-center gap-1 pb-2.5 text-sm font-semibold text-form hover:underline sm:inline-flex"
             >
-              <span>Buka Halaman Penuh</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              Buka halaman penuh
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden />
             </Link>
           )}
         </div>
