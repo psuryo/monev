@@ -52,26 +52,31 @@ function SignInContent() {
   };
 
   return (
-    <div className="w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-8">
+    <div className="signin-card relative w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-8">
       {/* Header & UKWMS Logo */}
       <div className="flex flex-col items-center text-center mb-8">
-        <div className="relative w-16 h-16 mb-3 p-2 bg-white rounded-2xl shadow-md border border-slate-100 flex items-center justify-center">
-          <Image
-            src="/LogoWM.png"
-            alt="Logo UKWMS"
-            width={52}
-            height={52}
-            className="w-full h-full object-contain"
-            priority
-          />
+        <div className="signin-logo-wrap relative w-16 h-16 mb-4">
+          <div className="signin-logo-float relative w-full h-full">
+            <span aria-hidden className="signin-logo-halo" />
+            <div className="relative w-full h-full p-2 bg-white rounded-2xl shadow-md border border-slate-100 flex items-center justify-center">
+              <Image
+                src="/LogoWM.png"
+                alt="Logo UKWMS"
+                width={52}
+                height={52}
+                className="w-full h-full object-contain"
+                priority
+              />
+            </div>
+          </div>
         </div>
-        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 mb-1 tracking-wider uppercase">
+        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 mb-1 tracking-wider uppercase signin-stagger" style={{ '--d': '350ms' } as React.CSSProperties}>
           Fakultas Teknik UKWMS
         </span>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight signin-stagger" style={{ '--d': '450ms' } as React.CSSProperties}>
           SIMONEV Perwalian
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 signin-stagger" style={{ '--d': '550ms' } as React.CSSProperties}>
           Sistem Informasi Monitoring & Evaluasi Akademik Mahasiswa
         </p>
       </div>
@@ -85,12 +90,12 @@ function SignInContent() {
       )}
 
       {/* Keycloak SSO Action */}
-      <div className="space-y-4">
+      <div className="space-y-4 signin-stagger" style={{ '--d': '650ms' } as React.CSSProperties}>
         <button
           type="button"
           onClick={handleKeycloakLogin}
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-3 py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl shadow-lg shadow-blue-500/25 transition-all duration-200 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+          className="signin-shine w-full flex items-center justify-center gap-3 py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl shadow-lg shadow-blue-500/25 transition-all duration-200 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
         >
           <ShieldCheck className="w-5 h-5" />
           <span>Masuk dengan Keycloak SSO</span>
@@ -127,7 +132,7 @@ function SignInContent() {
       </div>
 
       {/* Security / Privacy footer note */}
-      <div className="mt-8 pt-4 border-t border-slate-100 dark:border-slate-800/60 text-center">
+      <div style={{ '--d': '750ms' } as React.CSSProperties} className="signin-stagger mt-8 pt-4 border-t border-slate-100 dark:border-slate-800/60 text-center">
         <p className="text-sm text-slate-400 dark:text-slate-500">
           Setiap Dosen hanya memiliki akses penuh ke data perwalian & mahasiswa binaan masing-masing.
         </p>
@@ -138,7 +143,10 @@ function SignInContent() {
 
 export default function SignInPage() {
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center p-4 selection:bg-blue-500 selection:text-white">
+    <div className="relative overflow-hidden min-h-screen bg-linear-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center p-4 selection:bg-blue-500 selection:text-white">
+      <div aria-hidden className="signin-orb signin-orb-a -top-32 -left-32 w-[28rem] h-[28rem] bg-blue-600/30" />
+      <div aria-hidden className="signin-orb signin-orb-b -bottom-40 -right-32 w-[32rem] h-[32rem] bg-cyan-500/20" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgb(255_255_255)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
       <Suspense fallback={
         <div className="p-8 bg-white/95 dark:bg-slate-900/95 rounded-2xl shadow-xl flex items-center gap-3 text-slate-600 dark:text-slate-300">
           <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
